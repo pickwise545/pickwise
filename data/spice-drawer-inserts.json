@@ -1,0 +1,200 @@
+{
+  "slug": "spice-drawer-inserts",
+  "title": "Tiered & Angled Spice Drawer Organizers",
+  "subtitle": "Label-up inserts for shallow spice drawers \u2014 expandable trays vs fixed tiers.",
+  "updated": "2026-12-11",
+  "category": "Drawer organization",
+  "hero_kicker": "Drawer clear height",
+  "intro": "Spice drawers only work when every label faces up. We compared tiered and angled inserts that keep jars from rolling, noting expandable width ranges and the minimum drawer height each tray needs.",
+  "verdict": "OXO\u2019s compact tiered tray is the cleanest fixed fit for a standard spice drawer. mDesign and Vtopmart cover expandable budget-to-mid angled racks, while Rev-A-Shelf\u2019s trimmable polymer insert is the premium choice when you want a custom cut to the drawer walls.",
+  "methodology": "We compared published W \u00d7 D \u00d7 H, expandable width ranges, tier count, and stated minimum drawer height for standard 4 oz jars.",
+  "fit_notes": "Measure interior drawer height with the drawer closed \u2014 angled tiers need more clearance than flat cutlery trays.",
+  "catalog_blurb": "Angled and tiered inserts that keep spice labels facing up.",
+  "catalog_image": "images/placeholders/spice-drawers.svg",
+  "products": [
+    {
+      "brand": "Vtopmart",
+      "name": "Expandable 3-Tier Spice Drawer Organizer (2-Set)",
+      "sku_hint": "Vtopmart slanted 3-tier set",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 15.0,
+        "depth_in": 16.5,
+        "height_in": 1.5,
+        "notes": "Each piece expands about 7.5\u201315 in wide; needs \u22653 in drawer height"
+      },
+      "specs": [
+        "Three slanted tiers per insert",
+        "Expandable plastic trays",
+        "Two-set pack for wider drawers",
+        "No tools \u2014 drop-in install"
+      ],
+      "pros": [
+        "Low cost for covering a full drawer",
+        "Slanted tiers keep labels readable",
+        "Expandable width helps odd drawers"
+      ],
+      "cons": [
+        "Needs at least 3 in clear height",
+        "Plastic flexes more than polymer cabinet inserts"
+      ],
+      "best_for": "Budget spice drawers that need expandable angled trays",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Vtopmart-Spice-Drawer-Organizer-2-Set-Plastic-Rack-Organizer-Cabinet-Expandable-3-Slanted-Tier-Seasoning-Insert-Kitchen-Pantry-Organization-Storage/360757138",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Vtopmart+spice+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=expandable+spice+drawer+organizer",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "mDesign",
+      "name": "Expandable 3-Tier Spice Drawer Organizer",
+      "sku_hint": "mDesign expandable spice tray",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 14.66,
+        "depth_in": 16.52,
+        "height_in": 1.54,
+        "notes": "Expands from 8\u201314.66 in wide; slim angled tiers"
+      },
+      "specs": [
+        "Three slanted levels",
+        "Shatter-resistant plastic",
+        "Expandable width for mid-size drawers",
+        "Hand-wash only"
+      ],
+      "pros": [
+        "Slim height suits shallower drawers",
+        "Expandable without cutting",
+        "Good label visibility on angled shelves"
+      ],
+      "cons": [
+        "Narrower max width than some sets",
+        "Not dishwasher-safe"
+      ],
+      "best_for": "Mid-width spice drawers that need an expandable angled tray",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/mDesign-Expandable-Plastic-Spice-Rack-Kitchen-Drawer-Organizer-3-Tiers-Black/431485571",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=mDesign+expandable+spice+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=mdesign+spice+drawer",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips Compact Spice Drawer Organizer",
+      "sku_hint": "OXO 13322500",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 16.5,
+        "depth_in": 6.7,
+        "height_in": 2.5,
+        "notes": "Fixed footprint; tiered tray for round and square jars"
+      },
+      "specs": [
+        "Tiered rows for label-up jars",
+        "Non-slip feet",
+        "Removable tray for cleaning",
+        "Square corners to reduce drawer gaps"
+      ],
+      "pros": [
+        "Holds round and square jars without rolling",
+        "Stable when the drawer opens",
+        "Tray lifts out for washing"
+      ],
+      "cons": [
+        "Does not expand \u2014 measure width first",
+        "Shallower depth than expandable three-tier racks"
+      ],
+      "best_for": "Standard spice drawers that want a fixed, tidy tray",
+      "image": "images/products/oxo-good-grips-compact-spice-drawer-organizer.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/OXO-Good-Grips-Compact-Spice-Drawer-Organizer/277772307",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+compact+spice+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "OXO",
+          "url": "https://www.oxo.com/compact-spice-drawer-organizer.html",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Rev-A-Shelf",
+      "name": "Trimmable Universal Spice Drawer Insert",
+      "sku_hint": "Rev-A-Shelf ST50-21W-52",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 21.0,
+        "depth_in": 19.5,
+        "height_in": 1.75,
+        "notes": "Polymer blank trims to drawer; four tiered rows; measure before cutting"
+      },
+      "specs": [
+        "Trimmable polystyrene insert",
+        "Four tiered rows",
+        "Drop-in install after cutting",
+        "Designed for dedicated spice drawers"
+      ],
+      "pros": [
+        "Custom fit to drawer walls",
+        "Low profile with many jar rows",
+        "Cabinet-grade polymer feels solid"
+      ],
+      "cons": [
+        "Requires careful measuring and cutting",
+        "Overkill for a temporary rental drawer"
+      ],
+      "best_for": "Permanent spice drawers where you want a custom cut insert",
+      "image": "images/products/rev-a-shelf-trimmable-universal-spice-drawer-insert.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Rev-A-Shelf-ST50-21W-52-Trimmable-Universal-Spice-Drawer-Insert-Tray-White/36992350",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Rev-A-Shelf+spice+drawer+insert",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Rev-A-Shelf",
+          "url": "https://rev-a-shelf.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}

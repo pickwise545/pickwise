@@ -102,9 +102,6 @@ DIRECT_IMAGE_SEEDS: dict[str, list[str]] = {
         "https://www.sterilite.com/wp-content/uploads/products/large-ultra-basket-white/sxwsesugpa0jx0q49jxe.webp",
         "https://www.sterilite.com/wp-content/uploads/products/deep-ultra-basket-white/uvqteexak6wbhv0k3doq.webp",
     ],
-    "simplehuman|drawer organizer with liner": [
-        # No current simplehuman drawer-tray SKU; discovery may still fail cleanly.
-    ],
     "simplehuman|plastic canister set with scoop": [
         "https://cdn.shopify.com/s/files/1/2804/6630/products/CW1887_1_kitchen-M_pet.jpg",
         "https://cdn.shopify.com/s/files/1/2804/6630/products/CW1886_1_kitchen-L_pet.jpg",
@@ -112,6 +109,33 @@ DIRECT_IMAGE_SEEDS: dict[str, list[str]] = {
     "simplehuman|under-sink pull-out drawer": [
         "https://cdn.shopify.com/s/files/1/2804/6630/products/KT1119-main.jpg",
         "https://www.simplehuman.com/cdn/shop/products/KT1119-main.jpg",
+    ],
+    "kitchenedge|bamboo expandable drawer organizer": [
+        "https://kitchenedge.com/cdn/shop/files/KS-1001.png?v=1701739715",
+        "https://cdn.shopify.com/s/files/1/0578/2918/4139/files/KS-1001.png",
+    ],
+    "oxo|good grips fridge organization bin (8 × 14)": [
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13346300_8x14infridgeorgbin_apdp_00_main.jpg",
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13346100_8x10infridgeorgbin_apdp_00_main.jpg",
+    ],
+    "oxo|good grips 4-piece refrigerator storage bin starter set": [
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13346300_8x14infridgeorgbin_apdp_00_main.jpg",
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13346000_5x10infridgeorgbin_apdp_00_main_1.jpg",
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13346200_5x14infridgeorgbin_97.png",
+    ],
+    "oxo|good grips compact spice drawer organizer": [
+        "https://www.oxo.com/media/catalog/product/g/g/gg_13322500_8main.jpg",
+    ],
+    "sterilite|open storage bin with handles (low profile)": [
+        "https://www.sterilite.com/wp-content/uploads/products/wide-shelf-bin-clear/wdi5kpexecq4ipmddb0s.webp",
+        "https://www.sterilite.com/wp-content/uploads/products/set-2-small-open-bins-clear/placeholder.webp",
+    ],
+    "idesign|linus deep kitchen bin with handles": [
+        "http://idesignhome.com/cdn/shop/files/70009-Outline.jpg?v=1791905494",
+        "https://idesignhome.com/cdn/shop/files/70057-Outline_8137ad63-db78-4915-a497-c8e35c042903.jpg?v=1796300800",
+    ],
+    "rev-a-shelf|trimmable universal spice drawer insert": [
+        "https://rev-a-shelf.com/media/catalog/product/8/d/8decc8bd2c46ce5ba4fff0199763867bd201fe75206f8f1c9f299c2330f855e3.jpg",
     ],
 }
 
@@ -162,7 +186,13 @@ def get(url: str, **kwargs) -> requests.Response:
         headers.setdefault("Referer", "https://www.rubbermaid.com/")
     elif "sterilite.com" in host:
         headers.setdefault("Referer", "https://www.sterilite.com/")
-    elif "simplehuman.com" in host or "shopify.com" in host:
+    elif "simplehuman.com" in host:
+        headers.setdefault("Referer", "https://www.simplehuman.com/")
+    elif "kitchenedge.com" in host:
+        headers.setdefault("Referer", "https://kitchenedge.com/")
+    elif "idesign" in host:
+        headers.setdefault("Referer", "https://www.idesignlivesimply.com/")
+    elif "shopify.com" in host or "cdn.shopify" in host:
         headers.setdefault("Referer", "https://www.simplehuman.com/")
     return SESSION.get(url, headers=headers, **kwargs)
 
@@ -313,6 +343,14 @@ def seed_urls(product: dict) -> list[str]:
             seeds += [
                 "https://www.oxo.com/2-piece-slim-adjustable-drawer-bin-set.html",
             ]
+        if "spice" in name:
+            seeds += [
+                "https://www.oxo.com/compact-spice-drawer-organizer.html",
+            ]
+        if "fridge" in name or "refrigerator" in name:
+            seeds += [
+                "https://www.oxo.com/refrigerator-storage-bin-8-14.html",
+            ]
     elif brand == "rubbermaid":
         if "brilliance" in name or "canister" in name or "pantry" in name:
             seeds += [
@@ -343,6 +381,12 @@ def seed_urls(product: dict) -> list[str]:
                 "https://www.sterilite.com/product/6-qt-stacking-drawer/",
                 "https://www.sterilite.com/product/16-qt-stacking-drawer/",
             ]
+        if "open storage" in name or "bin" in name:
+            seeds += [
+                "https://www.sterilite.com/product/set-2-small-open-bins/",
+                "https://www.sterilite.com/product/narrow-storage-bin/",
+                "https://www.sterilite.com/product/set-2-small-easy-access-bins/",
+            ]
     elif brand == "simplehuman":
         if "pull" in name or ("under" in name and "sink" in name):
             seeds += [
@@ -354,6 +398,16 @@ def seed_urls(product: dict) -> list[str]:
                 "https://www.simplehuman.com/products/pet-food-can-medium",
                 "https://www.simplehuman.com/products/pet-food-can-large",
             ]
+    elif brand == "kitchenedge":
+        seeds += [
+            "https://kitchenedge.com/products/kitchenedge-bamboo-kitchen-drawer-organizer-for-silverware-and-utensils-expands-to-28-inches-wide-10-compartments",
+        ]
+    elif brand == "idesign":
+        seeds += [
+            "https://www.idesignlivesimply.com/products/idesign-stackable-storage-bin-organizer-bin-for-kitchen-and-pantry-clear-made-in-usa",
+            "https://www.idesignlivesimply.com/products/idesign-pantry-storage-bin-with-handles-for-kitchen-cabinets-or-fridge-set-of-2-clear-made-in-usa-28169m2",
+            "https://www.idesignlivesimply.com/products/71230-fridge-pantry-binz-8-x-8-x-6-clear",
+        ]
     return seeds
 
 

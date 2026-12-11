@@ -6,7 +6,7 @@
   "category": "Drawer organization",
   "hero_kicker": "Shallow vs deep drawers",
   "intro": "A divider that works in a 2.5 in utensil drawer will rattle in a deep pot drawer. We compared expandable organizers from national brands and matched them to shallow cutlery drawers versus deeper tool and wrap drawers.",
-  "verdict": "OXO\u2019s expandable utensil tray remains the best default for shallow drawers. Rubbermaid\u2019s modular bins flex better in mixed deep drawers, Sterilite covers no-frills budget setups, and simplehuman\u2019s drawer organizers earn the premium slot when you want non-slip liners and tighter tolerances.",
+  "verdict": "OXO\u2019s expandable utensil tray remains the best default for shallow drawers. Rubbermaid\u2019s modular bins flex better in mixed deep drawers, Sterilite covers no-frills budget setups, and KitchenEdge\u2019s bamboo expander earns the premium slot when you want deeper compartments and a wider expansion range.",
   "methodology": "We compared expanded width ranges, sidewall heights, and whether inserts suit shallow (<3 in) or deep (\u22654 in) drawers based on manufacturer dimensions.",
   "fit_notes": "Measure interior drawer width at the narrowest point and clear height under the drawer above.",
   "catalog_blurb": "Expandable organizers for shallow and deep kitchen drawers.",
@@ -151,47 +151,47 @@
       ]
     },
     {
-      "brand": "simplehuman",
-      "name": "Drawer Organizer with Liner",
-      "sku_hint": "simplehuman drawer organizer",
+      "brand": "KitchenEdge",
+      "name": "Bamboo Expandable Drawer Organizer",
+      "sku_hint": "KitchenEdge KS-1001",
       "price_tier": "premium",
       "dimensions": {
-        "width_in": 16.0,
-        "depth_in": 12.5,
-        "height_in": 2.8,
-        "notes": "Expandable width with non-slip liner; shallow-to-mid height"
+        "width_in": 28.0,
+        "depth_in": 17.4,
+        "height_in": 2.7,
+        "notes": "Expands 16\u201328 in wide; needs \u226517.5 in drawer depth"
       },
       "specs": [
-        "Non-slip liner inserts",
-        "Expandable steel/plastic hybrid construction",
-        "Tighter manufacturing tolerances",
-        "Designed for everyday utensil loads"
+        "100% bamboo construction (no MDF)",
+        "Up to 10 compartments (8 fixed + 2 adjustable)",
+        "Dovetail corner joints",
+        "Anti-slip rubber pads"
       ],
       "pros": [
-        "Liners keep tools from sliding",
-        "Feels solid when expanded",
-        "Clean aesthetic in open drawers"
+        "Wider expansion than most plastic trays",
+        "Deeper compartments than low 2 in trays",
+        "Solid bottom resists sagging when loaded"
       ],
       "cons": [
-        "Premium tier",
-        "Still not tall enough for deep pot drawers"
+        "Needs a deeper drawer than compact plastic expanders",
+        "Premium tier cost"
       ],
-      "best_for": "Shallow-to-mid utensil drawers where sliding drives you nuts",
-      "image": "",
+      "best_for": "Deep utensil drawers that need a premium expandable bamboo tray",
+      "image": "images/products/kitchenedge-bamboo-expandable-drawer-organizer.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/search?q=simplehuman+drawer+organizer",
+          "url": "https://www.walmart.com/ip/KitchenEdge-Bamboo-Kitchen-Drawer-Organizer-for-Silverware-and-Utensils-Expandable-to-28-inches-Wide-10-Compartments/260268379",
           "rel": "sponsored noopener"
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=simplehuman+drawer+organizer",
+          "url": "https://www.amazon.com/s?k=KitchenEdge+bamboo+drawer+organizer",
           "rel": "sponsored noopener"
         },
         {
-          "name": "simplehuman",
-          "url": "https://www.simplehuman.com/collections/kitchen",
+          "name": "KitchenEdge",
+          "url": "https://kitchenedge.com/products/kitchenedge-bamboo-kitchen-drawer-organizer-for-silverware-and-utensils-expands-to-28-inches-wide-10-compartments",
           "rel": "sponsored noopener"
         }
       ]

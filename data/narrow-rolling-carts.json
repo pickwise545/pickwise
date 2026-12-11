@@ -1,0 +1,200 @@
+{
+  "slug": "narrow-rolling-carts",
+  "title": "Slim Rolling Utility Carts for Tight Gaps",
+  "subtitle": "Five-inch carts that slide between the fridge and wall \u2014 lock the casters.",
+  "updated": "2026-12-11",
+  "category": "Mobile storage",
+  "hero_kicker": "Gap width & caster locks",
+  "intro": "The gap beside a fridge is useless unless the cart is truly slim. We compared rolling utility carts around 5 in wide, noting shelf baffles, lockable casters, and overall height for under-cabinet clearances.",
+  "verdict": "The ARC USA plastic slim cart is the easiest budget fit for sub-6 in gaps. Engineered-wood 5 in carts from Chenshuoo and Topcobe handle mid-tier kitchen and laundry gaps, while the steel-and-wood slim cart earns the premium slot when you want a heavier frame and wooden top.",
+  "methodology": "We compared published exterior width (the gap that matters), depth, height, shelf count, and whether casters lock.",
+  "fit_notes": "Measure the clear gap at the narrowest point including baseboard and fridge coil covers \u2014 not just the visual gap at eye level.",
+  "catalog_blurb": "Slim rolling carts sized for fridge and laundry gaps.",
+  "catalog_image": "images/placeholders/rolling-carts.svg",
+  "products": [
+    {
+      "brand": "ARC USA",
+      "name": "4-Tier Slim Rolling Storage Cart",
+      "sku_hint": "ARC USA 5.1 in plastic slim cart",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 5.1,
+        "depth_in": 15.7,
+        "height_in": 35.4,
+        "notes": "Plastic baskets on steel tube; shelves reconfigurable"
+      },
+      "specs": [
+        "Four slim tiers",
+        "Rolling casters",
+        "Removable / reconfigurable shelves",
+        "Fits gaps just over 5 in"
+      ],
+      "pros": [
+        "True slim width for tight fridge gaps",
+        "Light enough to assemble quickly",
+        "Budget-friendly for dorms and rentals"
+      ],
+      "cons": [
+        "Plastic baskets flex under heavy cans",
+        "Less finished look than wood-top carts"
+      ],
+      "best_for": "Tight gaps where width under ~5.5 in is the constraint",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/4-Tier-Slim-Storage-Cart-Bathroom-Storage-Organizer-Slim-Rolling-Cart-Slide-Storage-Cart-Wheel-Mobile-Shelving-Unit-Bathroom-Kitchen-Bedroom-Laundry/1100257374",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=slim+rolling+storage+cart+5+inch",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=slim+rolling+cart",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Chenshuoo",
+      "name": "4-Tier Rolling Slim Storage Cart (5 in)",
+      "sku_hint": "Chenshuoo 19 \u00d7 5 \u00d7 32 cart",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 5.0,
+        "depth_in": 19.0,
+        "height_in": 32.0,
+        "notes": "Engineered wood shelves with baffles; lockable casters"
+      },
+      "specs": [
+        "Four open shelves with baffles",
+        "Four casters \u2014 two lock",
+        "Side handle / towel bar",
+        "Fits fridge and laundry gaps"
+      ],
+      "pros": [
+        "True 5 in width",
+        "Baffles keep bottles from sliding out",
+        "Locking casters matter in kitchens"
+      ],
+      "cons": [
+        "Assembly required",
+        "Wood shelves dislike standing water"
+      ],
+      "best_for": "Kitchen fridge gaps that need lockable mid-height storage",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/4-Tier-Rolling-Slim-Storage-Cart-5-Narrow-Slide-Out-Kitchen-Cart/20901616790",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=4+tier+slim+rolling+storage+cart+5+inch",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=slim+kitchen+rolling+cart",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Topcobe",
+      "name": "Rolling Kitchen Slim Storage Cart",
+      "sku_hint": "Topcobe 19 \u00d7 5 \u00d7 32 gray cart",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 5.0,
+        "depth_in": 19.0,
+        "height_in": 32.0,
+        "notes": "Same slim footprint class; protective bars on each shelf"
+      },
+      "specs": [
+        "Four-tier slim frame",
+        "Lockable casters",
+        "Side handle",
+        "Engineered wood and metal build"
+      ],
+      "pros": [
+        "Matches common 5 in gap carts",
+        "Protective bars help with bottles",
+        "Easy to park beside appliances"
+      ],
+      "cons": [
+        "Near-twin to other mid carts \u2014 compare finish only",
+        "Not for open floor rolling across rooms"
+      ],
+      "best_for": "Laundry or kitchen gaps when you want a gray mid-tier finish",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Topcobe-Rolling-Kitchen-Slim-Storage-Cart-Mobile-Shelving-Organizer-with-Handle-Kitchen-Carts-on-Wheels-Gray/9620853779",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Topcobe+slim+rolling+kitchen+cart",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=slim+storage+cart+wheels",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "HomeStock",
+      "name": "Slim 5-Inch Steel Rolling Cart with Wooden Top",
+      "sku_hint": "5 in steel slim cart wooden top",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 5.0,
+        "depth_in": 16.7,
+        "height_in": 32.0,
+        "notes": "Steel frame with wooden top; heavier build for daily slide-outs"
+      },
+      "specs": [
+        "Four-tier steel frame",
+        "Wooden top board",
+        "Handle plus line-style wheels",
+        "Rust-resistant powder coat"
+      ],
+      "pros": [
+        "Sturdier frame than plastic basket carts",
+        "Wooden top doubles as a small landing surface",
+        "Still fits a true 5 in gap"
+      ],
+      "cons": [
+        "Premium cost for a gap cart",
+        "Heavier to assemble alone"
+      ],
+      "best_for": "Daily fridge-gap use when you want a steel frame and wood top",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Slim-5-Inch-Wide-4-Tier-Rolling-Storage-Cart-with-Handle-and-Wooden-Top/20300762404",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=slim+5+inch+rolling+storage+cart+wooden+top",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=slim+steel+rolling+cart",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}

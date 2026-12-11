@@ -1,0 +1,200 @@
+{
+  "slug": "fridge-freezer-bins",
+  "title": "Clear Fridge & Freezer Organizer Bins",
+  "subtitle": "Open bins that glide on shallow shelves \u2014 sized by footprint, not marketing capacity.",
+  "updated": "2026-12-11",
+  "category": "Fridge & freezer",
+  "hero_kicker": "Shelf depth & clear height",
+  "intro": "Fridge shelves waste space when bags and deli packs sprawl. We compared clear open bins that slide on shallow shelves, leave label-up visibility, and fit common refrigerator depths without blocking door bins.",
+  "verdict": "OXO\u2019s 8 \u00d7 14 fridge bin is the best everyday glide tray for deli packs. iDesign\u2019s deeper Linus bin handles taller produce, Sterilite\u2019s low 4 in open bins cover budget multi-pack refreshes, and OXO\u2019s four-piece starter set earns the premium slot when you want a matched system across shelves.",
+  "methodology": "We compared published exterior W \u00d7 D \u00d7 H, handle clearance, and whether bases are smooth enough to slide on glass shelves without catching door gaskets.",
+  "fit_notes": "Measure shelf depth to the door gasket and the clear height under the shelf above before choosing a deep bin.",
+  "catalog_blurb": "Clear open bins sized for shallow fridge and freezer shelves.",
+  "catalog_image": "images/placeholders/fridge-bins.svg",
+  "products": [
+    {
+      "brand": "Sterilite",
+      "name": "Open Storage Bin with Handles (Low Profile)",
+      "sku_hint": "Sterilite 9.5 \u00d7 6.5 \u00d7 4 open bin",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 6.5,
+        "depth_in": 9.5,
+        "height_in": 4.0,
+        "notes": "Low 4 in profile for crowded fridge shelves; scoop front with carry handles"
+      },
+      "specs": [
+        "Clear open-top plastic",
+        "Carry-through handles",
+        "Scoop front for quick grabs",
+        "Often sold in multi-packs for matching shelves"
+      ],
+      "pros": [
+        "Short enough for tight shelf gaps",
+        "Affordable enough to outfit several shelves",
+        "Contents stay visible without lids"
+      ],
+      "cons": [
+        "Not fridge-specific \u2014 measure carefully",
+        "Shallower than dedicated deep fridge bins"
+      ],
+      "best_for": "Budget multi-bin refreshes on low fridge shelves",
+      "image": "images/products/sterilite-open-storage-bin-with-handles-low-profile.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Sterilite-Open-Storage-Bin-Carry-Handles-16-Pack-9-5-x-6-5-x-4-in/397671378",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Sterilite+open+storage+bin+4+inch",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=sterilite+open+storage+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips Fridge Organization Bin (8 \u00d7 14)",
+      "sku_hint": "OXO 13346300",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 8.0,
+        "depth_in": 14.8,
+        "height_in": 3.0,
+        "notes": "Smooth glide base; handle at front for pulling past door bins"
+      },
+      "specs": [
+        "Clear BPA-free plastic",
+        "Rounded pull handle",
+        "Smooth base for glass shelves",
+        "Sized for deli meats, cheese, and zip bags"
+      ],
+      "pros": [
+        "Slides cleanly on glass shelves",
+        "Low enough for most mid shelves",
+        "Handle makes restocking one-handed"
+      ],
+      "cons": [
+        "Single size \u2014 buy multiples for a full fridge",
+        "Open top does not stack with lids"
+      ],
+      "best_for": "Deli and cheese zones on standard fridge shelves",
+      "image": "images/products/oxo-good-grips-fridge-organization-bin-8-14.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/OXO-Good-Grips-Fridge-Organization-Bin-8-in-x-14-in-for-Cheese-Meat-Fish-and-More/5521072507",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+fridge+organization+bin+8+14",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "OXO",
+          "url": "https://www.oxo.com/refrigerator-storage-bin-8-14.html",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "iDesign",
+      "name": "Linus Deep Kitchen Bin with Handles",
+      "sku_hint": "iDesign Linus deep 12 \u00d7 8",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 8.0,
+        "depth_in": 12.0,
+        "height_in": 7.75,
+        "notes": "Deep clear bin; works in fridge, freezer, or pantry"
+      },
+      "specs": [
+        "BPA-free clear plastic",
+        "Built-in side handles",
+        "Open top for tall produce",
+        "Stackable with matching Linus bins"
+      ],
+      "pros": [
+        "Extra height for bottles and produce",
+        "Handles make freezer pulls easier",
+        "Clear walls for inventory at a glance"
+      ],
+      "cons": [
+        "Too tall for some fridge mid shelves",
+        "Needs a deeper shelf than low glide bins"
+      ],
+      "best_for": "Deeper fridge or freezer shelves with taller items",
+      "image": "images/products/idesign-linus-deep-kitchen-bin-with-handles.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/iDesign-Plastic-Kitchen-Cabinet-Organizing-Bin-12-L-X-8-W-Clear/346475836",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=iDesign+Linus+deep+kitchen+bin",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=idesign+linus+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips 4-Piece Refrigerator Storage Bin Starter Set",
+      "sku_hint": "OXO fridge bin starter set",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 8.0,
+        "depth_in": 14.8,
+        "height_in": 3.0,
+        "notes": "Matched set of glide bins; largest piece matches the 8 \u00d7 14 footprint"
+      },
+      "specs": [
+        "Four coordinated clear bins",
+        "Shared glide-base design",
+        "Rounded handles across the set",
+        "Mix of widths for door and shelf zones"
+      ],
+      "pros": [
+        "Matched system across multiple shelves",
+        "Same glide behavior as the single 8 \u00d7 14 bin",
+        "Fewer one-off sizes cluttering the fridge"
+      ],
+      "cons": [
+        "Premium set cost vs buying one bin",
+        "Still measure shelf height \u2014 set pieces are low-profile"
+      ],
+      "best_for": "Outfitting several fridge shelves with one matched system",
+      "image": "images/products/oxo-good-grips-4-piece-refrigerator-storage-bin-starter-set.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/OXO-Good-Grips-4-Piece-Refrigerator-Storage-Bin-Starter-Set/2414553898",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+refrigerator+storage+bin+starter+set",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "OXO",
+          "url": "https://www.oxo.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}

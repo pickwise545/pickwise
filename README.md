@@ -26,6 +26,10 @@ npm run preview
 | `data/under-sink-organizers.json` | Under-sink pull-outs around pipes |
 | `data/pantry-canister-sets.json` | Airtight canisters by footprint & stack height |
 | `data/drawer-dividers.json` | Expandable organizers for shallow vs deep drawers |
+| `data/fridge-freezer-bins.json` | Clear fridge & freezer organizer bins |
+| `data/spice-drawer-inserts.json` | Tiered & angled spice drawer organizers |
+| `data/over-the-door-racks.json` | Over-the-door pantry & cabinet racks |
+| `data/narrow-rolling-carts.json` | Slim rolling utility carts for tight gaps |
 
 `npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog.
 
