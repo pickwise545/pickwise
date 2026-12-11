@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Pop the next PickWise topic and publish a full guide + TikTok deck.
 
-Requires OPENAI_API_KEY or ANTHROPIC_API_KEY for LLM generation of new topics.
-If a matching data/<slug>.json already exists, generation is skipped and the
+LLM order: GEMINI_API_KEY (gemini-2.5-flash) → optional VENICE_API_KEY →
+optional OPENAI_API_KEY. Seeded blueprints cover the initial queue when no key
+is set. If data/<slug>.json already exists, generation is skipped and the
 pipeline still refreshes manufacturer photos and TikTok slides.
 
 Usage:
@@ -188,9 +189,18 @@ Follow these hard rules:
 """
 
 
+def _strip_json_fences(content: str) -> str:
+    content = content.strip()
+    if content.startswith("```"):
+        content = re.sub(r"^```(?:json)?\s*", "", content)
+        content = re.sub(r"\s*```$", "", content)
+    return content.strip()
+
+
 def llm_generate_guide(topic: str, slug: str) -> dict:
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    venice_key = os.environ.get("VENICE_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     catalog_image = ensure_placeholder(slug, topic.split()[0] if topic else slug)
     user_prompt = f"""Create a PickWise guide JSON for this topic:
 
@@ -237,21 +247,86 @@ Include exactly 4 products spanning budget, mid, and premium.
 Prefer national brands (OXO, Rubbermaid, Sterilite, iDesign, YouCopia, simplehuman, Mainstays, Honey-Can-Do, Rev-A-Shelf) with currently sold SKUs.
 """
 
+    errors: list[str] = []
+    if gemini_key:
+        try:
+            print("LLM: Gemini gemini-2.5-flash")
+            return _gemini_json(gemini_key, user_prompt)
+        except Exception as exc:  # noqa: BLE001 — try next provider
+            errors.append(f"Gemini failed: {exc}")
+            print(errors[-1])
+    if venice_key:
+        try:
+            print("LLM: Venice (OpenAI-compatible fallback)")
+            return _venice_json(venice_key, user_prompt)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"Venice failed: {exc}")
+            print(errors[-1])
     if openai_key:
-        return _openai_json(openai_key, user_prompt)
-    if anthropic_key:
-        return _anthropic_json(anthropic_key, user_prompt)
+        try:
+            print("LLM: OpenAI fallback")
+            return _openai_json(openai_key, user_prompt)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"OpenAI failed: {exc}")
+            print(errors[-1])
+
+    detail = (" | ".join(errors)) if errors else "no API keys set"
     raise RuntimeError(
-        "No OPENAI_API_KEY or ANTHROPIC_API_KEY set, and no existing guide for this topic. "
-        "Add an API key to generate new guides."
+        "No usable LLM provider for this topic "
+        f"(need GEMINI_API_KEY, optional VENICE_API_KEY / OPENAI_API_KEY). ({detail})"
     )
 
 
-def _openai_json(api_key: str, user_prompt: str) -> dict:
+def _gemini_json(api_key: str, user_prompt: str) -> dict:
+    import urllib.error
+    import urllib.request
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    payload = {
+        "systemInstruction": {"parts": [{"text": EDITORIAL_SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {
+            "temperature": 0.3,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {body[:400]}") from exc
+
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise RuntimeError(f"Gemini returned no candidates: {json.dumps(data)[:400]}")
+    parts = (((candidates[0] or {}).get("content") or {}).get("parts")) or []
+    text = "".join(str(part.get("text", "")) for part in parts)
+    return json.loads(_strip_json_fences(text))
+
+
+def _openai_compatible_json(
+    *,
+    api_key: str,
+    base_url: str,
+    model: str,
+    user_prompt: str,
+) -> dict:
+    import urllib.error
     import urllib.request
 
     payload = {
-        "model": os.environ.get("OPENAI_MODEL", "gpt-4.1-mini"),
+        "model": model,
         "temperature": 0.3,
         "response_format": {"type": "json_object"},
         "messages": [
@@ -260,7 +335,7 @@ def _openai_json(api_key: str, user_prompt: str) -> dict:
         ],
     }
     req = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions",
+        base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",
@@ -268,40 +343,35 @@ def _openai_json(api_key: str, user_prompt: str) -> dict:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {body[:400]}") from exc
     content = data["choices"][0]["message"]["content"]
-    return json.loads(content)
+    return json.loads(_strip_json_fences(content))
 
 
-def _anthropic_json(api_key: str, user_prompt: str) -> dict:
-    import urllib.request
-
-    payload = {
-        "model": os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
-        "max_tokens": 8000,
-        "temperature": 0.3,
-        "system": EDITORIAL_SYSTEM + "\nRespond with JSON only. No markdown fences.",
-        "messages": [{"role": "user", "content": user_prompt}],
-    }
-    req = urllib.request.Request(
-        "https://api.anthropic.com/v1/messages",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "Content-Type": "application/json",
-        },
-        method="POST",
+def _venice_json(api_key: str, user_prompt: str) -> dict:
+    base = os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip()
+    model = os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b"
+    return _openai_compatible_json(
+        api_key=api_key,
+        base_url=base,
+        model=model,
+        user_prompt=user_prompt,
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    content = "".join(part.get("text", "") for part in data.get("content", []) if part.get("type") == "text")
-    content = content.strip()
-    if content.startswith("```"):
-        content = re.sub(r"^```(?:json)?\s*", "", content)
-        content = re.sub(r"\s*```$", "", content)
-    return json.loads(content)
+
+
+def _openai_json(api_key: str, user_prompt: str) -> dict:
+    model = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini"
+    return _openai_compatible_json(
+        api_key=api_key,
+        base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip(),
+        model=model,
+        user_prompt=user_prompt,
+    )
 
 
 def blueprint_guide(topic: str, slug: str) -> dict | None:

@@ -44,8 +44,8 @@ npm run publish-next           # process 1 topic
 python3 agents/auto_publish_next.py --count 4
 ```
 
-Set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for LLM generation of brand-new topics. Existing guides and the seeded blueprints still publish without a key.  
-GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add the API key as a repository secret so scheduled runs can generate unseen topics.
+LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-2.5-flash` by default) → optional `VENICE_API_KEY` → optional `OPENAI_API_KEY`. Existing guides and the seeded blueprints still publish without a key.  
+GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add `GEMINI_API_KEY` (and optional Venice/OpenAI keys) as repository secrets so scheduled runs can generate unseen topics.
 
 ## Manufacturer product photos
 
