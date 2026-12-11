@@ -187,7 +187,7 @@ function homePage(guides) {
   const body = `
       <section class="hero-bleed" aria-label="PickWise">
         <div class="hero-visual" aria-hidden="true">
-          <img src="images/placeholders/under-sink.svg" alt="" width="960" height="720" />
+          <img src="images/placeholders/hero-kitchen.svg" alt="" width="1600" height="1000" />
         </div>
         <div class="container hero">
           <p class="hero-brand">PickWise</p>
