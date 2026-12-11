@@ -1,0 +1,200 @@
+{
+  "slug": "pot-lid-organizers",
+  "title": "Pot & Pan Lid Organizers for Deep Cabinets",
+  "subtitle": "Vertical and expandable racks that keep lids upright in deep base cabinets.",
+  "updated": "2026-12-11",
+  "category": "Cabinet organization",
+  "hero_kicker": "Deep cabinet depth",
+  "intro": "Lids slide into chaos in deep cabinets. We compared upright and expandable lid racks that use cabinet depth instead of stacking pans on top of lids.",
+  "verdict": "YouCopia\u2019s adjustable lid rack is the best everyday fit for mixed lid sizes. Expandable wire racks cover budget cabinets, while heavier bamboo and steel frames earn mid-to-premium slots when you load large stockpot lids.",
+  "methodology": "We compared published footprints, adjustable slot ranges, and whether racks sit freely or need mounting in deep base cabinets.",
+  "fit_notes": "Measure clear depth behind the door and the tallest lid diameter before choosing a vertical rack.",
+  "catalog_blurb": "Upright lid racks sized for deep base cabinets.",
+  "catalog_image": "images/placeholders/pot-lid-organizers.svg",
+  "products": [
+    {
+      "brand": "Housolution",
+      "name": "Expandable Pot Lid Organizer Rack",
+      "sku_hint": "Housolution expandable lid rack",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 22.83,
+        "depth_in": 7.09,
+        "height_in": 7.09,
+        "notes": "Expands about 12\u201323 in; adjustable dividers for lids and pans"
+      },
+      "specs": [
+        "Expandable width",
+        "Adjustable dividers",
+        "No mounting required",
+        "Fits deep base cabinets"
+      ],
+      "pros": [
+        "Cheap enough for a second cabinet",
+        "Adjustable for odd lid counts",
+        "Open wire stays visible"
+      ],
+      "cons": [
+        "Can tip if overloaded with heavy cast lids",
+        "Not as finished as bamboo trays"
+      ],
+      "best_for": "Budget deep cabinets that need an expandable lid rack",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Expandable-Pot-Lid-Organizer-Cabinet-12-23-Adjustable-Pots-Pans-Lid-Rack-8-Dividers-Cabinet-Storage-Bakeware-Cutting-Boards-Lids-Black/20089660398",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=expandable+pot+lid+organizer+rack",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=lid+organizer+cabinet",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "YouCopia",
+      "name": "StoreMore Adjustable Lid Organizer",
+      "sku_hint": "YouCopia StoreMore lids",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 11.5,
+        "depth_in": 7.5,
+        "height_in": 5.0,
+        "notes": "Adjustable coated-steel dividers; non-slip feet"
+      },
+      "specs": [
+        "Adjustable dividers",
+        "Coated steel wires",
+        "Non-slip feet",
+        "Holds lids upright"
+      ],
+      "pros": [
+        "Dividers adapt to mixed lid sizes",
+        "Stable on cabinet floors",
+        "Also useful for cutting boards"
+      ],
+      "cons": [
+        "Shallower than some wire expanders",
+        "Premium vs basic wire racks"
+      ],
+      "best_for": "Mixed lid collections in mid-depth cabinets",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Youcopia-Storemore-Adjustable-Lid-Holder/45589320",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=YouCopia+StoreMore+lid+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "YouCopia",
+          "url": "https://www.youcopia.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "YouCopia",
+      "name": "StoreMore Pan & Lid Rack Premium Edition",
+      "sku_hint": "YouCopia StoreMore premium pan lid",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 14.0,
+        "depth_in": 10.0,
+        "height_in": 6.3,
+        "notes": "Expandable base with adjustable dividers for pans and lids"
+      },
+      "specs": [
+        "Expandable base",
+        "Adjustable dividers",
+        "Non-tip base",
+        "Coated steel wires"
+      ],
+      "pros": [
+        "Handles pans and lids together",
+        "Sturdy non-tip design",
+        "No tools to set up"
+      ],
+      "cons": [
+        "Larger footprint than slim lid-only racks",
+        "Hand wash only"
+      ],
+      "best_for": "Deep cabinets that store pans and lids upright together",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/YouCopia-StoreMore-Pan-Lid-Rack-Premium-Edition/17886974390",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=YouCopia+StoreMore+pan+lid+rack",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "YouCopia",
+          "url": "https://www.youcopia.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "KitchenEdge",
+      "name": "Bamboo Lid and Bakeware Organizer",
+      "sku_hint": "KitchenEdge bamboo lid tray",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 13.0,
+        "depth_in": 17.4,
+        "height_in": 2.7,
+        "notes": "Bamboo expandable tray adapted for lids/bakeware in deep drawers or cabinets"
+      },
+      "specs": [
+        "Bamboo construction",
+        "Expandable width",
+        "Anti-slip pads",
+        "Deep compartments"
+      ],
+      "pros": [
+        "Looks finished in open cabinets",
+        "Wide expansion range",
+        "Sturdy under heavy lids"
+      ],
+      "cons": [
+        "Needs careful measuring",
+        "Premium cost"
+      ],
+      "best_for": "Deep drawers or pull-outs that want a premium bamboo lid tray",
+      "image": "images/products/kitchenedge-bamboo-lid-and-bakeware-organizer.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/KitchenEdge-Bamboo-Kitchen-Drawer-Organizer-for-Silverware-and-Utensils-Expandable-to-28-inches-Wide-10-Compartments/260268379",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=bamboo+lid+organizer+kitchen",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "KitchenEdge",
+          "url": "https://kitchenedge.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
