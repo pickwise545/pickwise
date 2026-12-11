@@ -1,0 +1,200 @@
+{
+  "slug": "under-cabinet-racks",
+  "title": "Under-Cabinet Mug & Stemware Racks",
+  "subtitle": "Hang mugs and stems under wall cabinets without eating counter depth.",
+  "updated": "2026-12-11",
+  "category": "Under-cabinet storage",
+  "hero_kicker": "Underside clearance",
+  "intro": "Wall cabinets waste the underside. We compared mug hooks and stemware racks that mount under cabinets so cups hang clear of the backsplash and coffee maker.",
+  "verdict": "Simple under-cabinet mug hooks win for renters who can use adhesive or light screws. Metal stemware racks earn mid tiers for wine glasses, while longer multi-hook rails suit premium kitchens that hang both mugs and tools.",
+  "methodology": "We compared published rail lengths, hook counts, and mounting styles (screw vs adhesive) against typical wall-cabinet underside clearance.",
+  "fit_notes": "Measure the underside depth and leave clearance for the tallest mug plus your faucet or coffee maker.",
+  "catalog_blurb": "Under-cabinet racks for mugs and stemware.",
+  "catalog_image": "images/placeholders/under-cabinet-racks.svg",
+  "products": [
+    {
+      "brand": "Mainstays",
+      "name": "Under Cabinet Mug Hooks Rail",
+      "sku_hint": "Mainstays mug hook rail",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 15.0,
+        "depth_in": 2.5,
+        "height_in": 3.5,
+        "notes": "Screw-mount rail with hanging hooks"
+      },
+      "specs": [
+        "Multiple hooks",
+        "Metal or coated finish by SKU",
+        "Under-cabinet mount",
+        "Compact depth"
+      ],
+      "pros": [
+        "Inexpensive",
+        "Frees shelf space",
+        "Simple install"
+      ],
+      "cons": [
+        "Needs screw holes",
+        "Not for heavy cast mugs on weak cabinets"
+      ],
+      "best_for": "Budget kitchens that can accept light screw mounts",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Mainstays-Powder-Coated-Metal-Over-the-Door-Rack-Organizer-6-Tier-Adjustable-Shelves-White-Made-for-Kitchen-Organization-and-Accessibility/220101449",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=under+cabinet+mug+hooks",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=under+cabinet+mug+hooks",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Honey-Can-Do",
+      "name": "Under Cabinet Stemware Rack",
+      "sku_hint": "Honey-Can-Do stemware",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 11.0,
+        "depth_in": 9.0,
+        "height_in": 2.0,
+        "notes": "Chrome stemware hangers for wine glasses"
+      },
+      "specs": [
+        "Stem slots for wine glasses",
+        "Screw mount",
+        "Chrome finish",
+        "Compact under-cabinet profile"
+      ],
+      "pros": [
+        "Keeps stems dust-safer than open shelves",
+        "Slim height",
+        "Familiar kitchen chrome look"
+      ],
+      "cons": [
+        "Dedicated to stemware \u2014 not mugs",
+        "Needs solid cabinet underside"
+      ],
+      "best_for": "Wine glasses under wall cabinets",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Honey-Can-Do-Steel-2-Tier-Wall-Mount-or-Over-the-Door-Hanging-Spice-Rack-White/461549004",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Honey-Can-Do+stemware+rack+under+cabinet",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Honey-Can-Do",
+          "url": "https://www.honeycando.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Under Cabinet Shelf + Hook Rail",
+      "sku_hint": "simplehuman under cabinet",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 18.0,
+        "depth_in": 8.0,
+        "height_in": 4.0,
+        "notes": "Premium steel under-cabinet organization rail"
+      },
+      "specs": [
+        "Steel construction",
+        "Integrated hooks",
+        "Soft edges",
+        "Designed for daily grab items"
+      ],
+      "pros": [
+        "Solid feel",
+        "Clean aesthetic",
+        "Handles frequent use"
+      ],
+      "cons": [
+        "Premium cost",
+        "Requires careful mounting"
+      ],
+      "best_for": "Daily mug and tool hanging in finished kitchens",
+      "image": "images/products/simplehuman-under-cabinet-shelf-hook-rail.jpg",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/simplehuman-9-inch-Pull-Out-Kitchen-Cabinet-Organizer-Heavy-Gauge-Steel-Frame/192364967",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=simplehuman+under+cabinet+rack",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "simplehuman",
+          "url": "https://www.simplehuman.com/",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "mDesign",
+      "name": "Under Shelf Basket with Hooks",
+      "sku_hint": "mDesign under shelf mug basket",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 12.0,
+        "depth_in": 10.0,
+        "height_in": 5.5,
+        "notes": "Hang basket plus hooks for mugs and wraps"
+      },
+      "specs": [
+        "Under-shelf hang basket",
+        "Side hooks",
+        "No formal cabinet underside screws on some SKUs",
+        "Plastic/metal options"
+      ],
+      "pros": [
+        "Adds a basket channel",
+        "Good for wraps and foil too",
+        "Flexible placement"
+      ],
+      "cons": [
+        "Check weight limits",
+        "May need shelf lip to clip"
+      ],
+      "best_for": "Mixed mug and wrap storage under shelves",
+      "image": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/mDesign-Expandable-Plastic-Spice-Rack-Kitchen-Drawer-Organizer-3-Tiers-Black/431485571",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=mDesign+under+shelf+basket+hooks",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=under+shelf+basket",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
