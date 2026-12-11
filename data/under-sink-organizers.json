@@ -2,12 +2,12 @@
   "slug": "under-sink-organizers",
   "title": "Under-Sink & Narrow-Cabinet Pull-Out Organizers",
   "subtitle": "Which pull-outs actually clear the garbage disposal and P-trap?",
-  "updated": "2026-03-01",
+  "updated": "2026-12-11",
   "category": "Under-sink storage",
   "hero_kicker": "Small-space kitchen",
   "intro": "Under-sink cabinets waste space around pipes. We compared national-brand pull-outs that leave a cutout or adjustable tray so cleaning supplies stay reachable without fighting the plumbing.",
   "verdict": "For most rental kitchens with a centered P-trap, the Rubbermaid FastTrack under-sink pull-out is the most forgiving fit. Choose Simplehuman when you want smoother slides and a cleaner finish, and Sterilite when you need a budget tray that can sit beside pipes rather than rolling over them.",
-  "methodology": "We measured listed exterior footprints, noted pipe-clearance claims, and ranked products by how well they serve narrow 15–24 in cabinets without requiring permanent drilling when possible.",
+  "methodology": "We measured listed exterior footprints, noted pipe-clearance claims, and ranked products by how well they serve narrow 15\u201324 in cabinets without requiring permanent drilling when possible.",
   "fit_notes": "Measure pipe height from the cabinet floor and the clear width on either side of the trap before buying a sliding frame.",
   "catalog_blurb": "Pull-outs that work around pipes in tight cabinets.",
   "catalog_image": "images/placeholders/under-sink.svg",
@@ -27,7 +27,7 @@
         "Two-tier sliding baskets",
         "Pipe cutout approximately 5 in wide",
         "Mounts to cabinet floor with included hardware",
-        "Fits cabinets about 15–21 in wide"
+        "Fits cabinets about 15\u201321 in wide"
       ],
       "pros": [
         "Cutout leaves room for disposal and trap",
@@ -38,17 +38,22 @@
         "Plastic slides feel less premium than steel",
         "Needs a fairly flat cabinet floor"
       ],
-      "best_for": "Standard 18–21 in under-sink cabinets with centered plumbing",
+      "best_for": "Standard 18\u201321 in under-sink cabinets with centered plumbing",
       "image": "images/placeholders/rubbermaid-under-sink.svg",
       "retailers": [
         {
-          "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=Rubbermaid+FastTrack+under+sink+pull+out",
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=Rubbermaid+under+sink+organizer+pull+out",
           "rel": "sponsored noopener"
         },
         {
-          "name": "Home Depot",
-          "url": "https://www.homedepot.com/s/Rubbermaid%20under%20sink%20pull%20out",
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Rubbermaid+under+sink+pull+out",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=rubbermaid+under+sink+organizer",
           "rel": "sponsored noopener"
         }
       ]
@@ -71,7 +76,7 @@
         "Light-duty for bottles and sponges"
       ],
       "pros": [
-        "Lowest commitment — no drilling",
+        "Lowest commitment \u2014 no drilling",
         "Easy to rearrange around odd pipe layouts",
         "Light enough for renters"
       ],
@@ -82,6 +87,11 @@
       "best_for": "Renters who want modular baskets next to plumbing",
       "image": "images/placeholders/sterilite-under-sink.svg",
       "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Sterilite-Large-Ultra-Basket-Open-Plastic-Storage-Bin-Versatile-Organization-Solution-White-6-Count/25462278",
+          "rel": "sponsored noopener"
+        },
         {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=Sterilite+under+sink+baskets",
@@ -103,7 +113,7 @@
         "width_in": 18.0,
         "depth_in": 10.5,
         "height_in": 14.0,
-        "notes": "Expands 13.5–21.5 in wide; raised shelf clears bottles"
+        "notes": "Expands 13.5\u201321.5 in wide; raised shelf clears bottles"
       },
       "specs": [
         "Expandable steel frame with plastic shelves",
@@ -124,13 +134,18 @@
       "image": "images/placeholders/oxo-under-sink.svg",
       "retailers": [
         {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=OXO+under+sink+expandable+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=OXO+under+sink+expandable+organizer",
           "rel": "sponsored noopener"
         },
         {
-          "name": "Bed Bath & Beyond",
-          "url": "https://www.bedbathandbeyond.com/store/s/oxo-under-sink",
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=oxo+under+sink+organizer",
           "rel": "sponsored noopener"
         }
       ]
@@ -165,13 +180,18 @@
       "image": "images/placeholders/simplehuman-under-sink.svg",
       "retailers": [
         {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/simplehuman-9-inch-Pull-Out-Kitchen-Cabinet-Organizer-Heavy-Gauge-Steel-Frame/192364967",
+          "rel": "sponsored noopener"
+        },
+        {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=simplehuman+under+sink+pull+out",
           "rel": "sponsored noopener"
         },
         {
           "name": "simplehuman",
-          "url": "https://www.simplehuman.com/collections/under-sink",
+          "url": "https://www.simplehuman.com/collections/kitchen",
           "rel": "sponsored noopener"
         }
       ]

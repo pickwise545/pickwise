@@ -21,6 +21,33 @@ function loadGuides() {
     .sort((a, b) => a.title.localeCompare(b.title))
 }
 
+/** Lightweight isometric-ish footprint schematic for W × D × H (no retailer photos). */
+function dimensionDiagram(dims) {
+  const w = Number(dims.width_in)
+  const d = Number(dims.depth_in)
+  const h = Number(dims.height_in)
+  const maxSide = Math.max(w, d, h, 0.1)
+  const boxW = Math.max(36, Math.round((w / maxSide) * 90))
+  const boxD = Math.max(28, Math.round((d / maxSide) * 70))
+  const boxH = Math.max(24, Math.round((h / maxSide) * 80))
+  const ox = 28
+  const oy = 118 - boxH
+  const skew = Math.round(boxD * 0.45)
+
+  return `<svg class="dim-diagram" viewBox="0 0 200 140" width="200" height="140" role="img" aria-label="Footprint ${w} by ${d} by ${h} inches">
+            <rect x="0" y="0" width="200" height="140" rx="12" fill="#f7f4ef"/>
+            <g fill="none" stroke="#5f7d5f" stroke-width="2">
+              <path d="M${ox} ${oy + boxH} h${boxW} l${skew} ${-Math.round(boxD * 0.35)} h${-boxW} z" fill="rgba(122,154,122,0.18)"/>
+              <path d="M${ox} ${oy} h${boxW} v${boxH} h${-boxW} z" fill="rgba(255,252,248,0.95)"/>
+              <path d="M${ox + boxW} ${oy} l${skew} ${-Math.round(boxD * 0.35)} v${boxH} l${-skew} ${Math.round(boxD * 0.35)} z" fill="rgba(122,154,122,0.28)"/>
+            </g>
+            <text x="100" y="24" text-anchor="middle" fill="#2f3430" font-family="DM Sans, system-ui, sans-serif" font-size="11" font-weight="600">${w}" W × ${d}" D × ${h}" H</text>
+            <text x="${ox + boxW / 2}" y="${oy + boxH + 16}" text-anchor="middle" fill="#4a524c" font-family="DM Sans, system-ui, sans-serif" font-size="10">W</text>
+            <text x="${ox + boxW + skew / 2 + 10}" y="${oy + boxH / 2}" text-anchor="start" fill="#4a524c" font-family="DM Sans, system-ui, sans-serif" font-size="10">D</text>
+            <text x="${ox - 10}" y="${oy + boxH / 2 + 4}" text-anchor="end" fill="#4a524c" font-family="DM Sans, system-ui, sans-serif" font-size="10">H</text>
+          </svg>`
+}
+
 function productCard(product) {
   const dims = product.dimensions
   const retailers = (product.retailers || [])
@@ -33,6 +60,7 @@ function productCard(product) {
   return `<article class="product-card">
         <div class="product-media">
           <img src="../${escapeHtml(assetPath(product.image))}" alt="" width="400" height="300" />
+          ${dimensionDiagram(dims)}
         </div>
         <div>
           <span class="tier tier-${escapeHtml(product.price_tier)}">${tierLabel(product.price_tier)}</span>

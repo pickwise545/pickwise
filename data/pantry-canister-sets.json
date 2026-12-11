@@ -1,8 +1,8 @@
 {
   "slug": "pantry-canister-sets",
   "title": "Airtight Pantry Canister Sets",
-  "subtitle": "Compared by footprint, stack height, and lid seal — not by looks alone.",
-  "updated": "2026-03-01",
+  "subtitle": "Compared by footprint, stack height, and lid seal \u2014 not by looks alone.",
+  "updated": "2026-12-11",
   "category": "Pantry storage",
   "hero_kicker": "Footprint & stack height",
   "intro": "In a shallow pantry, diameter and stack height matter more than capacity claims. We lined up national-brand airtight canisters that keep flour, rice, and snacks sealed without wasting shelf depth.",
@@ -23,7 +23,7 @@
         "height_in": 9.5,
         "notes": "Largest piece exterior; shared rectangular footprint across sizes"
       },
-      "capacity": "0.4–2.8 qt across set",
+      "capacity": "0.4\u20132.8 qt across set",
       "specs": [
         "Button-seal airtight lids",
         "Square/rectangular footprints for efficient shelves",
@@ -43,13 +43,18 @@
       "image": "images/placeholders/oxo-canisters.svg",
       "retailers": [
         {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/OXO-Softworks-5-Piece-POP-Container-Set/5251364567",
+          "rel": "sponsored noopener"
+        },
+        {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=OXO+POP+container+set",
           "rel": "sponsored noopener"
         },
         {
-          "name": "Williams Sonoma",
-          "url": "https://www.williams-sonoma.com/search/results.html?words=oxo+pop",
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=oxo+pop+container+set",
           "rel": "sponsored noopener"
         }
       ]
@@ -65,7 +70,7 @@
         "height_in": 8.2,
         "notes": "Crystal-clear Tritan bodies; latched lids"
       },
-      "capacity": "3.2–9.6 cup mix",
+      "capacity": "3.2\u20139.6 cup mix",
       "specs": [
         "Latched airtight lids",
         "Stain- and odor-resistant Tritan",
@@ -85,13 +90,18 @@
       "image": "images/placeholders/rubbermaid-canisters.svg",
       "retailers": [
         {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Rubbermaid-Brilliance-Pantry-7-Piece-Set-Clear-and-Airtight-Food-and-Pantry-Storage-Containers/783554710",
+          "rel": "sponsored noopener"
+        },
+        {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=Rubbermaid+Brilliance+pantry",
           "rel": "sponsored noopener"
         },
         {
-          "name": "Walmart",
-          "url": "https://www.walmart.com/search?q=Rubbermaid+Brilliance+canister",
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=rubbermaid+brilliance+pantry",
           "rel": "sponsored noopener"
         }
       ]
@@ -107,7 +117,7 @@
         "height_in": 10.0,
         "notes": "Round footprint; gasket lids"
       },
-      "capacity": "4–12 cup set",
+      "capacity": "4\u201312 cup set",
       "specs": [
         "Gasket lids with locking tabs",
         "Round canisters nest when empty",
@@ -126,6 +136,11 @@
       "best_for": "Budget bulk staples on deeper shelves",
       "image": "images/placeholders/sterilite-canisters.svg",
       "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Sterilite-Ultra-Seal-20-Piece-Set-Clear/52797060",
+          "rel": "sponsored noopener"
+        },
         {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=Sterilite+Ultra-Seal+canister",
@@ -149,7 +164,7 @@
         "height_in": 11.0,
         "notes": "Fingerprint-resistant finish; scoop docks inside lid on select sizes"
       },
-      "capacity": "1.5–3.0 L mix",
+      "capacity": "1.5\u20133.0 L mix",
       "specs": [
         "Airtight silicone gasket lids",
         "Fingerprint-resistant exterior",
@@ -168,6 +183,11 @@
       "best_for": "Open shelving where containers stay visible",
       "image": "images/placeholders/simplehuman-canisters.svg",
       "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=simplehuman+canister+set+scoop",
+          "rel": "sponsored noopener"
+        },
         {
           "name": "Amazon",
           "url": "https://www.amazon.com/s?k=simplehuman+canister+set",
