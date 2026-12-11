@@ -10,7 +10,7 @@
   "methodology": "We compared expanded width ranges, sidewall heights, and whether inserts suit shallow (<3 in) or deep (≥4 in) drawers based on manufacturer dimensions.",
   "fit_notes": "Measure interior drawer width at the narrowest point and clear height under the drawer above.",
   "catalog_blurb": "Expandable organizers for shallow and deep kitchen drawers.",
-  "catalog_image": "/images/placeholders/drawer-dividers.svg",
+  "catalog_image": "images/placeholders/drawer-dividers.svg",
   "products": [
     {
       "brand": "OXO",
@@ -39,7 +39,7 @@
         "Fixed compartment logic may not match every set"
       ],
       "best_for": "Shallow utensil and cutlery drawers",
-      "image": "/images/placeholders/oxo-drawer.svg",
+      "image": "images/placeholders/oxo-drawer.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -80,7 +80,7 @@
         "Can shift if drawer is overfilled"
       ],
       "best_for": "Deep mixed drawers that need zones, not one tray",
-      "image": "/images/placeholders/rubbermaid-drawer.svg",
+      "image": "images/placeholders/rubbermaid-drawer.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -121,7 +121,7 @@
         "Fewer premium non-slip features"
       ],
       "best_for": "Budget refreshes of shallow builder drawers",
-      "image": "/images/placeholders/sterilite-drawer.svg",
+      "image": "images/placeholders/sterilite-drawer.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -162,7 +162,7 @@
         "Still not tall enough for deep pot drawers"
       ],
       "best_for": "Shallow-to-mid utensil drawers where sliding drives you nuts",
-      "image": "/images/placeholders/simplehuman-drawer.svg",
+      "image": "images/placeholders/simplehuman-drawer.svg",
       "retailers": [
         {
           "name": "Amazon",

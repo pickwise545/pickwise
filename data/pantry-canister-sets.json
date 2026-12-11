@@ -10,7 +10,7 @@
   "methodology": "We compared published exterior footprints, stack heights with lids on, and seal styles. Rankings favor sets that share a common base so shelves stay aligned.",
   "fit_notes": "Measure shelf depth and the clear height between shelves with the lip of the shelf above in mind.",
   "catalog_blurb": "Airtight canisters ranked by footprint and stack height.",
-  "catalog_image": "/images/placeholders/canisters.svg",
+  "catalog_image": "images/placeholders/canisters.svg",
   "products": [
     {
       "brand": "OXO",
@@ -40,7 +40,7 @@
         "Taller sizes may exceed tight shelf gaps"
       ],
       "best_for": "Daily dry goods in a shallow pantry",
-      "image": "/images/placeholders/oxo-canisters.svg",
+      "image": "images/placeholders/oxo-canisters.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -82,7 +82,7 @@
         "Latches take two hands"
       ],
       "best_for": "Households that move containers between fridge and pantry",
-      "image": "/images/placeholders/rubbermaid-canisters.svg",
+      "image": "images/placeholders/rubbermaid-canisters.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -124,7 +124,7 @@
         "Stacking is less stable than square systems"
       ],
       "best_for": "Budget bulk staples on deeper shelves",
-      "image": "/images/placeholders/sterilite-canisters.svg",
+      "image": "images/placeholders/sterilite-canisters.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -166,7 +166,7 @@
         "Fewer modular size increments than OXO"
       ],
       "best_for": "Open shelving where containers stay visible",
-      "image": "/images/placeholders/simplehuman-canisters.svg",
+      "image": "images/placeholders/simplehuman-canisters.svg",
       "retailers": [
         {
           "name": "Amazon",

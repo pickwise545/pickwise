@@ -15,7 +15,7 @@ function guideInputs() {
 }
 
 export default defineConfig({
-  base: '/',
+  base: '/pickwise/',
   build: {
     rollupOptions: {
       input: {

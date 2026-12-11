@@ -9,6 +9,11 @@ const guidesDir = resolve(root, 'guides')
 
 mkdirSync(guidesDir, { recursive: true })
 
+/** Normalize JSON asset paths to root-relative (no leading slash) for GitHub Pages base. */
+function assetPath(value) {
+  return String(value || '').replace(/^\//, '')
+}
+
 function loadGuides() {
   return readdirSync(dataDir)
     .filter((f) => f.endsWith('.json'))
@@ -27,7 +32,7 @@ function productCard(product) {
 
   return `<article class="product-card">
         <div class="product-media">
-          <img src="..${escapeHtml(product.image)}" alt="" width="400" height="300" />
+          <img src="../${escapeHtml(assetPath(product.image))}" alt="" width="400" height="300" />
         </div>
         <div>
           <span class="tier tier-${escapeHtml(product.price_tier)}">${tierLabel(product.price_tier)}</span>
@@ -137,7 +142,7 @@ function guidesIndex(guides) {
   const cards = guides
     .map(
       (g) => `<a class="guide-card" href="./${escapeHtml(g.slug)}.html">
-          <img src="..${escapeHtml(g.catalog_image)}" alt="" width="480" height="360" />
+          <img src="../${escapeHtml(assetPath(g.catalog_image))}" alt="" width="480" height="360" />
           <p class="kicker">${escapeHtml(g.category)}</p>
           <h3>${escapeHtml(g.title)}</h3>
           <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>
@@ -171,7 +176,7 @@ function homePage(guides) {
   const cards = guides
     .map(
       (g) => `<a class="guide-card" href="guides/${escapeHtml(g.slug)}.html">
-          <img src="${escapeHtml(g.catalog_image)}" alt="" width="480" height="360" />
+          <img src="${escapeHtml(assetPath(g.catalog_image))}" alt="" width="480" height="360" />
           <p class="kicker">${escapeHtml(g.category)}</p>
           <h3>${escapeHtml(g.title)}</h3>
           <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>

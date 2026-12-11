@@ -10,7 +10,7 @@
   "methodology": "We measured listed exterior footprints, noted pipe-clearance claims, and ranked products by how well they serve narrow 15–24 in cabinets without requiring permanent drilling when possible.",
   "fit_notes": "Measure pipe height from the cabinet floor and the clear width on either side of the trap before buying a sliding frame.",
   "catalog_blurb": "Pull-outs that work around pipes in tight cabinets.",
-  "catalog_image": "/images/placeholders/under-sink.svg",
+  "catalog_image": "images/placeholders/under-sink.svg",
   "products": [
     {
       "brand": "Rubbermaid",
@@ -39,7 +39,7 @@
         "Needs a fairly flat cabinet floor"
       ],
       "best_for": "Standard 18–21 in under-sink cabinets with centered plumbing",
-      "image": "/images/placeholders/rubbermaid-under-sink.svg",
+      "image": "images/placeholders/rubbermaid-under-sink.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -80,7 +80,7 @@
         "Items at the back stay harder to reach"
       ],
       "best_for": "Renters who want modular baskets next to plumbing",
-      "image": "/images/placeholders/sterilite-under-sink.svg",
+      "image": "images/placeholders/sterilite-under-sink.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -121,7 +121,7 @@
         "Does not slide items out past the door"
       ],
       "best_for": "Cabinets where you want tiers but not a sliding frame",
-      "image": "/images/placeholders/oxo-under-sink.svg",
+      "image": "images/placeholders/oxo-under-sink.svg",
       "retailers": [
         {
           "name": "Amazon",
@@ -162,7 +162,7 @@
         "Needs careful measuring and secure mounting"
       ],
       "best_for": "Homeowners who open the cabinet daily and want soft-close hardware",
-      "image": "/images/placeholders/simplehuman-under-sink.svg",
+      "image": "images/placeholders/simplehuman-under-sink.svg",
       "retailers": [
         {
           "name": "Amazon",

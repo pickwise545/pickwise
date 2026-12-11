@@ -56,7 +56,7 @@ Pre-generated slides for all three sample guides are committed under `output/tik
 
 ## GitHub Pages
 
-Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages (`base: '/'`). Enable Pages in the repository settings (Source: GitHub Actions).
+Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages. Vite `base` is `/pickwise/` for project Pages at `https://<user>.github.io/pickwise/`. Enable Pages in the repository settings (Source: GitHub Actions).
 
 ## Editorial rules
 
