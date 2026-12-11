@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeHtml, pageShell, tierLabel } from './layout.mjs'
@@ -6,6 +6,7 @@ import { escapeHtml, pageShell, tierLabel } from './layout.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = resolve(root, 'data')
 const guidesDir = resolve(root, 'guides')
+const publicDir = resolve(root, 'public')
 
 mkdirSync(guidesDir, { recursive: true })
 
@@ -19,6 +20,71 @@ function loadGuides() {
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(resolve(dataDir, f), 'utf8')))
     .sort((a, b) => a.title.localeCompare(b.title))
+}
+
+/** True when a product image path points at a real file under public/. */
+function localProductPhotoExists(imagePath) {
+  const rel = assetPath(imagePath).trim()
+  if (!rel || rel.startsWith('images/placeholders/')) return false
+  return existsSync(resolve(publicDir, rel))
+}
+
+/**
+ * Prefer a Mid-tier product photo, then Premium ("top pick" weight), then any
+ * product with a local studio image. Fall back to the category SVG placeholder.
+ */
+function guideCardThumb(guide) {
+  const products = Array.isArray(guide.products) ? guide.products : []
+  const withPhoto = products.filter((p) => localProductPhotoExists(p.image))
+  const pick =
+    withPhoto.find((p) => p.price_tier === 'mid') ||
+    withPhoto.find((p) => p.price_tier === 'premium') ||
+    withPhoto[0] ||
+    null
+
+  if (pick) {
+    const src = assetPath(pick.image)
+    const alt = `${pick.brand} ${pick.name}`
+    return {
+      src,
+      alt,
+      isPhoto: true,
+    }
+  }
+
+  return {
+    src: assetPath(guide.catalog_image || 'images/placeholders/under-sink.svg'),
+    alt: '',
+    isPhoto: false,
+  }
+}
+
+function guideCardImageHtml(guide, { pathPrefix = '' } = {}) {
+  const thumb = guideCardThumb(guide)
+  const src = `${pathPrefix}${thumb.src}`
+  const cls = thumb.isPhoto ? 'guide-card-thumb is-photo' : 'guide-card-thumb is-placeholder'
+  return `<div class="${cls}"><img src="${escapeHtml(src)}" alt="${escapeHtml(thumb.alt)}" width="480" height="360" loading="lazy" /></div>`
+}
+
+function guidesIntroCopy(count) {
+  if (count === 1) {
+    return 'One complete comparison for small-space kitchen and pantry organizers — measured by fit, not marketing claims.'
+  }
+  const numberWord =
+    {
+      2: 'Two',
+      3: 'Three',
+      4: 'Four',
+      5: 'Five',
+      6: 'Six',
+      7: 'Seven',
+      8: 'Eight',
+      9: 'Nine',
+      10: 'Ten',
+      11: 'Eleven',
+      12: 'Twelve',
+    }[count] || String(count)
+  return `${numberWord} complete comparisons covering under-sink pull-outs, pantry canisters, drawer organizers, and more small-space kitchen fits.`
 }
 
 /** Lightweight isometric-ish footprint schematic for W × D × H (no retailer photos). */
@@ -178,7 +244,7 @@ function guidesIndex(guides) {
   const cards = guides
     .map(
       (g) => `<a class="guide-card" href="./${escapeHtml(g.slug)}.html">
-          <img src="../${escapeHtml(assetPath(g.catalog_image))}" alt="" width="480" height="360" />
+          ${guideCardImageHtml(g, { pathPrefix: '../' })}
           <p class="kicker">${escapeHtml(g.category)}</p>
           <h3>${escapeHtml(g.title)}</h3>
           <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>
@@ -212,7 +278,7 @@ function homePage(guides) {
   const cards = guides
     .map(
       (g) => `<a class="guide-card" href="guides/${escapeHtml(g.slug)}.html">
-          <img src="${escapeHtml(assetPath(g.catalog_image))}" alt="" width="480" height="360" />
+          ${guideCardImageHtml(g)}
           <p class="kicker">${escapeHtml(g.category)}</p>
           <h3>${escapeHtml(g.title)}</h3>
           <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>
@@ -238,7 +304,7 @@ function homePage(guides) {
       <section class="container section" id="catalog">
         <div class="section-head">
           <h2>Current guides</h2>
-          <p>Three complete comparisons covering under-sink pull-outs, pantry canisters, and expandable drawer organizers.</p>
+          <p>${escapeHtml(guidesIntroCopy(guides.length))}</p>
         </div>
         <div class="guide-grid">
         ${cards}

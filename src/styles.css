@@ -359,14 +359,32 @@ a:hover {
   box-shadow: 0 22px 48px rgba(47, 52, 48, 0.12);
 }
 
-.guide-card img {
+.guide-card-thumb {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: contain;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
   background:
     linear-gradient(145deg, rgba(201, 214, 196, 0.45), rgba(236, 231, 223, 0.9));
-  border-radius: 10px;
+}
+
+.guide-card-thumb.is-photo {
+  background: rgba(255, 252, 248, 0.95);
+  border: 1px solid rgba(47, 52, 48, 0.08);
+  padding: 0.85rem;
+}
+
+.guide-card-thumb.is-placeholder {
   padding: 1rem;
+}
+
+.guide-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .product-media {
