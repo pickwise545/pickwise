@@ -1,0 +1,184 @@
+{
+  "slug": "pantry-canister-sets",
+  "title": "Airtight Pantry Canister Sets",
+  "subtitle": "Compared by footprint, stack height, and lid seal — not by looks alone.",
+  "updated": "2026-03-01",
+  "category": "Pantry storage",
+  "hero_kicker": "Footprint & stack height",
+  "intro": "In a shallow pantry, diameter and stack height matter more than capacity claims. We lined up national-brand airtight canisters that keep flour, rice, and snacks sealed without wasting shelf depth.",
+  "verdict": "OXO Pop containers win for everyday pantry work thanks to consistent footprints and one-handed lids. Rubbermaid Brilliance is the better clear-view option for liquids and leftovers that migrate to the pantry, while Sterilite covers budget bulk staples when you care more about volume than stacking precision.",
+  "methodology": "We compared published exterior footprints, stack heights with lids on, and seal styles. Rankings favor sets that share a common base so shelves stay aligned.",
+  "fit_notes": "Measure shelf depth and the clear height between shelves with the lip of the shelf above in mind.",
+  "catalog_blurb": "Airtight canisters ranked by footprint and stack height.",
+  "catalog_image": "/images/placeholders/canisters.svg",
+  "products": [
+    {
+      "brand": "OXO",
+      "name": "POP Container 5-Piece Set",
+      "sku_hint": "POP rectangular set",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 4.2,
+        "depth_in": 6.3,
+        "height_in": 9.5,
+        "notes": "Largest piece exterior; shared rectangular footprint across sizes"
+      },
+      "capacity": "0.4–2.8 qt across set",
+      "specs": [
+        "Button-seal airtight lids",
+        "Square/rectangular footprints for efficient shelves",
+        "Lids stack as trays when inverted",
+        "BPA-free plastic bodies"
+      ],
+      "pros": [
+        "Uniform base sizes line up on shallow shelves",
+        "One-handed open/close",
+        "Easy to expand with matching sizes later"
+      ],
+      "cons": [
+        "Buttons can collect flour dust",
+        "Taller sizes may exceed tight shelf gaps"
+      ],
+      "best_for": "Daily dry goods in a shallow pantry",
+      "image": "/images/placeholders/oxo-canisters.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+POP+container+set",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Williams Sonoma",
+          "url": "https://www.williams-sonoma.com/search/results.html?words=oxo+pop",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Rubbermaid",
+      "name": "Brilliance Pantry Canister Set",
+      "sku_hint": "Brilliance airtight",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 5.1,
+        "depth_in": 7.4,
+        "height_in": 8.2,
+        "notes": "Crystal-clear Tritan bodies; latched lids"
+      },
+      "capacity": "3.2–9.6 cup mix",
+      "specs": [
+        "Latched airtight lids",
+        "Stain- and odor-resistant Tritan",
+        "Microwave- and freezer-safe bodies",
+        "Clear walls for quick inventory"
+      ],
+      "pros": [
+        "Very clear for leftover-to-pantry crossovers",
+        "Secure latches for transport",
+        "Resists tomato and curry staining"
+      ],
+      "cons": [
+        "Slightly larger footprint than POP rectangles",
+        "Latches take two hands"
+      ],
+      "best_for": "Households that move containers between fridge and pantry",
+      "image": "/images/placeholders/rubbermaid-canisters.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Rubbermaid+Brilliance+pantry",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=Rubbermaid+Brilliance+canister",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Ultra-Seal Canister Set",
+      "sku_hint": "Ultra-Seal round",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 6.0,
+        "depth_in": 6.0,
+        "height_in": 10.0,
+        "notes": "Round footprint; gasket lids"
+      },
+      "capacity": "4–12 cup set",
+      "specs": [
+        "Gasket lids with locking tabs",
+        "Round canisters nest when empty",
+        "Budget-friendly bulk set sizes",
+        "Clear bodies with measuring marks on some sizes"
+      ],
+      "pros": [
+        "Strong value for flour and sugar backups",
+        "Nests when not in use",
+        "Gaskets seal well for the tier"
+      ],
+      "cons": [
+        "Round shapes waste corner space",
+        "Stacking is less stable than square systems"
+      ],
+      "best_for": "Budget bulk staples on deeper shelves",
+      "image": "/images/placeholders/sterilite-canisters.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Sterilite+Ultra-Seal+canister",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=sterilite+canister",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Plastic Canister Set with Scoop",
+      "sku_hint": "simplehuman canister set",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 5.5,
+        "depth_in": 5.5,
+        "height_in": 11.0,
+        "notes": "Fingerprint-resistant finish; scoop docks inside lid on select sizes"
+      },
+      "capacity": "1.5–3.0 L mix",
+      "specs": [
+        "Airtight silicone gasket lids",
+        "Fingerprint-resistant exterior",
+        "Scoop storage in lid on larger sizes",
+        "Matched set aesthetic for open shelving"
+      ],
+      "pros": [
+        "Clean look for open pantries",
+        "Scoop docking reduces drawer clutter",
+        "Solid gasket seal"
+      ],
+      "cons": [
+        "Premium pricing",
+        "Fewer modular size increments than OXO"
+      ],
+      "best_for": "Open shelving where containers stay visible",
+      "image": "/images/placeholders/simplehuman-canisters.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=simplehuman+canister+set",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "simplehuman",
+          "url": "https://www.simplehuman.com/collections/kitchen",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}

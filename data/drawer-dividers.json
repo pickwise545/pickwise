@@ -1,0 +1,180 @@
+{
+  "slug": "drawer-dividers",
+  "title": "Expandable Kitchen Drawer Organizers",
+  "subtitle": "Shallow utensil drawers vs deep cookware drawers — different expanders win.",
+  "updated": "2026-03-01",
+  "category": "Drawer organization",
+  "hero_kicker": "Shallow vs deep drawers",
+  "intro": "A divider that works in a 2.5 in utensil drawer will rattle in a deep pot drawer. We compared expandable organizers from national brands and matched them to shallow cutlery drawers versus deeper tool and wrap drawers.",
+  "verdict": "OXO’s expandable utensil tray remains the best default for shallow drawers. Rubbermaid’s modular bins flex better in mixed deep drawers, Sterilite covers no-frills budget setups, and simplehuman’s drawer organizers earn the premium slot when you want non-slip liners and tighter tolerances.",
+  "methodology": "We compared expanded width ranges, sidewall heights, and whether inserts suit shallow (<3 in) or deep (≥4 in) drawers based on manufacturer dimensions.",
+  "fit_notes": "Measure interior drawer width at the narrowest point and clear height under the drawer above.",
+  "catalog_blurb": "Expandable organizers for shallow and deep kitchen drawers.",
+  "catalog_image": "/images/placeholders/drawer-dividers.svg",
+  "products": [
+    {
+      "brand": "OXO",
+      "name": "Good Grips Expandable Utensil Organizer",
+      "sku_hint": "Good Grips expandable tray",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 15.5,
+        "depth_in": 12.7,
+        "height_in": 2.4,
+        "notes": "Expands roughly 10.5–15.5 in wide; shallow profile"
+      },
+      "specs": [
+        "Expands to fit common utensil drawers",
+        "Non-slip feet",
+        "Removable compartments on some versions",
+        "Low sidewall height for shallow drawers"
+      ],
+      "pros": [
+        "Purpose-built for cutlery height",
+        "Stable when expanded",
+        "Easy to wipe clean"
+      ],
+      "cons": [
+        "Too short for ladles in deep drawers",
+        "Fixed compartment logic may not match every set"
+      ],
+      "best_for": "Shallow utensil and cutlery drawers",
+      "image": "/images/placeholders/oxo-drawer.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+expandable+utensil+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=oxo+drawer+organizer",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Rubbermaid",
+      "name": "Drawer Organizer Set (Modular)",
+      "sku_hint": "Rubbermaid modular bins",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 6.0,
+        "depth_in": 12.0,
+        "height_in": 3.0,
+        "notes": "Individual bins; combine for deep or shallow layouts"
+      },
+      "specs": [
+        "Mix-and-match bin widths",
+        "Nestable for storage",
+        "Works in deep drawers when stacked as zones",
+        "Durable plastic with rounded corners"
+      ],
+      "pros": [
+        "Reconfigurable when junk-drawer contents change",
+        "Useful in deep drawers as zone blocks",
+        "Replace one bin without replacing the set"
+      ],
+      "cons": [
+        "Not a single expanding tray",
+        "Can shift if drawer is overfilled"
+      ],
+      "best_for": "Deep mixed drawers that need zones, not one tray",
+      "image": "/images/placeholders/rubbermaid-drawer.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Rubbermaid+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/search?q=Rubbermaid+drawer+organizer",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Expandable Drawer Organizer",
+      "sku_hint": "Sterilite expandable",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 15.0,
+        "depth_in": 12.0,
+        "height_in": 2.0,
+        "notes": "Expands across mid-size drawers; very low profile"
+      },
+      "specs": [
+        "Budget expandable tray",
+        "Lightweight plastic",
+        "Multiple compartments for flatware",
+        "Fits many builder-grade drawers"
+      ],
+      "pros": [
+        "Affordable enough for multiple drawers",
+        "Low height suits shallow slides",
+        "Simple to install — drop in place"
+      ],
+      "cons": [
+        "Less rigid when fully expanded",
+        "Fewer premium non-slip features"
+      ],
+      "best_for": "Budget refreshes of shallow builder drawers",
+      "image": "/images/placeholders/sterilite-drawer.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Sterilite+expandable+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=sterilite+drawer+organizer",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Drawer Organizer with Liner",
+      "sku_hint": "simplehuman drawer organizer",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 16.0,
+        "depth_in": 12.5,
+        "height_in": 2.8,
+        "notes": "Expandable width with non-slip liner; shallow-to-mid height"
+      },
+      "specs": [
+        "Non-slip liner inserts",
+        "Expandable steel/plastic hybrid construction",
+        "Tighter manufacturing tolerances",
+        "Designed for everyday utensil loads"
+      ],
+      "pros": [
+        "Liners keep tools from sliding",
+        "Feels solid when expanded",
+        "Clean aesthetic in open drawers"
+      ],
+      "cons": [
+        "Premium tier",
+        "Still not tall enough for deep pot drawers"
+      ],
+      "best_for": "Shallow-to-mid utensil drawers where sliding drives you nuts",
+      "image": "/images/placeholders/simplehuman-drawer.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=simplehuman+drawer+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "simplehuman",
+          "url": "https://www.simplehuman.com/collections/kitchen",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}

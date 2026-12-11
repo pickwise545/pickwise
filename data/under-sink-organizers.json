@@ -1,0 +1,180 @@
+{
+  "slug": "under-sink-organizers",
+  "title": "Under-Sink & Narrow-Cabinet Pull-Out Organizers",
+  "subtitle": "Which pull-outs actually clear the garbage disposal and P-trap?",
+  "updated": "2026-03-01",
+  "category": "Under-sink storage",
+  "hero_kicker": "Small-space kitchen",
+  "intro": "Under-sink cabinets waste space around pipes. We compared national-brand pull-outs that leave a cutout or adjustable tray so cleaning supplies stay reachable without fighting the plumbing.",
+  "verdict": "For most rental kitchens with a centered P-trap, the Rubbermaid FastTrack under-sink pull-out is the most forgiving fit. Choose Simplehuman when you want smoother slides and a cleaner finish, and Sterilite when you need a budget tray that can sit beside pipes rather than rolling over them.",
+  "methodology": "We measured listed exterior footprints, noted pipe-clearance claims, and ranked products by how well they serve narrow 15–24 in cabinets without requiring permanent drilling when possible.",
+  "fit_notes": "Measure pipe height from the cabinet floor and the clear width on either side of the trap before buying a sliding frame.",
+  "catalog_blurb": "Pull-outs that work around pipes in tight cabinets.",
+  "catalog_image": "/images/placeholders/under-sink.svg",
+  "products": [
+    {
+      "brand": "Rubbermaid",
+      "name": "FastTrack Under-Sink Pull-Out",
+      "sku_hint": "FastTrack sliding frame",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 14.5,
+        "depth_in": 17.0,
+        "height_in": 10.5,
+        "notes": "Center cutout for P-trap; expandable side rails"
+      },
+      "specs": [
+        "Two-tier sliding baskets",
+        "Pipe cutout approximately 5 in wide",
+        "Mounts to cabinet floor with included hardware",
+        "Fits cabinets about 15–21 in wide"
+      ],
+      "pros": [
+        "Cutout leaves room for disposal and trap",
+        "Baskets remove for cleaning",
+        "Widely stocked replacement parts"
+      ],
+      "cons": [
+        "Plastic slides feel less premium than steel",
+        "Needs a fairly flat cabinet floor"
+      ],
+      "best_for": "Standard 18–21 in under-sink cabinets with centered plumbing",
+      "image": "/images/placeholders/rubbermaid-under-sink.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Rubbermaid+FastTrack+under+sink+pull+out",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Home Depot",
+          "url": "https://www.homedepot.com/s/Rubbermaid%20under%20sink%20pull%20out",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Ultra Dual Under-Sink Baskets",
+      "sku_hint": "Ultra series open baskets",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 12.75,
+        "depth_in": 15.5,
+        "height_in": 8.0,
+        "notes": "Sold as paired open baskets; place beside pipes"
+      },
+      "specs": [
+        "Ventilated plastic baskets",
+        "No sliding rail required",
+        "Stackable when not used under-sink",
+        "Light-duty for bottles and sponges"
+      ],
+      "pros": [
+        "Lowest commitment — no drilling",
+        "Easy to rearrange around odd pipe layouts",
+        "Light enough for renters"
+      ],
+      "cons": [
+        "Not a true pull-out",
+        "Items at the back stay harder to reach"
+      ],
+      "best_for": "Renters who want modular baskets next to plumbing",
+      "image": "/images/placeholders/sterilite-under-sink.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Sterilite+under+sink+baskets",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=sterilite+under+sink",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips Under-Sink Expandable Organizer",
+      "sku_hint": "Good Grips expandable shelf",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 18.0,
+        "depth_in": 10.5,
+        "height_in": 14.0,
+        "notes": "Expands 13.5–21.5 in wide; raised shelf clears bottles"
+      },
+      "specs": [
+        "Expandable steel frame with plastic shelves",
+        "Raised platform for tall cleaners",
+        "Soft non-slip feet",
+        "No permanent mounting required"
+      ],
+      "pros": [
+        "Expands to odd cabinet widths",
+        "Raised shelf creates two usable levels",
+        "Stable without drilling"
+      ],
+      "cons": [
+        "Shallower depth than full pull-outs",
+        "Does not slide items out past the door"
+      ],
+      "best_for": "Cabinets where you want tiers but not a sliding frame",
+      "image": "/images/placeholders/oxo-under-sink.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=OXO+under+sink+expandable+organizer",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Bed Bath & Beyond",
+          "url": "https://www.bedbathandbeyond.com/store/s/oxo-under-sink",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Under-Sink Pull-Out Drawer",
+      "sku_hint": "simplehuman pull-out",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 13.8,
+        "depth_in": 18.5,
+        "height_in": 11.2,
+        "notes": "Steel frame with soft-close slides; left/right pipe offset options"
+      },
+      "specs": [
+        "Soft-close ball-bearing slides",
+        "Steel construction with removable bins",
+        "Offset mounting for side-mounted traps",
+        "Higher weight rating for dense cleaners"
+      ],
+      "pros": [
+        "Smoothest slide action in this group",
+        "Looks finished in open cabinets",
+        "Bins lift out for restocking"
+      ],
+      "cons": [
+        "Premium tier cost",
+        "Needs careful measuring and secure mounting"
+      ],
+      "best_for": "Homeowners who open the cabinet daily and want soft-close hardware",
+      "image": "/images/placeholders/simplehuman-under-sink.svg",
+      "retailers": [
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=simplehuman+under+sink+pull+out",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "simplehuman",
+          "url": "https://www.simplehuman.com/collections/under-sink",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
