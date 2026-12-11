@@ -1,0 +1,204 @@
+{
+  "slug": "produce-bins",
+  "title": "Stackable Produce & Potato/Onion Bins",
+  "subtitle": "Ventilated bins that stack without trapping moisture in small pantries.",
+  "updated": "2026-12-11",
+  "category": "Pantry storage",
+  "hero_kicker": "Ventilation & stack height",
+  "intro": "Potatoes and onions need airflow more than airtight lids. We compared stackable ventilated bins that keep produce visible without wasting pantry floor space.",
+  "verdict": "Sterilite\u2019s ventilated stackers are the budget default. Bamboo and wire potato/onion towers cover mid aesthetics, while deeper modular produce bins earn premium when you stage a full produce column.",
+  "methodology": "We compared exterior footprints, stack interlocking claims, and ventilation style against typical pantry floor clearances.",
+  "fit_notes": "Measure pantry floor width and the clear height under the lowest shelf before stacking three bins.",
+  "catalog_blurb": "Ventilated stackable bins for potatoes, onions, and produce.",
+  "catalog_image": "images/placeholders/produce-bins.svg",
+  "products": [
+    {
+      "brand": "Sterilite",
+      "name": "Stacking Produce Bin",
+      "sku_hint": "Sterilite ventilated stack bin",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 12.5,
+        "depth_in": 16.0,
+        "height_in": 7.0,
+        "notes": "Ventilated plastic; interlocking stack"
+      },
+      "specs": [
+        "Ventilation slots",
+        "Stackable rim",
+        "Clear or translucent body",
+        "Lightweight"
+      ],
+      "pros": [
+        "Affordable multi-bin stacks",
+        "Easy to wipe",
+        "See contents through walls"
+      ],
+      "cons": [
+        "Plastic can stain with onion skins",
+        "Not as breathable as open wire"
+      ],
+      "best_for": "Budget pantry floors that need a stackable produce column",
+      "image": "images/products/sterilite-stacking-produce-bin.jpg",
+      "manufacturer_url": "https://www.sterilite.com/products/",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Sterilite-Wide-Shelf-Bin-Clear-Plastic-Open-Storage-Containers-Multi-purpose-Organizers-6-Count/16237050364",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Sterilite+stacking+produce+bin",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=sterilite+produce+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Whitmor",
+      "name": "Stackable Potato and Onion Bin",
+      "sku_hint": "Whitmor wire produce tower",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 11.5,
+        "depth_in": 15.0,
+        "height_in": 28.0,
+        "notes": "Multi-tier wire tower for potatoes/onions"
+      },
+      "specs": [
+        "Open wire ventilation",
+        "Stacked baskets",
+        "Rolling or stationary by SKU",
+        "Metal frame"
+      ],
+      "pros": [
+        "Excellent airflow",
+        "Tall footprint uses vertical space",
+        "Easy to grab from open baskets"
+      ],
+      "cons": [
+        "Wire can mark soft produce",
+        "Needs floor clearance to roll if casters included"
+      ],
+      "best_for": "Pantries that want a vertical wire produce tower",
+      "image": "",
+      "manufacturer_url": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Whitmor-Stackable-Storage-Bin/21762389",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Whitmor+potato+onion+bin",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=potato+onion+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "iDesign",
+      "name": "Linus Stackable Produce Bin",
+      "sku_hint": "iDesign Linus produce",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 8.0,
+        "depth_in": 12.0,
+        "height_in": 7.75,
+        "notes": "Clear stackable bin with handles"
+      },
+      "specs": [
+        "Clear BPA-free plastic",
+        "Handles",
+        "Stackable feet",
+        "Open top"
+      ],
+      "pros": [
+        "Visible inventory",
+        "Handles for fridge-to-pantry moves",
+        "Modular with Linus system"
+      ],
+      "cons": [
+        "Less ventilation than wire towers",
+        "Measure height before triple stacks"
+      ],
+      "best_for": "Mixed produce that moves between fridge and pantry",
+      "image": "images/products/idesign-linus-stackable-produce-bin.jpg",
+      "manufacturer_url": "https://idesignhome.com/collections/storage-bins",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/iDesign-Plastic-Kitchen-Cabinet-Organizing-Bin-12-L-X-8-W-Clear/346475836",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=iDesign+Linus+produce+bin",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=idesign+linus+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Bambusi",
+      "name": "Bamboo Potato Onion Storage Bin",
+      "sku_hint": "Bambusi bamboo produce bin",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 11.0,
+        "depth_in": 15.0,
+        "height_in": 9.0,
+        "notes": "Breathable bamboo with ventilation cutouts"
+      },
+      "specs": [
+        "Bamboo construction",
+        "Ventilation holes",
+        "Lid or open by SKU",
+        "Counter or pantry use"
+      ],
+      "pros": [
+        "Looks finished on open shelves",
+        "Natural airflow",
+        "Sturdier walls than thin plastic"
+      ],
+      "cons": [
+        "Premium cost",
+        "Keep dry \u2014 bamboo dislikes standing moisture"
+      ],
+      "best_for": "Open pantry shelves that want a premium bamboo produce bin",
+      "image": "",
+      "manufacturer_url": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Expandable-Bamboo-Utensil-Drawer-Organizer-17-Long-Adjustable-13-22-2-Wide-2-Deep-Up-to-8-Compartments-for-Cutlery-Flatware-Kitchen-Tools/269509305",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=bamboo+potato+onion+storage+bin",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=bamboo+potato+onion+bin",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
