@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Queue a PickWise TikTok carousel in Buffer via the GraphQL API.
 
-Requires BUFFER_API_KEY and BUFFER_TIKTOK_CHANNEL_ID. Optional:
-  BUFFER_ORGANIZATION_ID — skip the account lookup
+Requires BUFFER_API_KEY. Optional:
+  BUFFER_TIKTOK_CHANNEL_ID — 24-char TikTok channel id (auto-resolved when missing,
+    malformed, or accidentally set to an organization id)
+  BUFFER_ORGANIZATION_ID — prefer this org when resolving channels / uploads
   BUFFER_PAGES_BASE — default https://pickwise545.github.io/pickwise
   BUFFER_SCHEDULING_TYPE — automatic (default) or notification
   BUFFER_GRAPHQL_URL — default https://api.buffer.com
 
 Usage:
   python3 agents/push_to_buffer.py --slug fridge-freezer-bins
+  python3 agents/push_to_buffer.py --slug spice-drawer-inserts
   python3 agents/push_to_buffer.py output/tiktok/fridge-freezer-bins
 """
 
@@ -33,6 +36,8 @@ PAGES_BASE = os.environ.get(
 GRAPHQL_URL = os.environ.get("BUFFER_GRAPHQL_URL", "https://api.buffer.com").rstrip("/")
 UPLOADS_URL = os.environ.get("BUFFER_UPLOADS_URL", "https://uploads.buffer.com").rstrip("/")
 MAX_SLIDES = 10
+# Buffer Mongo-style ids are 24 lowercase hex chars.
+CHANNEL_ID_RE = re.compile(r"^[a-f0-9]{24}$", re.I)
 
 
 def b64(value: str) -> str:
@@ -89,16 +94,21 @@ def graphql(api_key: str, query: str, variables: dict | None = None) -> dict:
     return data.get("data") or {}
 
 
-def resolve_organization_id(api_key: str) -> str:
-    env_id = os.environ.get("BUFFER_ORGANIZATION_ID", "").strip()
-    if env_id:
-        return env_id
+def fetch_account_organizations(api_key: str) -> list[dict]:
     data = graphql(
         api_key,
         """
-        query GetOrganizations {
+        query GetAccountChannels {
           account {
-            organizations { id name }
+            organizations {
+              id
+              name
+              channels {
+                id
+                service
+                name
+              }
+            }
           }
         }
         """,
@@ -106,9 +116,98 @@ def resolve_organization_id(api_key: str) -> str:
     orgs = (((data.get("account") or {}).get("organizations")) or [])
     if not orgs:
         raise RuntimeError("No Buffer organizations found for this API key")
+    return orgs
+
+
+def is_channel_id_shape(value: str) -> bool:
+    return bool(value and CHANNEL_ID_RE.fullmatch(value.strip()))
+
+
+def resolve_organization_id(api_key: str, orgs: list[dict] | None = None) -> str:
+    env_id = os.environ.get("BUFFER_ORGANIZATION_ID", "").strip()
+    if env_id:
+        return env_id
+    orgs = orgs if orgs is not None else fetch_account_organizations(api_key)
     org_id = orgs[0]["id"]
-    print(f"Using Buffer organization {org_id}" + (f" ({orgs[0].get('name')})" if orgs[0].get("name") else ""))
+    label = orgs[0].get("name") or ""
+    print(f"Using Buffer organization {org_id}" + (f" ({label})" if label else ""))
     return org_id
+
+
+def resolve_tiktok_channel_id(api_key: str, orgs: list[dict] | None = None) -> str:
+    """Return a real 24-char TikTok channel id, resolving via GraphQL when needed."""
+    env_channel = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
+    orgs = orgs if orgs is not None else fetch_account_organizations(api_key)
+    org_ids = {str(org.get("id", "")).strip() for org in orgs if org.get("id")}
+
+    preferred_org = os.environ.get("BUFFER_ORGANIZATION_ID", "").strip()
+    ordered_orgs = list(orgs)
+    if preferred_org:
+        ordered_orgs = sorted(
+            orgs,
+            key=lambda org: 0 if str(org.get("id", "")).strip() == preferred_org else 1,
+        )
+
+    tiktok_channels: list[dict] = []
+    for org in ordered_orgs:
+        for channel in org.get("channels") or []:
+            service = str(channel.get("service") or "").strip().lower()
+            channel_id = str(channel.get("id") or "").strip()
+            if service == "tiktok" and channel_id:
+                tiktok_channels.append(
+                    {
+                        "id": channel_id,
+                        "name": channel.get("name") or "(unnamed)",
+                        "org_id": org.get("id"),
+                        "org_name": org.get("name") or "",
+                    }
+                )
+
+    if not tiktok_channels:
+        raise RuntimeError(
+            "No TikTok channels found on this Buffer account "
+            "(account.organizations.channels where service=tiktok)"
+        )
+
+    by_id = {ch["id"]: ch for ch in tiktok_channels}
+
+    needs_resolve = False
+    reason = ""
+    if not env_channel:
+        needs_resolve = True
+        reason = "BUFFER_TIKTOK_CHANNEL_ID is not set"
+    elif not is_channel_id_shape(env_channel):
+        needs_resolve = True
+        reason = (
+            f"BUFFER_TIKTOK_CHANNEL_ID={env_channel!r} is malformed "
+            "(expected a 24-character hex channel id)"
+        )
+    elif env_channel in org_ids:
+        needs_resolve = True
+        reason = (
+            f"BUFFER_TIKTOK_CHANNEL_ID={env_channel} matches an organization id, "
+            "not a TikTok channel id"
+        )
+    elif env_channel not in by_id:
+        # Shape looks right but isn't a known TikTok channel on this account.
+        needs_resolve = True
+        reason = (
+            f"BUFFER_TIKTOK_CHANNEL_ID={env_channel} is not a TikTok channel "
+            "on this Buffer account"
+        )
+
+    if not needs_resolve:
+        ch = by_id[env_channel]
+        print(f"Buffer TikTok channel: {ch['name']} ({ch['id']})")
+        return env_channel
+
+    chosen = tiktok_channels[0]
+    print(f"Resolving TikTok channelId via GraphQL ({reason})")
+    print(f"Buffer TikTok channel: {chosen['name']} ({chosen['id']})")
+    if len(tiktok_channels) > 1:
+        extras = ", ".join(f"{ch['name']} ({ch['id']})" for ch in tiktok_channels[1:])
+        print(f"Other TikTok channels available: {extras}")
+    return chosen["id"]
 
 
 def list_slides(deck_dir: Path) -> list[Path]:
@@ -292,12 +391,8 @@ def create_post(
 
 def push_slug(slug: str) -> int:
     api_key = os.environ.get("BUFFER_API_KEY", "").strip()
-    channel_id = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
-    if not api_key or not channel_id:
-        print(
-            "Buffer credentials not set "
-            "(BUFFER_API_KEY / BUFFER_TIKTOK_CHANNEL_ID) — skipping Buffer queue."
-        )
+    if not api_key:
+        print("BUFFER_API_KEY is not set — skipping Buffer queue.")
         return 0
 
     deck_dir = TIKTOK_ROOT / slug
@@ -312,9 +407,12 @@ def push_slug(slug: str) -> int:
 
     caption = caption_text(deck_dir)
     title = photo_title(caption, slug)
-    print(f"Queueing {len(slides)} slides for @{slug} to Buffer TikTok channel {channel_id}")
 
-    org_id = resolve_organization_id(api_key)
+    orgs = fetch_account_organizations(api_key)
+    org_id = resolve_organization_id(api_key, orgs)
+    channel_id = resolve_tiktok_channel_id(api_key, orgs)
+    print(f"Queueing {len(slides)} slides for slug={slug} → channel {channel_id}")
+
     asset_ids = [upload_slide(api_key, org_id, slug, slide) for slide in slides]
 
     preferred = os.environ.get("BUFFER_SCHEDULING_TYPE", "automatic").strip() or "automatic"
@@ -346,9 +444,33 @@ def push_slug(slug: str) -> int:
     raise RuntimeError(f"Buffer createPost failed: {last_error}")
 
 
+def resolve_slug_arg(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    text = raw.strip().strip("/")
+    if not text:
+        return None
+    path = Path(text)
+    # Accept absolute/relative deck dirs, or a bare slug string.
+    if path.is_dir() and (path / "caption.txt").exists():
+        return path.name
+    if path.name and path.name != "tiktok" and "/" not in text and "\\" not in text:
+        return path.name
+    # output/tiktok/<slug> style paths that may not exist yet on this machine
+    parts = path.parts
+    if "tiktok" in parts:
+        idx = parts.index("tiktok")
+        if idx + 1 < len(parts):
+            return parts[idx + 1]
+    return path.name if path.name not in {"", "tiktok"} else None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--slug", help="Guide slug under output/tiktok/<slug>/")
+    parser.add_argument(
+        "--slug",
+        help="Guide slug under output/tiktok/<slug>/ (any published guide)",
+    )
     parser.add_argument(
         "path",
         nargs="?",
@@ -356,19 +478,17 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    slug = args.slug
-    if not slug and args.path:
-        path = Path(args.path)
-        slug = path.name if path.name != "tiktok" else None
-        if path.is_dir() and (path / "caption.txt").exists():
-            slug = path.name
+    slug = resolve_slug_arg(args.slug) or resolve_slug_arg(args.path)
     if not slug:
-        # Fall back to last published marker from auto_publish_next
         marker = ROOT / "data" / ".last-published-slug"
         if marker.exists():
-            slug = marker.read_text(encoding="utf-8").strip()
+            slug = marker.read_text(encoding="utf-8").strip() or None
     if not slug:
-        print("Usage: push_to_buffer.py --slug <guide-slug>", file=sys.stderr)
+        available = sorted(
+            p.name for p in TIKTOK_ROOT.iterdir() if p.is_dir()
+        ) if TIKTOK_ROOT.is_dir() else []
+        hint = f" Available slugs: {', '.join(available)}" if available else ""
+        print(f"Usage: push_to_buffer.py --slug <guide-slug>{hint}", file=sys.stderr)
         sys.exit(2)
 
     try:

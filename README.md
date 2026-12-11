@@ -49,7 +49,7 @@ GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dis
 
 ### Buffer TikTok queue
 
-After slides are built, `agents/push_to_buffer.py` uploads the carousel to Buffer’s GraphQL API (`createPost`, `mode: addToQueue`) for `$BUFFER_TIKTOK_CHANNEL_ID`. Set `BUFFER_API_KEY` and `BUFFER_TIKTOK_CHANNEL_ID` (optional `BUFFER_ORGANIZATION_ID`). Missing credentials skip cleanly.
+After slides are built, `agents/push_to_buffer.py` uploads the carousel to Buffer’s GraphQL API (`createPost`, `mode: addToQueue`). Set `BUFFER_API_KEY` (required). `BUFFER_TIKTOK_CHANNEL_ID` is optional — when missing, malformed, or set to an organization id, the script resolves the real 24-character TikTok `channelId` from `account { organizations { channels { id service name } } }`. Optional `BUFFER_ORGANIZATION_ID`. Missing `BUFFER_API_KEY` skips cleanly.
 
 ```bash
 npm run buffer -- --slug fridge-freezer-bins
