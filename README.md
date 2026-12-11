@@ -29,13 +29,24 @@ npm run preview
 
 `npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog.
 
-## TikTok carousel exporter
+## Manufacturer product photos
 
-Requires Python 3 and Pillow:
+Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only (OXO, Rubbermaid/Scene7, Sterilite, simplehuman) — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.
 
 ```bash
 pip install -r requirements.txt
-python agents/build_tiktok_slides.py data/under-sink-organizers.json
+npm run fetch-images
+# or: python3 agents/fetch_product_assets.py
+# python3 agents/fetch_product_assets.py --force   # re-download everything
+```
+
+## TikTok carousel exporter
+
+Requires Python 3 and Pillow (`pip install -r requirements.txt`):
+
+```bash
+npm run tiktok
+# or: python3 agents/build_tiktok_slides.py data/under-sink-organizers.json
 ```
 
 Output lands in `output/tiktok/<slug>/`:
