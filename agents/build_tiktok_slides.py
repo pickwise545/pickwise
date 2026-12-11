@@ -12,6 +12,15 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
 ROOT = Path(__file__).resolve().parents[1]
 
+# TikTok UI safe zones (content must stay inside these margins).
+SAFE_TOP = 180
+SAFE_BOTTOM = 360
+SAFE_RIGHT = 140
+SAFE_LEFT = 80
+CONTENT_RIGHT = W - SAFE_RIGHT
+CONTENT_BOTTOM = H - SAFE_BOTTOM
+CONTENT_WIDTH = CONTENT_RIGHT - SAFE_LEFT
+
 COLORS = {
     "linen": (236, 231, 223),
     "cream": (247, 244, 239),
@@ -46,7 +55,8 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFo
 
 def draw_background(draw: ImageDraw.ImageDraw) -> None:
     draw.rectangle([0, 0, W, H], fill=COLORS["linen"])
-    draw.rectangle([0, 0, W, 420], fill=COLORS["sage"])
+    # Decorative header stays in the top chrome; text begins at SAFE_TOP.
+    draw.rectangle([0, 0, W, SAFE_TOP + 120], fill=COLORS["sage"])
     draw.ellipse([-120, 1500, 420, 2100], fill=(201, 214, 196))
     draw.ellipse([700, -80, 1300, 420], fill=(216, 210, 200))
 
@@ -59,6 +69,7 @@ def wrapped_text(
     fill,
     max_width: int,
     line_gap: int = 10,
+    max_y: int | None = None,
 ) -> int:
     x, y = xy
     words = text.split()
@@ -75,6 +86,8 @@ def wrapped_text(
     if current:
         lines.append(current)
     for line in lines:
+        if max_y is not None and y > max_y:
+            break
         draw.text((x, y), line, font=font, fill=fill)
         bbox = draw.textbbox((x, y), line, font=font)
         y = bbox[3] + line_gap
@@ -95,17 +108,46 @@ def cover_slide(guide: dict) -> Image.Image:
     img = Image.new("RGB", (W, H), COLORS["linen"])
     draw = ImageDraw.Draw(img)
     draw_background(draw)
-    brand = load_font(64, bold=True)
-    title = load_font(72, bold=True)
-    body = load_font(40)
-    small = load_font(32)
+    brand = load_font(56, bold=True)
+    title = load_font(64, bold=True)
+    body = load_font(36)
+    small = load_font(30)
 
-    draw.text((80, 90), "PickWise", font=brand, fill=COLORS["white"])
-    y = wrapped_text(draw, guide["title"], title, (80, 520), COLORS["charcoal"], W - 160, 12)
-    y = wrapped_text(draw, guide.get("subtitle", ""), body, (80, y + 30), COLORS["charcoal_soft"], W - 160, 12)
-    draw.rounded_rectangle([80, H - 280, W - 80, H - 160], radius=28, fill=COLORS["charcoal"])
-    draw.text((120, H - 245), "Swipe for the comparison →", font=small, fill=COLORS["white"])
-    draw.text((80, H - 120), f"{len(guide.get('products', []))} products · tier badges only", font=small, fill=COLORS["charcoal_soft"])
+    draw.text((SAFE_LEFT, SAFE_TOP + 20), "PickWise", font=brand, fill=COLORS["white"])
+    y = wrapped_text(
+        draw,
+        guide["title"],
+        title,
+        (SAFE_LEFT, SAFE_TOP + 280),
+        COLORS["charcoal"],
+        CONTENT_WIDTH,
+        12,
+        max_y=CONTENT_BOTTOM - 280,
+    )
+    y = wrapped_text(
+        draw,
+        guide.get("subtitle", ""),
+        body,
+        (SAFE_LEFT, y + 24),
+        COLORS["charcoal_soft"],
+        CONTENT_WIDTH,
+        12,
+        max_y=CONTENT_BOTTOM - 220,
+    )
+
+    cta_top = CONTENT_BOTTOM - 180
+    draw.rounded_rectangle(
+        [SAFE_LEFT, cta_top, CONTENT_RIGHT, cta_top + 100],
+        radius=24,
+        fill=COLORS["charcoal"],
+    )
+    draw.text((SAFE_LEFT + 36, cta_top + 30), "Swipe for the comparison →", font=small, fill=COLORS["white"])
+    draw.text(
+        (SAFE_LEFT, CONTENT_BOTTOM - 50),
+        f"{len(guide.get('products', []))} products · tier badges only",
+        font=small,
+        fill=COLORS["charcoal_soft"],
+    )
     return img
 
 
@@ -114,42 +156,96 @@ def product_slide(guide: dict, product: dict, index: int, total: int) -> Image.I
     draw = ImageDraw.Draw(img)
     draw_background(draw)
 
-    brand_f = load_font(42, bold=True)
-    title_f = load_font(58, bold=True)
-    body_f = load_font(34)
-    small_f = load_font(30)
+    brand_f = load_font(40, bold=True)
+    title_f = load_font(52, bold=True)
+    body_f = load_font(32)
+    small_f = load_font(28)
 
-    draw.text((80, 80), "PickWise", font=brand_f, fill=COLORS["white"])
-    draw.text((80, 150), f"{index}/{total}", font=small_f, fill=COLORS["white"])
+    draw.text((SAFE_LEFT, SAFE_TOP + 16), "PickWise", font=brand_f, fill=COLORS["white"])
+    draw.text((SAFE_LEFT, SAFE_TOP + 78), f"{index}/{total}", font=small_f, fill=COLORS["white"])
 
     tier = product.get("price_tier", "mid")
     label = TIER_LABEL.get(tier, "MID")
-    draw.rounded_rectangle([80, 470, 80 + 220, 470 + 64], radius=32, fill=tier_color(tier))
-    draw.text((110, 482), label, font=small_f, fill=COLORS["white"])
+    badge_top = SAFE_TOP + 220
+    draw.rounded_rectangle(
+        [SAFE_LEFT, badge_top, SAFE_LEFT + 210, badge_top + 58],
+        radius=16,
+        fill=tier_color(tier),
+    )
+    draw.text((SAFE_LEFT + 28, badge_top + 12), label, font=small_f, fill=COLORS["white"])
 
-    y = wrapped_text(draw, product["brand"], title_f, (80, 560), COLORS["charcoal"], W - 160, 8)
-    y = wrapped_text(draw, product["name"], body_f, (80, y + 8), COLORS["charcoal_soft"], W - 160, 8)
+    y = wrapped_text(
+        draw,
+        product["brand"],
+        title_f,
+        (SAFE_LEFT, badge_top + 80),
+        COLORS["charcoal"],
+        CONTENT_WIDTH,
+        8,
+        max_y=CONTENT_BOTTOM - 520,
+    )
+    y = wrapped_text(
+        draw,
+        product["name"],
+        body_f,
+        (SAFE_LEFT, y + 8),
+        COLORS["charcoal_soft"],
+        CONTENT_WIDTH,
+        8,
+        max_y=CONTENT_BOTTOM - 460,
+    )
 
     dims = product.get("dimensions", {})
-    chip = f'{dims.get("width_in", "?")}\" W  ·  {dims.get("depth_in", "?")}\" D  ·  {dims.get("height_in", "?")}\" H'
-    draw.rounded_rectangle([80, y + 30, W - 80, y + 120], radius=24, fill=COLORS["white"])
-    draw.text((110, y + 55), chip, font=body_f, fill=COLORS["charcoal"])
+    chip = (
+        f'{dims.get("width_in", "?")}\" W  ·  '
+        f'{dims.get("depth_in", "?")}\" D  ·  '
+        f'{dims.get("height_in", "?")}\" H'
+    )
+    draw.rounded_rectangle([SAFE_LEFT, y + 24, CONTENT_RIGHT, y + 104], radius=20, fill=COLORS["white"])
+    draw.text((SAFE_LEFT + 28, y + 48), chip, font=body_f, fill=COLORS["charcoal"])
 
-    y = y + 160
-    y = wrapped_text(draw, "Best for", brand_f, (80, y), COLORS["sage_deep"], W - 160, 6)
-    y = wrapped_text(draw, product.get("best_for", ""), body_f, (80, y + 8), COLORS["charcoal"], W - 160, 8)
-
-    y += 36
-    y = wrapped_text(draw, "Pros", brand_f, (80, y), COLORS["sage_deep"], W - 160, 6)
-    for pro in product.get("pros", [])[:3]:
-        y = wrapped_text(draw, f"• {pro}", body_f, (80, y + 6), COLORS["charcoal"], W - 160, 6)
+    y = y + 130
+    y = wrapped_text(draw, "Best for", brand_f, (SAFE_LEFT, y), COLORS["sage_deep"], CONTENT_WIDTH, 6, max_y=CONTENT_BOTTOM - 360)
+    y = wrapped_text(
+        draw,
+        product.get("best_for", ""),
+        body_f,
+        (SAFE_LEFT, y + 8),
+        COLORS["charcoal"],
+        CONTENT_WIDTH,
+        8,
+        max_y=CONTENT_BOTTOM - 280,
+    )
 
     y += 28
-    y = wrapped_text(draw, "Cons", brand_f, (80, y), COLORS["sage_deep"], W - 160, 6)
-    for con in product.get("cons", [])[:2]:
-        y = wrapped_text(draw, f"• {con}", body_f, (80, y + 6), COLORS["charcoal"], W - 160, 6)
+    y = wrapped_text(draw, "Pros", brand_f, (SAFE_LEFT, y), COLORS["sage_deep"], CONTENT_WIDTH, 6, max_y=CONTENT_BOTTOM - 200)
+    for pro in product.get("pros", [])[:3]:
+        y = wrapped_text(
+            draw,
+            f"• {pro}",
+            body_f,
+            (SAFE_LEFT, y + 6),
+            COLORS["charcoal"],
+            CONTENT_WIDTH,
+            6,
+            max_y=CONTENT_BOTTOM - 120,
+        )
 
-    draw.text((80, H - 100), guide["slug"], font=small_f, fill=COLORS["charcoal_soft"])
+    y += 20
+    y = wrapped_text(draw, "Cons", brand_f, (SAFE_LEFT, y), COLORS["sage_deep"], CONTENT_WIDTH, 6, max_y=CONTENT_BOTTOM - 80)
+    for con in product.get("cons", [])[:2]:
+        y = wrapped_text(
+            draw,
+            f"• {con}",
+            body_f,
+            (SAFE_LEFT, y + 6),
+            COLORS["charcoal"],
+            CONTENT_WIDTH,
+            6,
+            max_y=CONTENT_BOTTOM - 20,
+        )
+
+    draw.text((SAFE_LEFT, CONTENT_BOTTOM - 40), guide["slug"], font=small_f, fill=COLORS["charcoal_soft"])
     return img
 
 
@@ -157,24 +253,51 @@ def verdict_slide(guide: dict) -> Image.Image:
     img = Image.new("RGB", (W, H), COLORS["linen"])
     draw = ImageDraw.Draw(img)
     draw_background(draw)
-    brand = load_font(42, bold=True)
-    title = load_font(64, bold=True)
-    body = load_font(36)
-    small = load_font(30)
+    brand = load_font(40, bold=True)
+    title = load_font(56, bold=True)
+    body = load_font(34)
+    small = load_font(28)
 
-    draw.text((80, 90), "PickWise", font=brand, fill=COLORS["white"])
-    y = wrapped_text(draw, "Editorial verdict", title, (80, 500), COLORS["charcoal"], W - 160, 10)
-    y = wrapped_text(draw, guide.get("verdict", ""), body, (80, y + 24), COLORS["charcoal_soft"], W - 160, 10)
+    draw.text((SAFE_LEFT, SAFE_TOP + 20), "PickWise", font=brand, fill=COLORS["white"])
+    y = wrapped_text(
+        draw,
+        "Editorial verdict",
+        title,
+        (SAFE_LEFT, SAFE_TOP + 260),
+        COLORS["charcoal"],
+        CONTENT_WIDTH,
+        10,
+        max_y=CONTENT_BOTTOM - 500,
+    )
+    y = wrapped_text(
+        draw,
+        guide.get("verdict", ""),
+        body,
+        (SAFE_LEFT, y + 20),
+        COLORS["charcoal_soft"],
+        CONTENT_WIDTH,
+        10,
+        max_y=CONTENT_BOTTOM - 280,
+    )
 
     ranked = guide.get("products", [])
     if ranked:
-        y += 40
-        y = wrapped_text(draw, "At a glance", brand, (80, y), COLORS["sage_deep"], W - 160, 8)
+        y += 32
+        y = wrapped_text(draw, "At a glance", brand, (SAFE_LEFT, y), COLORS["sage_deep"], CONTENT_WIDTH, 8, max_y=CONTENT_BOTTOM - 200)
         for i, product in enumerate(ranked[:4], start=1):
             line = f'{i}. {product["brand"]} — {TIER_LABEL.get(product.get("price_tier", "mid"), "MID")}'
-            y = wrapped_text(draw, line, body, (80, y + 10), COLORS["charcoal"], W - 160, 6)
+            y = wrapped_text(
+                draw,
+                line,
+                body,
+                (SAFE_LEFT, y + 10),
+                COLORS["charcoal"],
+                CONTENT_WIDTH,
+                6,
+                max_y=CONTENT_BOTTOM - 60,
+            )
 
-    draw.text((80, H - 100), "Follow @pickwise545", font=small, fill=COLORS["charcoal_soft"])
+    draw.text((SAFE_LEFT, CONTENT_BOTTOM - 40), "Follow @pickwise545", font=small, fill=COLORS["charcoal_soft"])
     return img
 
 
@@ -197,9 +320,13 @@ def build_caption(guide: dict) -> str:
             "#PickWise #KitchenOrganization #SmallSpaceLiving #PantryOrganization #UnderSink #HomeOrganization",
             "",
             "Follow @pickwise545 for more fit-first buying guides.",
+            "",
+            "# Affiliate / paid disclosures — omit from post until approved:",
+            "# #ad",
+            "# #affiliate",
+            "# PickWise may earn a commission from qualifying retailer links.",
         ]
     )
-    # Affiliate disclosure tags intentionally omitted until approved.
     return "\n".join(lines).strip() + "\n"
 
 
