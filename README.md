@@ -33,6 +33,20 @@ npm run preview
 
 `npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog.
 
+## Autonomous publishing queue
+
+Topic ideas live in `data/topic-queue.txt` (one title per line).  
+`npm run publish-next` (or `python3 agents/auto_publish_next.py`) pops the top topic, writes/refreshes `data/<slug>.json`, fetches manufacturer photos, and builds TikTok slides.
+
+```bash
+pip install -r requirements.txt
+npm run publish-next           # process 1 topic
+python3 agents/auto_publish_next.py --count 4
+```
+
+Set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for LLM generation of brand-new topics. Existing guides and the seeded blueprints still publish without a key.  
+GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add the API key as a repository secret so scheduled runs can generate unseen topics.
+
 ## Manufacturer product photos
 
 Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only (OXO, Rubbermaid/Scene7, Sterilite, simplehuman) — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.

@@ -1,0 +1,64 @@
+name: Auto-publish next guide
+
+on:
+  schedule:
+    # Monday / Wednesday / Friday at 14:00 UTC
+    - cron: "0 14 * * 1,3,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-guide
+  cancel-in-progress: false
+
+jobs:
+  publish-next:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Publish next queued guide
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+        run: python3 agents/auto_publish_next.py
+
+      - name: Build site
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          VITE_BASE: /pickwise/
+
+      - name: Commit and push published assets
+        run: |
+          git config user.name "pickwise-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data public/images output/tiktok guides index.html README.md || true
+          if git diff --cached --quiet; then
+            echo "No publishing changes to commit."
+            exit 0
+          fi
+          git commit -m "Auto-publish next PickWise guide from topic queue"
+          git push origin HEAD:main
