@@ -95,19 +95,16 @@ def graphql(api_key: str, query: str, variables: dict | None = None) -> dict:
 
 
 def fetch_account_organizations(api_key: str) -> list[dict]:
+    # Nested organizations.channels is often forbidden for API keys; fetch orgs only,
+    # then use the top-level channels(input: { organizationId }) query.
     data = graphql(
         api_key,
         """
-        query GetAccountChannels {
+        query GetOrganizations {
           account {
             organizations {
               id
               name
-              channels {
-                id
-                service
-                name
-              }
             }
           }
         }
@@ -117,6 +114,45 @@ def fetch_account_organizations(api_key: str) -> list[dict]:
     if not orgs:
         raise RuntimeError("No Buffer organizations found for this API key")
     return orgs
+
+
+def fetch_organization_channels(api_key: str, organization_id: str) -> list[dict]:
+    data = graphql(
+        api_key,
+        """
+        query GetChannels($organizationId: OrganizationId!) {
+          channels(input: { organizationId: $organizationId }) {
+            id
+            name
+            displayName
+            service
+          }
+        }
+        """,
+        {"organizationId": organization_id},
+    )
+    return list(data.get("channels") or [])
+
+
+def lookup_channel(api_key: str, channel_id: str) -> dict | None:
+    try:
+        data = graphql(
+            api_key,
+            """
+            query GetChannel($id: ChannelId!) {
+              channel(input: { id: $id }) {
+                id
+                name
+                displayName
+                service
+              }
+            }
+            """,
+            {"id": channel_id},
+        )
+    except RuntimeError:
+        return None
+    return data.get("channel")
 
 
 def is_channel_id_shape(value: str) -> bool:
@@ -134,12 +170,7 @@ def resolve_organization_id(api_key: str, orgs: list[dict] | None = None) -> str
     return org_id
 
 
-def resolve_tiktok_channel_id(api_key: str, orgs: list[dict] | None = None) -> str:
-    """Return a real 24-char TikTok channel id, resolving via GraphQL when needed."""
-    env_channel = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
-    orgs = orgs if orgs is not None else fetch_account_organizations(api_key)
-    org_ids = {str(org.get("id", "")).strip() for org in orgs if org.get("id")}
-
+def list_tiktok_channels(api_key: str, orgs: list[dict]) -> list[dict]:
     preferred_org = os.environ.get("BUFFER_ORGANIZATION_ID", "").strip()
     ordered_orgs = list(orgs)
     if preferred_org:
@@ -150,26 +181,31 @@ def resolve_tiktok_channel_id(api_key: str, orgs: list[dict] | None = None) -> s
 
     tiktok_channels: list[dict] = []
     for org in ordered_orgs:
-        for channel in org.get("channels") or []:
+        org_id = str(org.get("id") or "").strip()
+        if not org_id:
+            continue
+        for channel in fetch_organization_channels(api_key, org_id):
             service = str(channel.get("service") or "").strip().lower()
             channel_id = str(channel.get("id") or "").strip()
             if service == "tiktok" and channel_id:
                 tiktok_channels.append(
                     {
                         "id": channel_id,
-                        "name": channel.get("name") or "(unnamed)",
-                        "org_id": org.get("id"),
+                        "name": channel.get("displayName")
+                        or channel.get("name")
+                        or "(unnamed)",
+                        "org_id": org_id,
                         "org_name": org.get("name") or "",
                     }
                 )
+    return tiktok_channels
 
-    if not tiktok_channels:
-        raise RuntimeError(
-            "No TikTok channels found on this Buffer account "
-            "(account.organizations.channels where service=tiktok)"
-        )
 
-    by_id = {ch["id"]: ch for ch in tiktok_channels}
+def resolve_tiktok_channel_id(api_key: str, orgs: list[dict] | None = None) -> str:
+    """Return a real 24-char TikTok channel id, resolving via GraphQL when needed."""
+    env_channel = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
+    orgs = orgs if orgs is not None else fetch_account_organizations(api_key)
+    org_ids = {str(org.get("id", "")).strip() for org in orgs if org.get("id")}
 
     needs_resolve = False
     reason = ""
@@ -188,18 +224,31 @@ def resolve_tiktok_channel_id(api_key: str, orgs: list[dict] | None = None) -> s
             f"BUFFER_TIKTOK_CHANNEL_ID={env_channel} matches an organization id, "
             "not a TikTok channel id"
         )
-    elif env_channel not in by_id:
-        # Shape looks right but isn't a known TikTok channel on this account.
-        needs_resolve = True
-        reason = (
-            f"BUFFER_TIKTOK_CHANNEL_ID={env_channel} is not a TikTok channel "
-            "on this Buffer account"
-        )
+    else:
+        # Validate via channel(id) when possible; otherwise accept the shaped id.
+        looked_up = lookup_channel(api_key, env_channel)
+        if looked_up:
+            service = str(looked_up.get("service") or "").strip().lower()
+            if service and service != "tiktok":
+                needs_resolve = True
+                reason = (
+                    f"BUFFER_TIKTOK_CHANNEL_ID={env_channel} is a {service} channel, "
+                    "not TikTok"
+                )
+            else:
+                name = looked_up.get("displayName") or looked_up.get("name") or "(unnamed)"
+                print(f"Buffer TikTok channel: {name} ({env_channel})")
+                return env_channel
+        else:
+            print(f"Buffer TikTok channel: (id {env_channel})")
+            return env_channel
 
-    if not needs_resolve:
-        ch = by_id[env_channel]
-        print(f"Buffer TikTok channel: {ch['name']} ({ch['id']})")
-        return env_channel
+    tiktok_channels = list_tiktok_channels(api_key, orgs)
+    if not tiktok_channels:
+        raise RuntimeError(
+            "No TikTok channels found via channels(input: { organizationId }) "
+            "for this Buffer account"
+        )
 
     chosen = tiktok_channels[0]
     print(f"Resolving TikTok channelId via GraphQL ({reason})")
