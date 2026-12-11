@@ -116,7 +116,7 @@ a:hover {
   display: none;
   border: 1px solid rgba(47, 52, 48, 0.15);
   background: var(--white);
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 0.45rem 0.85rem;
   font: inherit;
   color: var(--charcoal);
@@ -169,18 +169,49 @@ a:hover {
   }
 }
 
+.hero-bleed {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(92vh, 760px);
+  display: grid;
+  align-items: end;
+  border-bottom: 1px solid rgba(47, 52, 48, 0.08);
+}
+
+.hero-visual {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(236, 231, 223, 0.15) 0%, rgba(236, 231, 223, 0.92) 72%, var(--linen) 100%),
+    radial-gradient(900px 480px at 78% 18%, rgba(122, 154, 122, 0.35), transparent 60%);
+}
+
+.hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 40%;
+  opacity: 0.55;
+  transform: scale(1.04);
+  animation: drift 14s ease-in-out alternate infinite;
+}
+
 .hero {
-  padding: clamp(3rem, 8vw, 5.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(4.5rem, 12vw, 7.5rem) 0 clamp(2.8rem, 7vw, 4.2rem);
   animation: rise 0.7s ease both;
+  max-width: 40rem;
 }
 
 .hero-brand {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 10vw, 5.6rem);
-  line-height: 0.95;
+  font-size: clamp(3.6rem, 11vw, 6.2rem);
+  line-height: 0.92;
   letter-spacing: -0.04em;
   margin: 0 0 1rem;
   color: var(--charcoal);
+  animation: rise 0.8s ease both;
 }
 
 .hero h1,
@@ -216,7 +247,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 0.8rem 1.25rem;
   font: inherit;
   font-weight: 600;
@@ -426,7 +457,7 @@ a:hover {
 .tier {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 0.28rem 0.7rem;
   font-size: 0.75rem;
   font-weight: 700;
@@ -474,7 +505,7 @@ a:hover {
 
 .dim-chip {
   background: rgba(122, 154, 122, 0.16);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;
   color: var(--charcoal);
@@ -577,6 +608,25 @@ a:hover {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.5%, 1%, 0);
+  }
+}
+
+.cta-row .button-primary {
+  animation: rise 0.9s ease both;
+  animation-delay: 0.12s;
+}
+
+.cta-row .button-secondary {
+  animation: rise 0.9s ease both;
+  animation-delay: 0.2s;
 }
 
 @media (prefers-reduced-motion: reduce) {

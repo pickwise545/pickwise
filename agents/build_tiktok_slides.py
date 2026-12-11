@@ -222,9 +222,31 @@ def export_guide(json_path: Path, output_root: Path) -> Path:
     return out_dir
 
 
+def resolve_inputs(paths: list[Path]) -> list[Path]:
+    if not paths:
+        data_dir = ROOT / "data"
+        return sorted(data_dir.glob("*.json"))
+    files: list[Path] = []
+    for path in paths:
+        if path.is_dir():
+            files.extend(sorted(path.glob("*.json")))
+        elif path.is_file():
+            files.append(path)
+        else:
+            raise SystemExit(f"JSON file not found: {path}")
+    return files
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build PickWise TikTok carousel slides from a guide JSON file.")
-    parser.add_argument("json_file", type=Path, help="Path to a data/*.json buying guide")
+    parser = argparse.ArgumentParser(
+        description="Build PickWise TikTok carousel slides from buying-guide JSON."
+    )
+    parser.add_argument(
+        "json_files",
+        nargs="*",
+        type=Path,
+        help="One or more data/*.json files (default: all files in data/)",
+    )
     parser.add_argument(
         "--out",
         type=Path,
@@ -232,10 +254,11 @@ def main() -> None:
         help="Output root directory (default: output/tiktok)",
     )
     args = parser.parse_args()
-    path = args.json_file
-    if not path.is_file():
-        raise SystemExit(f"JSON file not found: {path}")
-    export_guide(path, args.out)
+    files = resolve_inputs(args.json_files)
+    if not files:
+        raise SystemExit("No guide JSON files found.")
+    for path in files:
+        export_guide(path, args.out)
 
 
 if __name__ == "__main__":

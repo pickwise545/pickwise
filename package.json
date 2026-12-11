@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4317",
     "generate": "node scripts/generate-guides.mjs",
-    "tiktok": "python3 agents/build_tiktok_slides.py"
+    "tiktok": "python3 agents/build_tiktok_slides.py data"
   },
   "devDependencies": {
     "vite": "^8.4.0"

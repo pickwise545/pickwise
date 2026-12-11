@@ -14,8 +14,11 @@ function guideInputs() {
   )
 }
 
+// GitHub Pages project site uses /pickwise/. Cursor/local hosting uses /.
+const pagesBase = process.env.VITE_BASE || (process.env.GITHUB_PAGES === 'true' ? '/pickwise/' : '/')
+
 export default defineConfig({
-  base: '/pickwise/',
+  base: pagesBase,
   build: {
     rollupOptions: {
       input: {
