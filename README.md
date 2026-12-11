@@ -47,6 +47,16 @@ python3 agents/auto_publish_next.py --count 4
 LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-2.5-flash` by default) → optional `VENICE_API_KEY` → optional `OPENAI_API_KEY`. Existing guides and the seeded blueprints still publish without a key.  
 GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add `GEMINI_API_KEY` (and optional Venice/OpenAI keys) as repository secrets so scheduled runs can generate unseen topics.
 
+### Buffer TikTok queue
+
+After slides are built, `agents/push_to_buffer.py` uploads the carousel to Buffer’s GraphQL API (`createPost`, `mode: addToQueue`) for `$BUFFER_TIKTOK_CHANNEL_ID`. Set `BUFFER_API_KEY` and `BUFFER_TIKTOK_CHANNEL_ID` (optional `BUFFER_ORGANIZATION_ID`). Missing credentials skip cleanly.
+
+```bash
+npm run buffer -- --slug fridge-freezer-bins
+```
+
+`npm run build` copies `output/tiktok/` → `dist/tiktok/` so GitHub Pages serves slides at `https://pickwise545.github.io/pickwise/tiktok/<slug>/<file>.png` for Buffer’s upload-from-URL path.
+
 ## Manufacturer product photos
 
 Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only (OXO, Rubbermaid/Scene7, Sterilite, simplehuman) — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.

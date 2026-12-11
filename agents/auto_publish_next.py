@@ -925,6 +925,15 @@ def publish_one(dry_run: bool = False) -> str | None:
     # Fetch photos for any empty image fields site-wide (new products included).
     run_cmd([sys.executable, str(ROOT / "agents" / "fetch_product_assets.py")])
     run_cmd([sys.executable, str(ROOT / "agents" / "build_tiktok_slides.py"), str(guide_path)])
+
+    marker = DATA_DIR / ".last-published-slug"
+    marker.write_text(slug + "\n", encoding="utf-8")
+
+    # Queue the carousel in Buffer when credentials are present (no-op otherwise).
+    if os.environ.get("SKIP_BUFFER", "").strip() in {"1", "true", "yes"}:
+        print("SKIP_BUFFER set — deferring Buffer queue to the workflow step.")
+    else:
+        run_cmd([sys.executable, str(ROOT / "agents" / "push_to_buffer.py"), "--slug", slug])
     return slug
 
 
