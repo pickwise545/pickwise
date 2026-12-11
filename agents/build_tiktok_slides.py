@@ -104,6 +104,47 @@ def save_slide(img: Image.Image, out_dir: Path, name: str) -> None:
     print(f"wrote {path}")
 
 
+def resolve_product_photo(product: dict) -> Path | None:
+    """Return a local manufacturer press photo under public/images/products/ when set."""
+    raw = str(product.get("image") or "").strip().lstrip("/")
+    if not raw:
+        return None
+    # Accept either images/products/... or products/...
+    if raw.startswith("images/"):
+        candidate = ROOT / "public" / raw
+    else:
+        candidate = ROOT / "public" / "images" / "products" / Path(raw).name
+        if not candidate.exists():
+            candidate = ROOT / "public" / raw
+    try:
+        candidate = candidate.resolve()
+        products_root = (ROOT / "public" / "images" / "products").resolve()
+        if products_root not in candidate.parents and candidate.parent != products_root:
+            return None
+    except OSError:
+        return None
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def paste_product_photo(base: Image.Image, photo_path: Path, box: tuple[int, int, int, int]) -> None:
+    """Fit a local press photo into box (left, top, right, bottom) inside safe zones."""
+    left, top, right, bottom = box
+    max_w = max(1, right - left)
+    max_h = max(1, bottom - top)
+    with Image.open(photo_path) as src:
+        photo = src.convert("RGBA")
+    photo.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+    pw, ph = photo.size
+    x = left + (max_w - pw) // 2
+    y = top + (max_h - ph) // 2
+    # Soft linen panel behind the photo
+    panel = Image.new("RGBA", (max_w, max_h), (*COLORS["white"], 235))
+    base.paste(panel, (left, top), panel)
+    base.paste(photo, (x, y), photo if photo.mode == "RGBA" else None)
+
+
 def cover_slide(guide: dict) -> Image.Image:
     img = Image.new("RGB", (W, H), COLORS["linen"])
     draw = ImageDraw.Draw(img)
@@ -164,9 +205,17 @@ def product_slide(guide: dict, product: dict, index: int, total: int) -> Image.I
     draw.text((SAFE_LEFT, SAFE_TOP + 16), "PickWise", font=brand_f, fill=COLORS["white"])
     draw.text((SAFE_LEFT, SAFE_TOP + 78), f"{index}/{total}", font=small_f, fill=COLORS["white"])
 
+    photo_path = resolve_product_photo(product)
+    content_top = SAFE_TOP + 220
+    if photo_path:
+        photo_bottom = SAFE_TOP + 620
+        paste_product_photo(img, photo_path, (SAFE_LEFT, SAFE_TOP + 200, CONTENT_RIGHT, photo_bottom))
+        draw = ImageDraw.Draw(img)
+        content_top = photo_bottom + 28
+
     tier = product.get("price_tier", "mid")
     label = TIER_LABEL.get(tier, "MID")
-    badge_top = SAFE_TOP + 220
+    badge_top = content_top
     draw.rounded_rectangle(
         [SAFE_LEFT, badge_top, SAFE_LEFT + 210, badge_top + 58],
         radius=16,

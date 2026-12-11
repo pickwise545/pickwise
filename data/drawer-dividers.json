@@ -39,7 +39,7 @@
         "Fixed compartment logic may not match every set"
       ],
       "best_for": "Shallow utensil and cutlery drawers",
-      "image": "images/placeholders/oxo-drawer.svg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",
@@ -85,7 +85,7 @@
         "Can shift if drawer is overfilled"
       ],
       "best_for": "Deep mixed drawers that need zones, not one tray",
-      "image": "images/placeholders/rubbermaid-drawer.svg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",
@@ -131,7 +131,7 @@
         "Fewer premium non-slip features"
       ],
       "best_for": "Budget refreshes of shallow builder drawers",
-      "image": "images/placeholders/sterilite-drawer.svg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",
@@ -177,7 +177,7 @@
         "Still not tall enough for deep pot drawers"
       ],
       "best_for": "Shallow-to-mid utensil drawers where sliding drives you nuts",
-      "image": "images/placeholders/simplehuman-drawer.svg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",

@@ -48,6 +48,13 @@ function dimensionDiagram(dims) {
           </svg>`
 }
 
+function productPhoto(product) {
+  const src = assetPath(product.image || '').trim()
+  if (!src) return ''
+  const alt = `${product.brand} ${product.name}`
+  return `<img class="product-photo" src="../${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="400" height="300" loading="lazy" />`
+}
+
 function productCard(product) {
   const dims = product.dimensions
   const retailers = (product.retailers || [])
@@ -56,10 +63,11 @@ function productCard(product) {
         `<a class="button button-secondary" href="${escapeHtml(r.url)}" target="_blank" rel="${escapeHtml(r.rel || 'sponsored noopener')}">${escapeHtml(r.name)}</a>`,
     )
     .join('\n            ')
+  const photo = productPhoto(product)
 
   return `<article class="product-card">
-        <div class="product-media">
-          <img src="../${escapeHtml(assetPath(product.image))}" alt="" width="400" height="300" />
+        <div class="product-media${photo ? ' has-photo' : ''}">
+          ${photo}
           ${dimensionDiagram(dims)}
         </div>
         <div>

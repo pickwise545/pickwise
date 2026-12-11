@@ -359,8 +359,7 @@ a:hover {
   box-shadow: 0 22px 48px rgba(47, 52, 48, 0.12);
 }
 
-.guide-card img,
-.product-media img {
+.guide-card img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: contain;
@@ -373,6 +372,20 @@ a:hover {
 .product-media {
   display: grid;
   gap: 0.75rem;
+}
+
+.product-media.has-photo {
+  gap: 0.85rem;
+}
+
+.product-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: rgba(255, 252, 248, 0.9);
+  border-radius: 10px;
+  border: 1px solid rgba(47, 52, 48, 0.08);
+  padding: 0.65rem;
 }
 
 .dim-diagram {
