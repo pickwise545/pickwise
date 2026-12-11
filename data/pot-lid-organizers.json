@@ -56,7 +56,8 @@
           "url": "https://www.target.com/s?searchTerm=lid+organizer+cabinet",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.housolution.com/products/pot-lid-organizer"
     },
     {
       "brand": "YouCopia",
@@ -85,7 +86,7 @@
         "Premium vs basic wire racks"
       ],
       "best_for": "Mixed lid collections in mid-depth cabinets",
-      "image": "",
+      "image": "images/products/youcopia-storemore-adjustable-lid-organizer.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -102,7 +103,8 @@
           "url": "https://www.youcopia.com/",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://youcopia.com/products/storalid-adjustable-container-lid-organizer"
     },
     {
       "brand": "YouCopia",
@@ -131,7 +133,7 @@
         "Hand wash only"
       ],
       "best_for": "Deep cabinets that store pans and lids upright together",
-      "image": "",
+      "image": "images/products/youcopia-storemore-pan-lid-rack-premium-edition.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -148,7 +150,8 @@
           "url": "https://www.youcopia.com/",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://youcopia.com/products/storalid-adjustable-container-lid-organizer"
     },
     {
       "brand": "KitchenEdge",
@@ -194,7 +197,8 @@
           "url": "https://kitchenedge.com/",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     }
   ]
 }

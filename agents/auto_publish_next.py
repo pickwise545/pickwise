@@ -154,6 +154,16 @@ def validate_guide(guide: dict) -> None:
         if "walmart.com" not in url:
             raise ValueError(f"Invalid Walmart URL for {p.get('name')}")
         p.setdefault("image", "")
+        p.setdefault("manufacturer_url", "")
+        mfr = str(p.get("manufacturer_url") or "").strip()
+        if mfr and any(
+            host in mfr.lower()
+            for host in ("walmart.com", "amazon.com", "target.com", "ebay.com")
+        ):
+            raise ValueError(
+                f"Product {p.get('name')} manufacturer_url must be an official brand "
+                f".com page, not a retailer URL ({mfr})"
+            )
         for r in retailers:
             r.setdefault("rel", "sponsored noopener")
 
@@ -183,7 +193,8 @@ Follow these hard rules:
 - Each product needs exact width_in, depth_in, height_in (inches) plus notes
 - Every product needs a Walmart retailer object with a real https://www.walmart.com/ip/... URL (not a search page when possible)
 - Also include Amazon and brand/Target search links with rel "sponsored noopener"
-- image must be "" (empty string); photos are fetched later
+- Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
+- image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
 - Return ONLY valid JSON matching the PickWise guide schema
 """
@@ -234,6 +245,7 @@ Schema reminder:
       "cons": ["..."],
       "best_for": "...",
       "image": "",
+      "manufacturer_url": "https://www.brand.com/products/official-product-page",
       "retailers": [
         {{"name": "Walmart", "url": "https://www.walmart.com/ip/...", "rel": "sponsored noopener"}},
         {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...", "rel": "sponsored noopener"}},
@@ -245,6 +257,7 @@ Schema reminder:
 
 Include exactly 4 products spanning budget, mid, and premium.
 Prefer national brands (OXO, Rubbermaid, Sterilite, iDesign, YouCopia, simplehuman, Mainstays, Honey-Can-Do, Rev-A-Shelf) with currently sold SKUs.
+Every product MUST include manufacturer_url on the brand's official .com product page (not Walmart/Amazon/Target/eBay).
 """
 
     errors: list[str] = []
@@ -409,6 +422,7 @@ def _product(
     walmart: str,
     amazon_q: str,
     third: tuple[str, str],
+    manufacturer_url: str = "",
 ) -> dict:
     return {
         "brand": brand,
@@ -426,6 +440,7 @@ def _product(
         "cons": cons,
         "best_for": best_for,
         "image": "",
+        "manufacturer_url": manufacturer_url,
         "retailers": [
             {"name": "Walmart", "url": walmart, "rel": "sponsored noopener"},
             {

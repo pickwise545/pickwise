@@ -39,7 +39,7 @@
         "Not for heavy cast mugs on weak cabinets"
       ],
       "best_for": "Budget kitchens that can accept light screw mounts",
-      "image": "",
+      "image": "images/products/mainstays-under-cabinet-mug-hooks-rail.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -56,7 +56,8 @@
           "url": "https://www.target.com/s?searchTerm=under+cabinet+mug+hooks",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://mainstaysusa.com/"
     },
     {
       "brand": "Honey-Can-Do",
@@ -102,7 +103,8 @@
           "url": "https://www.honeycando.com/",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.honeycando.com/collections/kitchen"
     },
     {
       "brand": "simplehuman",
@@ -148,7 +150,8 @@
           "url": "https://www.simplehuman.com/",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "mDesign",
@@ -194,7 +197,8 @@
           "url": "https://www.target.com/s?searchTerm=under+shelf+basket",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://mdesignhomedecor.com/products/under-shelf-basket"
     }
   ]
 }

@@ -57,7 +57,8 @@
           "url": "https://www.target.com/s?searchTerm=oxo+pop+container+set",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.oxo.com/oxo-pop-container-5-piece-set.html"
     },
     {
       "brand": "Rubbermaid",
@@ -104,7 +105,8 @@
           "url": "https://www.target.com/s?searchTerm=rubbermaid+brilliance+pantry",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.rubbermaid.com/food-storage/everyday-use-containers/brilliance/brilliance-pantry-food-storage-container-set-assorted-sizes/SP_2551553.html"
     },
     {
       "brand": "Sterilite",
@@ -151,7 +153,8 @@
           "url": "https://www.target.com/s?searchTerm=sterilite+canister",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.sterilite.com/product/ultraseal-12-0-cup-rectangle/"
     },
     {
       "brand": "simplehuman",
@@ -198,7 +201,8 @@
           "url": "https://www.simplehuman.com/collections/kitchen",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.simplehuman.com/products/pet-food-can-medium"
     }
   ]
 }

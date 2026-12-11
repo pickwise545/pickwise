@@ -56,7 +56,8 @@
           "url": "https://www.target.com/s?searchTerm=over+the+door+pantry+organizer",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "Delamu",
@@ -85,7 +86,7 @@
         "Not ideal for very thick doors"
       ],
       "best_for": "Wood pantry doors with limited shelf clearance behind the door",
-      "image": "",
+      "image": "images/products/delamu-6-basket-over-the-door-pantry-organizer.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -102,7 +103,8 @@
           "url": "https://www.target.com/s?searchTerm=over+the+door+pantry+rack",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://www.delamu.com/products/over-the-door-pantry-organizer"
     },
     {
       "brand": "Kisportee",
@@ -148,7 +150,8 @@
           "url": "https://www.target.com/s?searchTerm=adjustable+over+the+door+pantry+organizer",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "Mainstays",
@@ -177,7 +180,7 @@
         "Taller frame may not fit short pantry doors"
       ],
       "best_for": "Pantry doors with room for deeper shelves and mixed bulk items",
-      "image": "",
+      "image": "images/products/mainstays-over-the-door-organizing-rack-6-adjustable-shelves.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -194,7 +197,8 @@
           "url": "https://www.target.com/s?searchTerm=over+the+door+organizing+rack+steel",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": "https://mainstaysusa.com/"
     }
   ]
 }

@@ -59,6 +59,8 @@ npm run buffer -- --slug fridge-freezer-bins
 
 ## Manufacturer product photos
 
+Each product may include optional `manufacturer_url` (official brand `.com` product page — never Walmart/Amazon). `agents/fetch_product_assets.py` is brand-agnostic: it opens that page (or resolves one), then pulls studio images from JSON-LD / Open Graph / product galleries.
+
 Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only (OXO, Rubbermaid/Scene7, Sterilite, simplehuman) — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.
 
 ```bash

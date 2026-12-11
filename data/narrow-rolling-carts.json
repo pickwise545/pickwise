@@ -56,7 +56,8 @@
           "url": "https://www.target.com/s?searchTerm=slim+rolling+cart",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "Chenshuoo",
@@ -102,7 +103,8 @@
           "url": "https://www.target.com/s?searchTerm=slim+kitchen+rolling+cart",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "Topcobe",
@@ -148,7 +150,8 @@
           "url": "https://www.target.com/s?searchTerm=slim+storage+cart+wheels",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     },
     {
       "brand": "HomeStock",
@@ -194,7 +197,8 @@
           "url": "https://www.target.com/s?searchTerm=slim+steel+rolling+cart",
           "rel": "sponsored noopener"
         }
-      ]
+      ],
+      "manufacturer_url": ""
     }
   ]
 }
