@@ -38,6 +38,8 @@ concurrency:
 jobs:
   demo:
     runs-on: ubuntu-latest
+    # Agnes queue + slow status polling can exceed the default comfort window.
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,6 +81,10 @@ jobs:
           AGNES_LONG_TASK_ENABLED: "1"
           AGNES_LONG_TASK_MINUTES: "60"
           AGNES_VIDEO_BUSY_RETRY_ATTEMPTS: "30"
+          # Slow status polls + long per-clip wait (failed run timed out at ~6m / 2s cadence).
+          AGNES_POLL_TIMEOUT_MINUTES: "60"
+          AGNES_POLL_INTERVAL_START: "15"
+          AGNES_POLL_INTERVAL_MAX: "90"
         run: |
           set -euo pipefail
           backend="${{ inputs.backend }}"
@@ -94,6 +100,19 @@ jobs:
           echo "Review artifact: output/tiktok-demos/${{ inputs.slug }}/demo.mp4"
           echo "Do NOT queue to Buffer until Richard explicitly approves."
 
+      - name: Upload lifestyle resume artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifestyle-resume-${{ inputs.slug }}-${{ github.run_id }}
+          path: |
+            output/tiktok-demos/${{ inputs.slug }}/lifestyle-state.json
+            output/tiktok-demos/${{ inputs.slug }}/lifestyle-still.jpg
+            output/tiktok-demos/${{ inputs.slug }}/lifestyle-meta.json
+            output/tiktok-demos/${{ inputs.slug }}/demo.mp4
+            output/tiktok-demos/${{ inputs.slug }}/caption.txt
+          if-no-files-found: warn
+
       - name: Commit demo artifact for review
         if: success()
         run: |
@@ -101,7 +120,13 @@ jobs:
           slug="${{ inputs.slug }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "output/tiktok-demos/${slug}/demo.mp4" "output/tiktok-demos/${slug}/caption.txt" "output/tiktok-demos/${slug}/lifestyle-meta.json" || true
+          git add \
+            "output/tiktok-demos/${slug}/demo.mp4" \
+            "output/tiktok-demos/${slug}/caption.txt" \
+            "output/tiktok-demos/${slug}/lifestyle-meta.json" \
+            "output/tiktok-demos/${slug}/lifestyle-state.json" \
+            "output/tiktok-demos/${slug}/lifestyle-still.jpg" \
+            || true
           if git diff --cached --quiet; then
             echo "No demo artifacts to commit"
             exit 0

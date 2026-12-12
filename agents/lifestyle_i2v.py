@@ -18,6 +18,8 @@ Defaults for PickWise lifestyle demos:
   - Compose product still into target room at 9:16 via image model
   - Animate 2 clips × ~8–10s (default 9s) via video Flash
   - Wait AGNES_CLIP_GAP_SECONDS (default 65) between clip creates
+  - Poll slowly (AGNES_POLL_INTERVAL_START/MAX) with 429 Retry-After backoff
+  - Persist resume state (still_url + video_ids) in lifestyle-state.json
   - Never touch Buffer from this module
 """
 
@@ -25,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -56,6 +59,11 @@ LONG_TASK = os.environ.get("AGNES_LONG_TASK_ENABLED", "1").strip() not in {
 }
 LONG_TASK_MINUTES = int(os.environ.get("AGNES_LONG_TASK_MINUTES", "60"))
 BUSY_RETRY_ATTEMPTS = int(os.environ.get("AGNES_VIDEO_BUSY_RETRY_ATTEMPTS", "30"))
+# Poll slowly: failed run hit HTTP 429 "too many video status queries" at ~2s cadence.
+POLL_TIMEOUT_MINUTES = int(os.environ.get("AGNES_POLL_TIMEOUT_MINUTES", "60"))
+POLL_INTERVAL_START = float(os.environ.get("AGNES_POLL_INTERVAL_START", "15"))
+POLL_INTERVAL_MAX = float(os.environ.get("AGNES_POLL_INTERVAL_MAX", "90"))
+STATE_FILENAME = "lifestyle-state.json"
 
 WAN_SPACE = os.environ.get(
     "HF_WAN_SPACE", "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
@@ -149,6 +157,15 @@ Exact steps for Richard:
 """.strip()
 
 
+def _header_map(headers_obj: object) -> dict[str, str]:
+    if headers_obj is None:
+        return {}
+    try:
+        return {str(k).lower(): str(v) for k, v in headers_obj.items()}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def _http_json(
     url: str,
     *,
@@ -156,7 +173,8 @@ def _http_json(
     headers: dict[str, str] | None = None,
     payload: dict | None = None,
     timeout: int = 180,
-) -> tuple[int, dict | str]:
+) -> tuple[int, dict | str, dict[str, str]]:
+    """Return (status, body, response_headers). Headers are lower-cased keys."""
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, method=method)
     for k, v in (headers or {}).items():
@@ -165,17 +183,54 @@ def _http_json(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read().decode("utf-8", errors="replace")
             status = resp.getcode()
+            resp_headers = _header_map(resp.headers)
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         status = exc.code
+        resp_headers = _header_map(exc.headers)
         try:
-            return status, json.loads(body)
+            return status, json.loads(body), resp_headers
         except json.JSONDecodeError:
-            return status, body
+            return status, body, resp_headers
     try:
-        return status, json.loads(body) if body else {}
+        parsed: dict | str = json.loads(body) if body else {}
     except json.JSONDecodeError:
-        return status, body
+        parsed = body
+    return status, parsed, resp_headers
+
+
+def _retry_after_seconds(
+    headers: dict[str, str],
+    body: object,
+    *,
+    fallback: float,
+) -> float:
+    """Honor Retry-After (seconds or HTTP-date) and common JSON hint fields."""
+    raw = (headers.get("retry-after") or "").strip()
+    if raw:
+        try:
+            return max(1.0, float(raw))
+        except ValueError:
+            pass
+    if isinstance(body, dict):
+        for key in ("retry_after", "retryAfter", "retry_after_seconds"):
+            val = body.get(key)
+            if val is None and isinstance(body.get("error"), dict):
+                val = body["error"].get(key)
+            if val is None:
+                continue
+            try:
+                return max(1.0, float(val))
+            except (TypeError, ValueError):
+                continue
+        # Nested message sometimes embeds "retry in Ns"
+        text = json.dumps(body).lower()
+    else:
+        text = str(body).lower()
+    m = re.search(r"retry(?:\s+after)?\s+in\s+(\d+(?:\.\d+)?)\s*s", text)
+    if m:
+        return max(1.0, float(m.group(1)))
+    return max(1.0, fallback)
 
 
 def _is_busy_queue(status: int, body: object) -> bool:
@@ -189,6 +244,59 @@ def _is_busy_queue(status: int, body: object) -> bool:
         or "fail_to_fetch_task" in lower
         or status == 503
     )
+
+
+def load_lifestyle_state(out_dir: Path) -> dict:
+    path = out_dir / STATE_FILENAME
+    if not path.exists():
+        return {
+            "version": 1,
+            "still_path": None,
+            "still_url": None,
+            "clips": [],
+        }
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        print(f"  warning: corrupt {path.name}; starting fresh resume state")
+        data = {}
+    data.setdefault("version", 1)
+    data.setdefault("clips", [])
+    return data
+
+
+def save_lifestyle_state(out_dir: Path, state: dict) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / STATE_FILENAME
+    state = dict(state)
+    state["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    print(f"  resume state → {path.relative_to(ROOT)}")
+    return path
+
+
+def _clip_state(state: dict, index: int) -> dict | None:
+    for item in state.get("clips") or []:
+        if int(item.get("index", -1)) == index:
+            return item
+    return None
+
+
+def _upsert_clip_state(state: dict, index: int, **fields: object) -> None:
+    clips = list(state.get("clips") or [])
+    found = False
+    for item in clips:
+        if int(item.get("index", -1)) == index:
+            item.update(fields)
+            item["index"] = index
+            found = True
+            break
+    if not found:
+        row = {"index": index}
+        row.update(fields)
+        clips.append(row)
+    clips.sort(key=lambda c: int(c.get("index", 0)))
+    state["clips"] = clips
 
 
 def _download(url: str, dest: Path) -> Path:
@@ -264,7 +372,7 @@ def agnes_compose_scene(
         },
     }
     print(f"Agnes image compose model={AGNES_IMAGE_MODEL} ratio=9:16 size=2K")
-    status, data = _http_json(
+    status, data, _headers = _http_json(
         f"{AGNES_BASE}/images/generations",
         headers={
             "Authorization": f"Bearer {token}",
@@ -282,6 +390,7 @@ def agnes_compose_scene(
     b64 = items[0].get("b64_json")
     if url:
         _download(url, dest)
+        print(f"  still saved → {dest.name} (public URL retained for keyframe/resume)")
         return dest, url
     if b64:
         import base64
@@ -312,13 +421,14 @@ def agnes_create_video(
     }
     deadline = time.time() + (LONG_TASK_MINUTES * 60 if LONG_TASK else 900)
     attempts = 0
+    backoff = 30.0
     while True:
         attempts += 1
         print(
             f"Agnes video create model={AGNES_VIDEO_MODEL} "
             f"seconds={seconds} attempt={attempts}"
         )
-        status, data = _http_json(
+        status, data, headers = _http_json(
             f"{AGNES_BASE}/videos",
             headers={
                 "Authorization": f"Bearer {token}",
@@ -333,38 +443,74 @@ def agnes_create_video(
                 raise RuntimeError(f"Agnes video missing video_id: {data}")
             print(f"  video_id={video_id}")
             return str(video_id)
+        if status == 429:
+            if attempts >= BUSY_RETRY_ATTEMPTS or time.time() > deadline:
+                raise RuntimeError(
+                    f"Agnes video create rate-limited after {attempts} attempts: {data}"
+                )
+            wait = _retry_after_seconds(headers, data, fallback=min(backoff, 120.0))
+            print(f"  create HTTP 429; honoring retry in {wait:.0f}s…")
+            time.sleep(wait)
+            backoff = min(backoff * 1.5, 120.0)
+            continue
         if _is_busy_queue(status, data):
             if attempts >= BUSY_RETRY_ATTEMPTS or time.time() > deadline:
                 raise RuntimeError(
                     f"Agnes video queue still full after {attempts} attempts / "
                     f"long-task budget: {data}"
                 )
-            wait = 30 + min(30, attempts)
-            print(f"  busy queue (HTTP {status}); long-task retry in {wait}s…")
+            wait = _retry_after_seconds(
+                headers, data, fallback=30 + min(30, attempts)
+            )
+            print(f"  busy queue (HTTP {status}); long-task retry in {wait:.0f}s…")
             time.sleep(wait)
             continue
         raise RuntimeError(f"Agnes video create failed HTTP {status}: {data}")
 
 
 def agnes_poll_video(video_id: str, dest: Path) -> Path:
+    """Poll until completed. Slow cadence + 429 backoff; long per-clip timeout."""
     token = os.environ["AGNES_API_KEY"].strip()
     poll_url = (
         f"https://apihub.agnes-ai.com/agnesapi"
         f"?video_id={video_id}&model_name={AGNES_VIDEO_MODEL}"
     )
-    for i in range(180):
-        time.sleep(2 if i else 1)
-        st, body = _http_json(
+    deadline = time.time() + POLL_TIMEOUT_MINUTES * 60
+    interval = POLL_INTERVAL_START
+    # First check after a short pause so we don't stampede the status API.
+    next_sleep = min(5.0, interval)
+    poll_n = 0
+    print(
+        f"  polling video_id={video_id} "
+        f"(start={POLL_INTERVAL_START:.0f}s, max={POLL_INTERVAL_MAX:.0f}s, "
+        f"timeout={POLL_TIMEOUT_MINUTES}m)"
+    )
+    while time.time() < deadline:
+        time.sleep(next_sleep)
+        poll_n += 1
+        st, body, headers = _http_json(
             poll_url,
             method="GET",
             headers={"Authorization": f"Bearer {token}"},
             timeout=60,
         )
+        if st == 429:
+            wait = _retry_after_seconds(
+                headers, body, fallback=min(max(interval * 2, 30.0), POLL_INTERVAL_MAX)
+            )
+            wait = min(max(wait, 30.0), max(POLL_INTERVAL_MAX, 120.0))
+            print(f"  poll HTTP 429; backing off {wait:.0f}s (poll #{poll_n})")
+            interval = min(wait, POLL_INTERVAL_MAX)
+            next_sleep = wait
+            continue
         if st != 200 or not isinstance(body, dict):
             print(f"  poll HTTP {st}: {body}")
+            interval = min(interval * 1.5, POLL_INTERVAL_MAX)
+            next_sleep = interval
             continue
         status_s = str(body.get("status") or "").lower()
-        print(f"  status={status_s} progress={body.get('progress')}")
+        progress = body.get("progress")
+        print(f"  status={status_s} progress={progress} (poll #{poll_n}, next~{interval:.0f}s)")
         if status_s == "completed":
             url = body.get("url")
             if not url:
@@ -373,7 +519,16 @@ def agnes_poll_video(video_id: str, dest: Path) -> Path:
             return fix_v25_portrait_rotation(dest)
         if status_s in {"failed", "error", "canceled", "cancelled"}:
             raise RuntimeError(f"Agnes generation failed: {body.get('error') or body}")
-    raise RuntimeError("Timed out waiting for Agnes video")
+        # Soft exponential growth while pending; ease slightly once in_progress.
+        if status_s in {"pending", "queued", "created", ""}:
+            interval = min(interval * 1.25, POLL_INTERVAL_MAX)
+        else:
+            interval = min(max(POLL_INTERVAL_START, interval * 0.95), POLL_INTERVAL_MAX)
+        next_sleep = interval
+    raise RuntimeError(
+        f"Timed out waiting for Agnes video after {POLL_TIMEOUT_MINUTES}m "
+        f"(video_id={video_id}, polls={poll_n})"
+    )
 
 
 def concat_clips(clips: list[Path], dest: Path) -> Path:
@@ -483,13 +638,69 @@ def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
     return dest
 
 
+def _ensure_composite_still(
+    *,
+    out_dir: Path,
+    state: dict,
+    product_url: str,
+    composite_prompt: str,
+) -> tuple[Path, str, dict]:
+    """Reuse saved still when possible; otherwise compose once and persist."""
+    still_path = out_dir / "lifestyle-still.jpg"
+    force = os.environ.get("AGNES_FORCE_RECOMPOSE", "").strip() in {
+        "1",
+        "true",
+        "True",
+        "yes",
+    }
+    env_url = os.environ.get("AGNES_STILL_URL", "").strip()
+    state_url = str(state.get("still_url") or "").strip()
+    still_url = env_url or state_url
+
+    if not force and still_path.exists() and still_path.stat().st_size > 1000:
+        print(f"Reusing composited still on disk → {still_path.relative_to(ROOT)}")
+        if still_url:
+            state["still_path"] = str(still_path.relative_to(ROOT))
+            state["still_url"] = still_url
+            save_lifestyle_state(out_dir, state)
+            return still_path, still_url, state
+        print(
+            "  local still present but no public still_url in resume state; "
+            "will recompose to obtain a keyframe URL"
+        )
+
+    if not force and still_url and not still_path.exists():
+        try:
+            print(f"Re-downloading composited still from resume URL…")
+            _download(still_url, still_path)
+            state["still_path"] = str(still_path.relative_to(ROOT))
+            state["still_url"] = still_url
+            save_lifestyle_state(out_dir, state)
+            return still_path, still_url, state
+        except Exception as exc:  # noqa: BLE001
+            print(f"  resume still download failed ({exc}); composing fresh")
+
+    still_path, still_url = agnes_compose_scene(
+        product_image_url=product_url,
+        prompt=composite_prompt,
+        dest=still_path,
+    )
+    state["still_path"] = str(still_path.relative_to(ROOT))
+    state["still_url"] = still_url or ""
+    save_lifestyle_state(out_dir, state)
+    return still_path, still_url or "", state
+
+
 def generate_agnes_lifestyle(
     *,
     guide: dict,
     product: dict,
     out_dir: Path,
 ) -> tuple[Path, dict]:
-    """Full Agnes pipeline: compose still → 2 video clips → concat → 1080×1920."""
+    """Full Agnes pipeline: compose still → 2 video clips → concat → 1080×1920.
+
+    Resumable via output/.../lifestyle-state.json (still_url + per-clip video_ids).
+    """
     if not os.environ.get("AGNES_API_KEY", "").strip():
         raise RuntimeError(agnes_missing_key_message())
 
@@ -497,42 +708,139 @@ def generate_agnes_lifestyle(
     image_rel = str(product.get("image") or "").lstrip("/")
     product_url = pages_image_url(image_rel)
     composite_prompt = build_composite_prompt(guide, product)
-    still_path = out_dir / "lifestyle-still.jpg"
-
-    still_path, still_url = agnes_compose_scene(
-        product_image_url=product_url,
-        prompt=composite_prompt,
-        dest=still_path,
-    )
-    # Prefer Agnes-hosted URL for keyframe; else fall back to Pages product URL
-    # (composed still may not be public). Upload via data is not in video API —
-    # if still_url empty, use Pages product URL as first_frame (weaker fidelity).
-    first_frame = still_url or product_url
-    if not still_url:
+    state = load_lifestyle_state(out_dir)
+    if state.get("source_run") or state.get("clips"):
         print(
-            "  warning: composed still has no public URL; "
-            "video keyframe falls back to manufacturer Pages URL"
+            f"Loaded resume state ({STATE_FILENAME}): "
+            f"clips={len(state.get('clips') or [])} "
+            f"still_url={'yes' if state.get('still_url') else 'no'}"
         )
 
     clip_prompts = build_clip_prompts(guide, product)[:CLIP_COUNT]
     clips: list[Path] = []
+    still_path: Path | None = None
+    still_url = str(state.get("still_url") or "").strip()
+    local_still = out_dir / "lifestyle-still.jpg"
+    if local_still.exists() and local_still.stat().st_size > 1000 and still_url:
+        still_path = local_still
+        print(f"Resume still ready → {local_still.relative_to(ROOT)}")
+    first_frame = still_url or product_url
+
     for idx, prompt in enumerate(clip_prompts):
-        if idx > 0:
-            print(f"Waiting {CLIP_GAP_SECONDS}s between clip calls…")
-            time.sleep(CLIP_GAP_SECONDS)
-        video_id = agnes_create_video(
-            prompt=prompt,
-            first_frame_url=first_frame,
-            seconds=CLIP_SECONDS,
-        )
         clip_path = out_dir / f"lifestyle-clip-{idx + 1}.mp4"
-        agnes_poll_video(video_id, clip_path)
+        if clip_path.exists() and clip_path.stat().st_size > 1000:
+            if clip_path not in clips:
+                clips.append(clip_path)
+            _upsert_clip_state(
+                state,
+                idx,
+                status="completed",
+                path=str(clip_path.relative_to(ROOT)),
+            )
+            save_lifestyle_state(out_dir, state)
+            continue
+
+        row = _clip_state(state, idx) or {}
+        video_id = str(row.get("video_id") or "").strip()
+        resumed = bool(video_id)
+        if resumed:
+            print(f"Resuming clip {idx + 1} via saved video_id={video_id}")
+        else:
+            if idx > 0:
+                print(f"Waiting {CLIP_GAP_SECONDS}s between clip creates…")
+                time.sleep(CLIP_GAP_SECONDS)
+            # Ensure we have a keyframe URL before creating a new task.
+            if not still_url:
+                still_path, still_url, state = _ensure_composite_still(
+                    out_dir=out_dir,
+                    state=state,
+                    product_url=product_url,
+                    composite_prompt=composite_prompt,
+                )
+                first_frame = still_url or product_url
+            video_id = agnes_create_video(
+                prompt=prompt,
+                first_frame_url=first_frame,
+                seconds=CLIP_SECONDS,
+            )
+            _upsert_clip_state(
+                state,
+                idx,
+                video_id=video_id,
+                status="submitted",
+                prompt=prompt,
+            )
+            # Persist immediately so a killed job can reuse this task_id.
+            save_lifestyle_state(out_dir, state)
+
+        try:
+            agnes_poll_video(video_id, clip_path)
+        except RuntimeError as exc:
+            msg = str(exc).lower()
+            # Stale resume id: clear and recreate once inside this same run.
+            if resumed and (
+                "failed" in msg
+                or "not found" in msg
+                or "404" in msg
+                or "invalid" in msg
+            ):
+                print(
+                    f"  resume video_id unusable ({exc}); "
+                    "clearing id and creating a fresh task once"
+                )
+                _upsert_clip_state(state, idx, video_id="", status="retry_create")
+                save_lifestyle_state(out_dir, state)
+                if not still_url:
+                    still_path, still_url, state = _ensure_composite_still(
+                        out_dir=out_dir,
+                        state=state,
+                        product_url=product_url,
+                        composite_prompt=composite_prompt,
+                    )
+                    first_frame = still_url or product_url
+                video_id = agnes_create_video(
+                    prompt=prompt,
+                    first_frame_url=first_frame,
+                    seconds=CLIP_SECONDS,
+                )
+                _upsert_clip_state(
+                    state,
+                    idx,
+                    video_id=video_id,
+                    status="submitted",
+                    prompt=prompt,
+                )
+                save_lifestyle_state(out_dir, state)
+                agnes_poll_video(video_id, clip_path)
+            else:
+                _upsert_clip_state(
+                    state,
+                    idx,
+                    video_id=video_id,
+                    status="error",
+                    error=str(exc),
+                )
+                save_lifestyle_state(out_dir, state)
+                raise
+
+        _upsert_clip_state(
+            state,
+            idx,
+            video_id=video_id,
+            status="completed",
+            path=str(clip_path.relative_to(ROOT)),
+        )
+        save_lifestyle_state(out_dir, state)
         clips.append(clip_path)
 
     joined = out_dir / "lifestyle-joined.mp4"
     concat_clips(clips, joined)
     padded = out_dir / "lifestyle-raw.mp4"
     scale_pad_1080x1920(joined, padded)
+
+    if still_path is None:
+        candidate = out_dir / "lifestyle-still.jpg"
+        still_path = candidate if candidate.exists() else None
 
     meta = {
         "provider": "agnes",
@@ -544,12 +852,22 @@ def generate_agnes_lifestyle(
         "fix_portrait_rotation": FIX_PORTRAIT,
         "long_task": LONG_TASK,
         "long_task_minutes": LONG_TASK_MINUTES,
+        "poll_timeout_minutes": POLL_TIMEOUT_MINUTES,
+        "poll_interval_start": POLL_INTERVAL_START,
+        "poll_interval_max": POLL_INTERVAL_MAX,
         "composite_prompt": composite_prompt,
         "clip_prompts": clip_prompts,
         "source_image": image_rel,
-        "still": str(still_path.relative_to(ROOT)) if still_path.exists() else None,
+        "still": str(still_path.relative_to(ROOT)) if still_path and still_path.exists() else None,
+        "still_url": still_url or state.get("still_url") or None,
+        "resume_state": STATE_FILENAME,
+        "video_ids": [
+            (_clip_state(state, i) or {}).get("video_id")
+            for i in range(len(clips))
+        ],
         "raw_clip": str(padded.relative_to(ROOT)),
     }
+    save_lifestyle_state(out_dir, state)
     return padded, meta
 
 
