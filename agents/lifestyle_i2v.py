@@ -299,13 +299,14 @@ def agnes_create_video(
 ) -> str:
     """Create one video task; returns video_id. Retries busy queue (long-task)."""
     token = os.environ["AGNES_API_KEY"].strip()
+    # Official rule: keyframe mode must NOT send aspect_ratio — output follows
+    # the first_frame image (our composite is already 9:16).
     payload = {
         "model": AGNES_VIDEO_MODEL,
         "prompt": prompt,
         "seconds": str(seconds),
         "mode": "keyframe",
         "size": "720P",
-        "aspect_ratio": "9:16",
         "n": 1,
         "first_frame": first_frame_url,
     }
@@ -648,10 +649,14 @@ def generate_lifestyle_clip(
         except Exception as exc:  # noqa: BLE001
             print(f"  Agnes pipeline failed — {exc}")
             errors.append(f"agnes: {exc}")
-            if prefer == "agnes":
-                raise
+            # Do not burn HF quota after an Agnes hard failure (invalid request, etc.).
+            if prefer == "agnes" or os.environ.get("AGNES_API_KEY", "").strip():
+                raise RuntimeError(
+                    "Agnes lifestyle failed (not falling back to HF while AGNES_API_KEY "
+                    f"is set):\n{exc}"
+                ) from exc
 
-    # HF single-clip fallback (not 2×8–10s Agnes path)
+    # HF single-clip fallback (only when Agnes key is absent)
     prompt = build_clip_prompts(guide, product)[0]
     for name, fn in (
         ("hf_wan", generate_hf_wan),
