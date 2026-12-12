@@ -11,6 +11,9 @@ export type ProductDemoProps = {
   imageSrc: string;
   guideTitle: string;
   disclaimer: string;
+  /** Absolute filesystem path to lifestyle I2V mp4 (empty = still Ken Burns). */
+  lifestyleClipSrc: string;
+  durationInFrames: number;
 };
 
 export const defaultProductDemoProps: ProductDemoProps = {
@@ -24,4 +27,6 @@ export const defaultProductDemoProps: ProductDemoProps = {
   imageSrc: 'images/products/oxo-good-grips-fridge-organization-bin-8-14.jpg',
   guideTitle: 'Clear Fridge & Freezer Organizer Bins',
   disclaimer: 'AI-generated visualization — not real footage of this product.',
+  lifestyleClipSrc: '',
+  durationInFrames: 240,
 };

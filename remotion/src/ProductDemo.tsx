@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AbsoluteFill,
   Img,
+  OffthreadVideo,
   interpolate,
   spring,
   staticFile,
@@ -52,9 +53,11 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
   imageSrc,
   guideTitle,
   disclaimer,
+  lifestyleClipSrc,
 }) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
+  const hasLifestyle = Boolean(lifestyleClipSrc && lifestyleClipSrc.trim());
 
   const titleIn = spring({frame, fps, config: {damping: 18, stiffness: 90}});
   const badgeIn = spring({
@@ -68,17 +71,16 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
     config: {damping: 20, stiffness: 80},
   });
   const specsIn = spring({
-    frame: frame - 28,
+    frame: frame - 18,
     fps,
     config: {damping: 16, stiffness: 100},
   });
   const captionIn = spring({
-    frame: frame - 48,
+    frame: frame - 28,
     fps,
     config: {damping: 18, stiffness: 90},
   });
 
-  // Slow Ken Burns on the product still
   const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.14], {
     extrapolateRight: 'clamp',
   });
@@ -104,21 +106,71 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
   return (
     <AbsoluteFill
       style={{
-        background:
-          'linear-gradient(165deg, #e8eef4 0%, #f7f9fb 42%, #dce5ee 100%)',
+        background: hasLifestyle
+          ? '#0f172a'
+          : 'linear-gradient(165deg, #e8eef4 0%, #f7f9fb 42%, #dce5ee 100%)',
         fontFamily: sansFont,
         color: '#0f172a',
       }}
     >
-      {/* Soft atmospheric wash */}
-      <AbsoluteFill
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 18%, rgba(255,255,255,0.85) 0%, transparent 55%)',
-        }}
-      />
+      {hasLifestyle ? (
+        <>
+          <AbsoluteFill>
+            <OffthreadVideo
+              src={lifestyleClipSrc}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+              muted
+            />
+          </AbsoluteFill>
+          {/* Readability scrims for overlays */}
+          <AbsoluteFill
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(15,23,42,0.72) 0%, rgba(15,23,42,0.18) 28%, rgba(15,23,42,0.08) 55%, rgba(15,23,42,0.78) 100%)',
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <AbsoluteFill
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 18%, rgba(255,255,255,0.85) 0%, transparent 55%)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: 420,
+              left: 70,
+              right: 70,
+              height: 820,
+              opacity: photoOpacity,
+              overflow: 'hidden',
+              borderRadius: 4,
+              backgroundColor: '#ffffff',
+              boxShadow: '0 18px 48px rgba(15, 23, 42, 0.12)',
+            }}
+          >
+            <Img
+              src={staticFile(imageSrc.replace(/^\//, ''))}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                transform: `scale(${zoom}) translateY(${panY}px)`,
+                transformOrigin: '50% 45%',
+              }}
+            />
+          </div>
+        </>
+      )}
 
-      {/* Guide kicker */}
+      {/* Guide kicker + title */}
       <div
         style={{
           position: 'absolute',
@@ -132,12 +184,12 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
       >
         <div
           style={{
-            fontSize: 28,
+            fontSize: 26,
             letterSpacing: '0.14em',
             textTransform: 'uppercase',
-            color: '#475569',
+            color: hasLifestyle ? '#cbd5e1' : '#475569',
             fontWeight: 600,
-            marginBottom: 18,
+            marginBottom: 16,
           }}
         >
           PickWise · {guideTitle}
@@ -145,10 +197,10 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
         <div
           style={{
             fontFamily: displayFont,
-            fontSize: 54,
+            fontSize: hasLifestyle ? 48 : 54,
             lineHeight: 1.12,
             fontWeight: 650,
-            color: '#0f172a',
+            color: hasLifestyle ? '#f8fafc' : '#0f172a',
           }}
         >
           {title}
@@ -159,7 +211,7 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 320,
+          top: hasLifestyle ? 280 : 320,
           left: 0,
           right: 0,
           display: 'flex',
@@ -169,11 +221,11 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
       >
         <div
           style={{
-            padding: '14px 36px',
+            padding: '12px 32px',
             borderRadius: 8,
             backgroundColor: TIER_COLOR[priceTier],
             color: '#f8fafc',
-            fontSize: 30,
+            fontSize: 28,
             fontWeight: 700,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
@@ -183,42 +235,15 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
         </div>
       </div>
 
-      {/* Product still with zoom/pan */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 420,
-          left: 70,
-          right: 70,
-          height: 820,
-          opacity: photoOpacity,
-          overflow: 'hidden',
-          borderRadius: 4,
-          backgroundColor: '#ffffff',
-          boxShadow: '0 18px 48px rgba(15, 23, 42, 0.12)',
-        }}
-      >
-        <Img
-          src={staticFile(imageSrc.replace(/^\//, ''))}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            transform: `scale(${zoom}) translateY(${panY}px)`,
-            transformOrigin: '50% 45%',
-          }}
-        />
-      </div>
-
       {/* W × D × H callouts */}
       <div
         style={{
           position: 'absolute',
-          top: 1280,
-          left: 64,
-          right: 64,
+          top: hasLifestyle ? 1320 : 1280,
+          left: 48,
+          right: 48,
           display: 'flex',
-          gap: 20,
+          gap: 16,
           justifyContent: 'center',
           opacity: specsOpacity,
           transform: `translateY(${specsY}px)`,
@@ -230,19 +255,19 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
             style={{
               flex: 1,
               maxWidth: 280,
-              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              backgroundColor: 'rgba(15, 23, 42, 0.88)',
               color: '#f8fafc',
               borderRadius: 10,
-              padding: '22px 16px',
+              padding: '18px 12px',
               textAlign: 'center',
             }}
           >
             <div
               style={{
-                fontSize: 22,
+                fontSize: 20,
                 letterSpacing: '0.16em',
                 color: '#94a3b8',
-                marginBottom: 8,
+                marginBottom: 6,
                 fontWeight: 600,
               }}
             >
@@ -251,7 +276,7 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
             <div
               style={{
                 fontFamily: displayFont,
-                fontSize: 40,
+                fontSize: 36,
                 fontWeight: 650,
               }}
             >
@@ -265,14 +290,14 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 1480,
-          left: 80,
-          right: 80,
+          top: hasLifestyle ? 1500 : 1480,
+          left: 72,
+          right: 72,
           textAlign: 'center',
           opacity: captionOpacity,
-          fontSize: 34,
+          fontSize: 30,
           lineHeight: 1.35,
-          color: '#334155',
+          color: hasLifestyle ? '#e2e8f0' : '#334155',
           fontWeight: 500,
         }}
       >
@@ -286,18 +311,18 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
           left: 40,
           right: 40,
           bottom: 48,
-          backgroundColor: 'rgba(15, 23, 42, 0.88)',
+          backgroundColor: 'rgba(15, 23, 42, 0.9)',
           borderRadius: 12,
-          padding: '28px 36px 24px',
+          padding: '24px 32px 20px',
           textAlign: 'center',
         }}
       >
         <div
           style={{
-            fontSize: 26,
+            fontSize: 24,
             color: '#e2e8f0',
             lineHeight: 1.35,
-            marginBottom: 14,
+            marginBottom: 12,
           }}
         >
           {disclaimer}
@@ -305,7 +330,7 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
         <div
           style={{
             fontFamily: displayFont,
-            fontSize: 36,
+            fontSize: 34,
             color: '#f8fafc',
             fontWeight: 650,
           }}

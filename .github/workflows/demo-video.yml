@@ -1,6 +1,6 @@
 name: AI demo video (review only)
 
-# Renders a vertical demo MP4 for human review. NEVER queues to Buffer.
+# Renders a vertical lifestyle demo MP4 for human review. NEVER queues to Buffer.
 # After Richard approves a specific clip, use workflow "Buffer queue demo (approval required)"
 # or: npm run demo-buffer -- --slug <slug> --approve
 
@@ -18,14 +18,15 @@ on:
         type: string
         default: "OXO Good Grips Fridge Organization Bin"
       backend:
-        description: "remotion (default), ffmpeg fallback, or replicate (paid)"
+        description: "lifestyle (Agnes→HF I2V + Remotion), remotion still, ffmpeg, or replicate"
         required: true
         type: choice
         options:
+          - lifestyle
           - remotion
           - ffmpeg
           - replicate
-        default: remotion
+        default: lifestyle
 
 permissions:
   contents: write
@@ -65,13 +66,15 @@ jobs:
       - name: Generate demo video (no Buffer)
         env:
           DEMO_VIDEO_BACKEND: ${{ inputs.backend }}
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
         run: |
           set -euo pipefail
           backend="${{ inputs.backend }}"
           if [ "$backend" = "replicate" ] && [ -z "${REPLICATE_API_TOKEN:-}" ]; then
             echo "::error::backend=replicate needs repository secret REPLICATE_API_TOKEN (paid opt-in)."
-            echo "Use backend=remotion (default) or backend=ffmpeg — no secret required."
+            echo "Use backend=lifestyle (default) — Agnes if AGNES_API_KEY set, else HF Spaces."
             exit 2
           fi
           python3 agents/generate_demo_video.py \
@@ -88,7 +91,7 @@ jobs:
           slug="${{ inputs.slug }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "output/tiktok-demos/${slug}/demo.mp4" "output/tiktok-demos/${slug}/caption.txt" || true
+          git add "output/tiktok-demos/${slug}/demo.mp4" "output/tiktok-demos/${slug}/caption.txt" "output/tiktok-demos/${slug}/lifestyle-meta.json" || true
           if git diff --cached --quiet; then
             echo "No demo artifacts to commit"
             exit 0

@@ -52,24 +52,21 @@ npm run buffer -- --slug fridge-freezer-bins
 
 Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs. Remotion composition animates captions, zoom/pan, **W × D × H** callouts, and **Budget / Mid / Premium** badges (no dollar amounts).
 
-1. **Generate (default = Remotion)** — React/TypeScript composition under `remotion/`, rendered headless. Falls back to ffmpeg Ken Burns if Remotion fails. Needs Node 22+, `ffmpeg`, and Pillow — **no paid API key**.
+1. **Generate (default = lifestyle I2V + Remotion overlays)** — AI image-to-video of a person using the product in-space from the local manufacturer still, then Remotion composites 1080×1920 captions / W×D×H / Budget·Mid·Premium badges. Providers: **Agnes Video 2.5 Flash** (`AGNES_API_KEY`) → Hugging Face Wan 2.2 Space → LTX Space. Needs Node 22+, `ffmpeg`, Pillow, `gradio_client`.
 
 ```bash
 # apt install ffmpeg   # once, locally
+pip install -r requirements.txt
 npm run demo-remotion:install   # once (or when remotion/package.json changes)
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO Good Grips Fridge Organization Bin"
-# → output/tiktok-demos/<slug>/demo.mp4 + caption.txt
+# → output/tiktok-demos/<slug>/demo.mp4 + caption.txt (+ lifestyle-meta.json)
 
-# Explicit ffmpeg Ken Burns fallback:
+# Still-only Remotion / ffmpeg fallbacks:
+npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend remotion
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend ffmpeg
 ```
 
-Optional paid opt-in (Replicate SVD):
-
-```bash
-export REPLICATE_API_TOKEN=r8_...
-npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend replicate
-```
+**Agnes key (preferred free I2V):** create at https://agnes-ai.com developer console → add GitHub secret `AGNES_API_KEY`. Without it, the lifestyle path falls back to public HF Spaces (optional `HF_TOKEN` for higher ZeroGPU quota).
 
 2. **Review first — never auto-queue.** Demos are for Richard’s eyes before Buffer. There is **no Mon–Fri schedule** that posts demos.
 
@@ -89,11 +86,13 @@ On-screen + caption disclaimer: *AI-generated visualization — not real footage
 
 | Secret | Required? | Purpose |
 |--------|-----------|---------|
-| `BUFFER_API_KEY` | for Buffer queue | Queue the MP4 to TikTok |
+| `AGNES_API_KEY` | preferred for lifestyle I2V | Agnes Video 2.5 Flash (free promo) |
+| `HF_TOKEN` | optional fallback | Higher ZeroGPU quota on HF Spaces |
+| `BUFFER_API_KEY` | for Buffer queue (after approval) | Queue the MP4 to TikTok |
 | `BUFFER_TIKTOK_CHANNEL_ID` | optional | Auto-resolved when missing |
-| `REPLICATE_API_TOKEN` | only if `--backend replicate` | Paid image→video opt-in |
+| `REPLICATE_API_TOKEN` | only if `--backend replicate` | Paid image→video (avoid) |
 
-Workflows: `.github/workflows/demo-video.yml` (render/review only) and `.github/workflows/demo-buffer.yml` (manual APPROVE → Buffer).
+Workflows: `.github/workflows/demo-video.yml` (render/review only) and `.github/workflows/demo-buffer.yml` (manual APPROVE → Buffer). Never auto-posts.
 
 ## Manufacturer product photos
 

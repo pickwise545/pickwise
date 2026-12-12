@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Generate a short vertical demo video for a PickWise product.
 
-Default backend (zero-cost): Remotion (React/TypeScript) headless render —
-animated captions, zoom/pan, W×D×H callouts, Budget/Mid/Premium badges —
-from data/*.json + local manufacturer stills under public/images/products/.
+Default backend: lifestyle AI image-to-video (person using the product in-space)
+from the local manufacturer still, then Remotion composites 1080×1920 overlays
+(captions, W×D×H, Budget/Mid/Premium badges, AI disclaimer).
 
-Fallback: ffmpeg Ken Burns (--backend ffmpeg / local) if Remotion is unavailable.
+Lifestyle providers: Agnes Video 2.5 Flash (AGNES_API_KEY) → HF Wan Space → HF LTX.
 
-Optional paid opt-in: Replicate Stable Video Diffusion
-  --backend replicate  (or DEMO_VIDEO_BACKEND=replicate)
-  env: REPLICATE_API_TOKEN
+Other backends:
+  remotion — Remotion still + Ken Burns only (no I2V)
+  ffmpeg   — Pillow + ffmpeg Ken Burns fallback
+  replicate — paid opt-in (avoid unless unavoidable)
 
 Burns in: "AI-generated visualization — not real footage of this product."
+Never queues Buffer — review first; use push_demo_to_buffer.py --approve later.
 
 Usage:
   python3 agents/generate_demo_video.py --slug fridge-freezer-bins \\
@@ -35,6 +37,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
+AGENTS_DIR = Path(__file__).resolve().parent
+if str(AGENTS_DIR) not in sys.path:
+    sys.path.insert(0, str(AGENTS_DIR))
 DATA_DIR = ROOT / "data"
 PUBLIC_DIR = ROOT / "public"
 OUT_ROOT = ROOT / "output" / "tiktok-demos"
@@ -444,7 +449,11 @@ def build_caption(guide: dict, product: dict) -> str:
 
 
 def resolve_backend(cli_backend: str | None) -> str:
-    raw = (cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "remotion").strip().lower()
+    raw = (
+        cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "lifestyle"
+    ).strip().lower()
+    if raw in {"lifestyle", "i2v", "agnes", "hf"}:
+        return "lifestyle"
     if raw in {"remotion", "react"}:
         return "remotion"
     if raw in {"local", "ffmpeg", "kenburns", "ken-burns"}:
@@ -452,7 +461,8 @@ def resolve_backend(cli_backend: str | None) -> str:
     if raw in {"replicate", "svd"}:
         return "replicate"
     raise SystemExit(
-        f"Unknown backend {raw!r}. Use 'remotion' (default), 'ffmpeg' (fallback), or 'replicate'."
+        f"Unknown backend {raw!r}. Use 'lifestyle' (default), 'remotion', "
+        "'ffmpeg', or 'replicate'."
     )
 
 
@@ -460,12 +470,41 @@ def remotion_dir() -> Path:
     return ROOT / "remotion"
 
 
-def build_remotion_props(guide: dict, product: dict, image_rel: str) -> dict:
+def probe_duration_sec(path: Path) -> float:
+    cmd = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "default=noprint_wrappers=1:nokey=1",
+        str(path),
+    ]
+    out = subprocess.check_output(cmd, text=True).strip()
+    try:
+        return max(1.0, float(out))
+    except ValueError:
+        return 4.0
+
+
+def build_remotion_props(
+    guide: dict,
+    product: dict,
+    image_rel: str,
+    *,
+    lifestyle_clip: Path | None = None,
+) -> dict:
     dims = product.get("dimensions") or {}
     tier = str(product.get("price_tier") or "mid").strip().lower()
     if tier not in {"budget", "mid", "premium"}:
         tier = "mid"
     fit = str(dims.get("notes") or guide.get("fit_notes") or "")
+    duration_frames = 240
+    clip_src = ""
+    if lifestyle_clip and lifestyle_clip.exists():
+        clip_src = str(lifestyle_clip.resolve())
+        duration_frames = max(60, min(360, int(round(probe_duration_sec(lifestyle_clip) * 30))))
     return {
         "brand": str(product.get("brand") or ""),
         "name": str(product.get("name") or ""),
@@ -477,6 +516,8 @@ def build_remotion_props(guide: dict, product: dict, image_rel: str) -> dict:
         "imageSrc": image_rel.lstrip("/"),
         "guideTitle": str(guide.get("title") or guide.get("subtitle") or ""),
         "disclaimer": DISCLAIMER,
+        "lifestyleClipSrc": clip_src,
+        "durationInFrames": duration_frames,
     }
 
 
@@ -518,6 +559,9 @@ def build_remotion_demo(props: dict, dest: Path) -> Path:
 
 
 def generate(slug: str, product_query: str | None, backend: str) -> Path:
+    # Import lifestyle helpers lazily so remotion/ffmpeg paths stay light.
+    from lifestyle_i2v import generate_lifestyle_clip
+
     guide = load_guide(slug)
     product = pick_product(guide, product_query)
     src_image = resolve_local_image(product)
@@ -534,8 +578,44 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
     out_dir = OUT_ROOT / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     final = out_dir / "demo.mp4"
+    meta_path = out_dir / "lifestyle-meta.json"
 
-    if backend == "remotion":
+    if backend == "lifestyle":
+        raw = out_dir / "lifestyle-raw.mp4"
+        clip, provider, prompt = generate_lifestyle_clip(
+            guide=guide,
+            product=product,
+            local_image=src_image,
+            dest=raw,
+            prefer="auto",
+        )
+        meta_path.write_text(
+            json.dumps(
+                {
+                    "provider": provider,
+                    "prompt": prompt,
+                    "source_image": image_rel,
+                    "raw_clip": str(clip.relative_to(ROOT)),
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(f"Lifestyle provider: {provider}")
+        props = build_remotion_props(
+            guide, product, image_rel, lifestyle_clip=clip
+        )
+        try:
+            build_remotion_demo(props, final)
+        except Exception as exc:  # noqa: BLE001
+            print(
+                f"Remotion composite failed ({exc}); "
+                "falling back to scaled lifestyle clip + ffmpeg disclaimer…",
+                file=sys.stderr,
+            )
+            burn_disclaimer_ffmpeg(clip, final)
+    elif backend == "remotion":
         props = build_remotion_props(guide, product, image_rel)
         try:
             build_remotion_demo(props, final)
@@ -571,6 +651,7 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
     caption_path.write_text(build_caption(guide, product), encoding="utf-8")
     print(f"Wrote {final.relative_to(ROOT)} ({final.stat().st_size} bytes)")
     print(f"Wrote {caption_path.relative_to(ROOT)}")
+    print("Review only — do not Buffer until Richard approves.")
     return final
 
 
@@ -585,7 +666,7 @@ def main() -> None:
     parser.add_argument(
         "--backend",
         default="",
-        help="remotion (default), ffmpeg (Ken Burns fallback), or replicate (paid opt-in)",
+        help="lifestyle (default), remotion, ffmpeg, or replicate (paid)",
     )
     args = parser.parse_args()
     backend = resolve_backend(args.backend or None)
