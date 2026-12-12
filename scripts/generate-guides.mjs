@@ -68,7 +68,7 @@ function guideCardImageHtml(guide, { pathPrefix = '' } = {}) {
 
 function guidesIntroCopy(count) {
   if (count === 1) {
-    return 'One complete comparison for small-space kitchen and pantry organizers — measured by fit, not marketing claims.'
+    return 'One complete comparison — exact dimensions, capacity, and Budget / Mid / Premium tiers before you buy.'
   }
   const numberWord =
     {
@@ -84,7 +84,7 @@ function guidesIntroCopy(count) {
       11: 'Eleven',
       12: 'Twelve',
     }[count] || String(count)
-  return `${numberWord} complete comparisons covering under-sink pull-outs, pantry canisters, drawer organizers, and more small-space kitchen fits.`
+  return `${numberWord} complete comparisons across home, tech, garage, auto, pet, and everyday gear — measured by fit and specs, not marketing claims.`
 }
 
 /** Lightweight isometric-ish footprint schematic for W × D × H (no retailer photos). */
@@ -256,8 +256,8 @@ function guidesIndex(guides) {
   const body = `
       <div class="container page-hero">
         <p class="kicker">Buying guides</p>
-        <h1>Kitchen & pantry comparisons</h1>
-        <p class="lede">National-brand organizers measured by fit — dimensions, clearances, and price tiers. No cart. No checkout.</p>
+        <h1>Spec-checked everyday comparisons</h1>
+        <p class="lede">Home, tech, garage, auto, pet, and everyday gear — measured by dimensions, capacity, and price tiers. No cart. No checkout.</p>
       </div>
       <div class="container section">
         <div class="guide-grid">
@@ -267,7 +267,8 @@ function guidesIndex(guides) {
 
   return pageShell({
     title: 'Guides · PickWise',
-    description: 'Editorial buying guides for small-space kitchen and pantry organization.',
+    description:
+      'Spec-checked buying guides for everyday gear — home, tech, garage, auto, pet, and more.',
     pathPrefix: '../',
     active: 'guides',
     body,
@@ -293,8 +294,8 @@ function homePage(guides) {
         </div>
         <div class="container hero">
           <p class="hero-brand">PickWise</p>
-          <h1>Buy for the cabinet you have — not the one in the ad.</h1>
-          <p class="lede">Exact dimensions and Budget / Mid / Premium tiers for small-space kitchens. No cart.</p>
+          <h1>Buy for the specs you need — not the claim in the ad.</h1>
+          <p class="lede">Spec-checked buying guides for everyday gear — exact dimensions, capacity, and Budget / Mid / Premium tiers before you buy. No cart.</p>
           <div class="cta-row">
             <a class="button button-primary" href="guides/index.html">Browse guides</a>
             <a class="button button-secondary" href="about.html">How we review</a>
@@ -312,9 +313,9 @@ function homePage(guides) {
       </section>`
 
   return pageShell({
-    title: 'PickWise — Small-space kitchen buying guides',
+    title: 'PickWise — Spec-checked everyday buying guides',
     description:
-      'PickWise publishes editorial product comparisons for under-sink organizers, pantry canisters, and drawer dividers.',
+      'Spec-checked buying guides for everyday gear — exact dimensions, capacity, and specs before you buy.',
     pathPrefix: '',
     active: 'home',
     body,

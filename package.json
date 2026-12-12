@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "PickWise — editorial buying guides for small-space kitchen & pantry organization",
+  "description": "PickWise — spec-checked buying guides for everyday gear",
   "scripts": {
     "predev": "node scripts/generate-guides.mjs",
     "dev": "vite --host 127.0.0.1 --port 4317",

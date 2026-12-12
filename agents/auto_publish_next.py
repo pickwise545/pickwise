@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Pop the next PickWise topic and publish a full guide + TikTok deck.
 
+Covers everyday gear across home, tech, garage, auto, pet, outdoor, and kitchen.
 LLM order: GEMINI_API_KEY (gemini-2.5-flash) → optional VENICE_API_KEY →
-optional OPENAI_API_KEY. Seeded blueprints cover the initial queue when no key
-is set. If data/<slug>.json already exists, generation is skipped and the
-pipeline still refreshes manufacturer photos and TikTok slides.
+optional OPENAI_API_KEY. When the topic queue is empty, the LLM invents a
+diverse high-intent topic. Seeded blueprints cover early kitchen topics when
+no key is set. If data/<slug>.json already exists, generation is skipped and
+the pipeline still refreshes manufacturer photos and TikTok slides.
 
 Usage:
   python3 agents/auto_publish_next.py
@@ -186,11 +188,15 @@ def find_existing_guide(slug: str, topic: str) -> Path | None:
 
 
 EDITORIAL_SYSTEM = f"""You are the PickWise editorial generator.
-Write measured buying guides for small-space kitchen and pantry organization.
+Write measured, spec-checked buying guides for everyday consumer gear across
+home & bath, desk & electronics, garage & tools, car/motorcycle accessories,
+pet gear, outdoor/travel, and kitchen/pantry.
 Follow these hard rules:
 - updated must be "{UPDATED}"
 - Never include dollar amounts; use price_tier only: budget, mid, or premium
 - Each product needs exact width_in, depth_in, height_in (inches) plus notes
+  (use the real L×W×H / capacity / clamp range / Wh / PSI / gallon notes in
+  dimensions.notes when W×D×H alone is not the primary fit constraint)
 - Every product needs a Walmart retailer object with a real https://www.walmart.com/ip/... URL (not a search page when possible)
 - Also include Amazon and brand/Target search links with rel "sponsored noopener"
 - Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
@@ -198,6 +204,115 @@ Follow these hard rules:
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
 - Return ONLY valid JSON matching the PickWise guide schema
 """
+
+TOPIC_INVENT_SYSTEM = """You invent high-intent PickWise buying-guide topics.
+Return ONLY a single plain-text topic title on one line (no quotes, no JSON).
+Cover diverse everyday categories: home & bath, desk & electronics, garage & tools,
+car/motorcycle accessories, pet gear, outdoor/travel, or kitchen.
+Prefer concrete fit constraints (exact dimensions, capacity, desk thickness, airline
+limits, stud spacing, clamp range) over vague "best of" titles.
+Do not repeat topics from the avoid list."""
+
+
+def existing_guide_titles() -> list[str]:
+    titles: list[str] = []
+    for path in DATA_DIR.glob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        title = str(data.get("title") or "").strip()
+        if title:
+            titles.append(title)
+    return titles
+
+
+def llm_invent_topic(avoid: list[str] | None = None) -> str:
+    """Invent a diverse everyday-gear topic when the queue is empty."""
+    avoid = avoid or []
+    avoid_block = "\n".join(f"- {t}" for t in avoid[:40]) or "- (none yet)"
+    user_prompt = (
+        "Invent one new PickWise comparison topic title.\n"
+        "Avoid these existing or queued topics:\n"
+        f"{avoid_block}\n"
+    )
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    venice_key = os.environ.get("VENICE_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+
+    def _clean(text: str) -> str:
+        line = _strip_json_fences(text).splitlines()[0].strip().strip('"').strip("'")
+        line = re.sub(r"^[\-\*\d\.\)\s]+", "", line).strip()
+        if len(line) < 8 or len(line) > 120:
+            raise RuntimeError(f"Invented topic looks invalid: {line!r}")
+        return line
+
+    if gemini_key:
+        # Reuse Gemini JSON helper shape but ask for plain text
+        import urllib.error
+        import urllib.request
+
+        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={gemini_key}"
+        )
+        payload = {
+            "systemInstruction": {"parts": [{"text": TOPIC_INVENT_SYSTEM}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {"temperature": 0.8},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        parts = ((((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or [])
+        text = "".join(str(part.get("text", "")) for part in parts)
+        return _clean(text)
+
+    if venice_key or openai_key:
+        key = venice_key or openai_key
+        base = (
+            os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip()
+            if venice_key
+            else os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip()
+        )
+        model = (
+            (os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b")
+            if venice_key
+            else (os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini")
+        )
+        import urllib.request
+
+        payload = {
+            "model": model,
+            "temperature": 0.8,
+            "messages": [
+                {"role": "system", "content": TOPIC_INVENT_SYSTEM},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        req = urllib.request.Request(
+            base.rstrip("/") + "/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return _clean(data["choices"][0]["message"]["content"])
+
+    raise RuntimeError(
+        "Queue empty and no LLM key available to invent the next topic "
+        "(set GEMINI_API_KEY, or VENICE_API_KEY / OPENAI_API_KEY)."
+    )
 
 
 def _strip_json_fences(content: str) -> str:
@@ -256,7 +371,11 @@ Schema reminder:
 }}
 
 Include exactly 4 products spanning budget, mid, and premium.
-Prefer national brands (OXO, Rubbermaid, Sterilite, iDesign, YouCopia, simplehuman, Mainstays, Honey-Can-Do, Rev-A-Shelf) with currently sold SKUs.
+Prefer currently sold national / specialty brands appropriate to the category
+(home, tech, garage, auto, pet, outdoor, kitchen). Examples by lane: OXO /
+Rubbermaid / Sterilite / iDesign / simplehuman; Anker / Belkin / Amazon Basics
+for desk power; Rubbermaid FastTrack / Gladiator for garage; NOCO / DeWalt for
+auto jump packs; Sherpa / Petsfit for pet carriers — only when they fit the topic.
 Every product MUST include manufacturer_url on the brand's official .com product page (not Walmart/Amazon/Target/eBay).
 """
 
@@ -895,11 +1014,21 @@ def run_cmd(args: list[str]) -> None:
 
 def publish_one(dry_run: bool = False) -> str | None:
     queue = read_queue()
+    invented = False
     if not queue:
-        print("Queue empty — nothing to publish.")
-        return None
+        print("Queue empty — inventing a diverse everyday-gear topic…")
+        avoid = existing_guide_titles() + read_queue()
+        try:
+            topic = llm_invent_topic(avoid)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Could not invent a topic: {exc}")
+            print("Queue empty — nothing to publish.")
+            return None
+        invented = True
+        print(f"Invented topic: {topic}")
+    else:
+        topic = queue[0]
 
-    topic = queue[0]
     slug = resolve_slug(topic)
     print(f"Next topic: {topic} → slug={slug}")
 
@@ -929,7 +1058,7 @@ def publish_one(dry_run: bool = False) -> str | None:
             guide_path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
             print(f"Wrote {guide_path.relative_to(ROOT)}")
 
-    remaining = queue[1:]
+    remaining = [] if invented else queue[1:]
     if dry_run:
         print(f"Dry run — would leave {len(remaining)} topics in queue")
         return slug

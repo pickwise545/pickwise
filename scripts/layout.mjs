@@ -68,7 +68,7 @@ export function pageShell({
           <a href="${prefix}privacy.html">Privacy</a>
           <a href="${prefix}affiliate-disclosure.html">Affiliate Disclosure</a>
         </nav>
-        <p class="footer-copy">© ${new Date().getFullYear()} PickWise (@pickwise545). Editorial comparisons for small kitchens — no cart, no checkout.</p>
+        <p class="footer-copy">© ${new Date().getFullYear()} PickWise (@pickwise545). Spec-checked buying guides for everyday gear — no cart, no checkout.</p>
       </div>
     </footer>
   </body>

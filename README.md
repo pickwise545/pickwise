@@ -1,9 +1,9 @@
 # PickWise
 
-Editorial buying guides for small-space kitchen and pantry organization.  
+Spec-checked buying guides for everyday gear — home, tech, garage, auto, pet, outdoor, and kitchen.  
 GitHub / social handle: **@pickwise545**
 
-PickWise is a static affiliate comparison site — **no shopping cart, no checkout, no dollar prices**. Products use Budget / Mid / Premium tiers. Content lives in structured JSON under `data/`.
+PickWise is a static affiliate comparison site — **no shopping cart, no checkout, no dollar prices**. Products use Budget / Mid / Premium tiers with exact dimensions or capacity/fit specs. Content lives in structured JSON under `data/`.
 
 ## Quick start
 
@@ -21,22 +21,13 @@ npm run preview
 
 ## Content
 
-| File | Guide |
-|------|--------|
-| `data/under-sink-organizers.json` | Under-sink pull-outs around pipes |
-| `data/pantry-canister-sets.json` | Airtight canisters by footprint & stack height |
-| `data/drawer-dividers.json` | Expandable organizers for shallow vs deep drawers |
-| `data/fridge-freezer-bins.json` | Clear fridge & freezer organizer bins |
-| `data/spice-drawer-inserts.json` | Tiered & angled spice drawer organizers |
-| `data/over-the-door-racks.json` | Over-the-door pantry & cabinet racks |
-| `data/narrow-rolling-carts.json` | Slim rolling utility carts for tight gaps |
-
+Guides live in `data/*.json` (kitchen organizers today, with multi-category topics queued for home, desk/tech, garage, auto, pet, and outdoor).  
 `npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog.
 
 ## Autonomous publishing queue
 
 Topic ideas live in `data/topic-queue.txt` (one title per line).  
-`npm run publish-next` (or `python3 agents/auto_publish_next.py`) pops the top topic, writes/refreshes `data/<slug>.json`, fetches manufacturer photos, and builds TikTok slides.
+`npm run publish-next` (or `python3 agents/auto_publish_next.py`) pops the top topic, writes/refreshes `data/<slug>.json`, fetches manufacturer photos, and builds TikTok slides. When the queue is empty, the publisher invents a diverse everyday-gear topic via Gemini (or Venice/OpenAI fallback).
 
 ```bash
 pip install -r requirements.txt
@@ -61,7 +52,7 @@ npm run buffer -- --slug fridge-freezer-bins
 
 Each product may include optional `manufacturer_url` (official brand `.com` product page — never Walmart/Amazon). `agents/fetch_product_assets.py` is brand-agnostic: it opens that page (or resolves one), then pulls studio images from JSON-LD / Open Graph / product galleries.
 
-Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only (OXO, Rubbermaid/Scene7, Sterilite, simplehuman) — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.
+Products store a relative `image` path (for example `images/products/<slug>.jpg`). Empty strings mean “not yet sourced.” The fetcher pulls clean studio shots from official manufacturer sites only — never Walmart or Amazon CDNs — validates size (≥400×400, rejects logos/placeholders), writes files under `public/images/products/`, and updates `data/*.json`.
 
 ```bash
 pip install -r requirements.txt
@@ -86,7 +77,7 @@ Output lands in `output/tiktok/<slug>/`:
 - `NN-verdict.png`
 - `caption.txt` (hashtags included; affiliate disclosure tags omitted until approved)
 
-Pre-generated slides for all three sample guides are committed under `output/tiktok/`.
+Pre-generated slides are committed under `output/tiktok/`.
 
 ## Site pages
 
