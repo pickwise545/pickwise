@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Generate a short vertical AI demo video for a PickWise product.
+"""Generate a short vertical demo video for a PickWise product.
 
-Primary video API: Replicate Stable Video Diffusion
+Default backend (zero-cost): local ffmpeg Ken Burns pan/zoom from the
+manufacturer still under public/images/products/. Requires only ffmpeg + Pillow.
+No paid API keys.
+
+Optional opt-in backend: Replicate Stable Video Diffusion
+  --backend replicate  (or DEMO_VIDEO_BACKEND=replicate)
   env: REPLICATE_API_TOKEN
-  model: christophy/stable-video-diffusion (image → short MP4)
 
-Optional future keys (documented; not required for the SVD path):
-  RUNWAY_API_KEY — reserved for Runway image-to-video if we add a second backend
-
-Uses the local manufacturer still under public/images/products/ (never retailer CDNs).
 Burns in: "AI-generated visualization — not real footage of this product."
+(kept for both backends — motion is synthesized, not product footage)
 
 Usage:
   python3 agents/generate_demo_video.py --slug fridge-freezer-bins \\
@@ -21,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -29,7 +31,7 @@ import urllib.request
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -37,33 +39,40 @@ PUBLIC_DIR = ROOT / "public"
 OUT_ROOT = ROOT / "output" / "tiktok-demos"
 DISCLAIMER = "AI-generated visualization — not real footage of this product."
 W, H = 1080, 1920
+DEFAULT_DURATION_SEC = 8
+DEFAULT_FPS = 30
 
-# Pinned Replicate model version (christophy/stable-video-diffusion).
+# Pinned Replicate model version (christophy/stable-video-diffusion) — opt-in only.
 REPLICATE_SVD_VERSION = (
     "92a0c9a9cb1fd93ea0361d15e499dc879b35095077b2feed47315ccab4524036"
 )
 
 
-def fail_missing_video_api() -> None:
+def require_ffmpeg() -> str:
+    path = shutil.which("ffmpeg")
+    if not path:
+        print(
+            "ffmpeg is required for the default local demo-video path.\n"
+            "Install: sudo apt-get install -y ffmpeg\n"
+            "GitHub Actions workflow already installs ffmpeg.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    return path
+
+
+def fail_missing_replicate() -> None:
     msg = """
-Missing video-generation API credentials.
+--backend replicate was selected, but REPLICATE_API_TOKEN is not set.
 
-PickWise demo videos use Replicate Stable Video Diffusion (image → short MP4).
+Replicate is optional / paid. The default path needs no API key:
 
-Setup:
-  1. Create a token at https://replicate.com/account/api-tokens
-  2. Export locally:
-       export REPLICATE_API_TOKEN=r8_...
-  3. For GitHub Actions / scheduled Mon–Fri demos, add repository secret:
-       Name:  REPLICATE_API_TOKEN
-       Repo:  pickwise545/pickwise
-       (Settings → Secrets and variables → Actions → New repository secret)
-
-Optional (not used by the default path yet):
-  RUNWAY_API_KEY — reserved if we add a Runway backend later
-
-Then re-run:
   npm run demo-video -- --slug fridge-freezer-bins --product "OXO Good Grips Fridge"
+
+To use Replicate anyway:
+  1. Token: https://replicate.com/account/api-tokens
+  2. export REPLICATE_API_TOKEN=r8_...
+  3. Or add GitHub Actions secret REPLICATE_API_TOKEN on pickwise545/pickwise
 """.strip()
     print(msg, file=sys.stderr)
     sys.exit(2)
@@ -81,7 +90,6 @@ def pick_product(guide: dict, product_query: str | None) -> dict:
     if not products:
         raise RuntimeError(f"Guide {guide.get('slug')} has no products")
     if not product_query:
-        # Prefer mid-tier with a local image
         for tier in ("mid", "premium", "budget"):
             for p in products:
                 if p.get("price_tier") == tier and str(p.get("image") or "").strip():
@@ -122,21 +130,180 @@ def resolve_local_image(product: dict) -> Path:
     return path
 
 
-def prepare_vertical_still(src: Path, dest: Path) -> Path:
-    """Pad the manufacturer still into a 1080×1920 linen frame for SVD + TikTok."""
+def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            try:
+                return ImageFont.truetype(path, size=size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> list[str]:
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = words[0]
+    for word in words[1:]:
+        trial = f"{current} {word}"
+        if draw.textlength(trial, font=font) <= max_width:
+            current = trial
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def prepare_vertical_still(src: Path, dest: Path, *, brand: str, name: str, fit_note: str) -> Path:
+    """Compose a 1080×1920 branded still with product photo + caption blocks."""
     im = Image.open(src).convert("RGBA")
-    canvas = Image.new("RGB", (W, H), (255, 252, 248))
-    # Keep product dominant in the upper-mid safe zone
-    max_w, max_h = int(W * 0.86), int(H * 0.55)
+    # Soft linen → cool gray vertical wash (no purple / cream-AI defaults)
+    canvas = Image.new("RGB", (W, H), (248, 250, 252))
+    top = Image.new("RGB", (W, H // 2), (241, 245, 249))
+    canvas.paste(top, (0, 0))
+
+    max_w, max_h = int(W * 0.86), int(H * 0.48)
     ratio = min(max_w / im.width, max_h / im.height)
     nw, nh = max(1, int(im.width * ratio)), max(1, int(im.height * ratio))
     resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
     x = (W - nw) // 2
-    y = int(H * 0.18)
+    y = int(H * 0.16)
     canvas.paste(resized, (x, y), resized)
+
+    draw = ImageDraw.Draw(canvas)
+    title_font = load_font(52)
+    body_font = load_font(34)
+    small_font = load_font(26)
+
+    # Brand / product title at top
+    title = f"{brand} {name}".strip()
+    title_lines = wrap_text(draw, title, title_font, W - 96)
+    ty = 72
+    for line in title_lines[:3]:
+        tw = draw.textlength(line, font=title_font)
+        draw.text(((W - tw) / 2, ty), line, fill=(15, 23, 42), font=title_font)
+        ty += 60
+
+    # Fit note under product
+    note_y = y + nh + 48
+    if fit_note:
+        for line in wrap_text(draw, fit_note, body_font, W - 120)[:4]:
+            tw = draw.textlength(line, font=body_font)
+            draw.text(((W - tw) / 2, note_y), line, fill=(51, 65, 85), font=body_font)
+            note_y += 42
+
+    # Disclaimer strip near bottom
+    disc_lines = wrap_text(draw, DISCLAIMER, small_font, W - 80)
+    dy = H - 120 - (len(disc_lines) - 1) * 32
+    # Dark translucent bar for readability
+    bar_top = dy - 24
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle((40, bar_top, W - 40, H - 48), fill=(15, 23, 42, 200))
+    canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+    for line in disc_lines:
+        tw = draw.textlength(line, font=small_font)
+        draw.text(((W - tw) / 2, dy), line, fill=(248, 250, 252), font=small_font)
+        dy += 32
+
+    # PickWise wordmark
+    mark = "PickWise"
+    mw = draw.textlength(mark, font=body_font)
+    draw.text(((W - mw) / 2, H - 48 - 36), mark, fill=(226, 232, 240), font=body_font)
+
     dest.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(dest, format="JPEG", quality=92, optimize=True)
+    canvas.save(dest, format="JPEG", quality=94, optimize=True)
     return dest
+
+
+def build_local_ken_burns(
+    still: Path,
+    dest: Path,
+    *,
+    duration: float = DEFAULT_DURATION_SEC,
+    fps: int = DEFAULT_FPS,
+) -> Path:
+    """ffmpeg zoompan Ken Burns → 1080×1920 H.264 MP4 (no API)."""
+    require_ffmpeg()
+    frames = max(1, int(duration * fps))
+    # Slow zoom-in + slight upward drift; d=frames holds for the whole clip
+    # z grows ~1.0 → ~1.18 over the clip
+    z_expr = f"min(1.18,1+0.18*on/{frames})"
+    x_expr = "iw/2-(iw/zoom/2)"
+    y_expr = f"ih/2-(ih/zoom/2)-({frames}-on)*0.15"
+    vf = (
+        f"scale=1200:2133:force_original_aspect_ratio=increase,"
+        f"crop=1200:2133,"
+        f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':"
+        f"d={frames}:s=1080x1920:fps={fps},"
+        f"format=yuv420p"
+    )
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loop",
+        "1",
+        "-i",
+        str(still),
+        "-vf",
+        vf,
+        "-t",
+        str(duration),
+        "-r",
+        str(fps),
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "-an",
+        str(dest),
+    ]
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, check=True, cwd=ROOT)
+    return dest
+
+
+def burn_disclaimer_ffmpeg(src_mp4: Path, dest_mp4: Path) -> Path:
+    """Re-encode with drawtext disclaimer (used for Replicate raw clips)."""
+    require_ffmpeg()
+    text = DISCLAIMER.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    filter_complex = (
+        f"scale=1080:1920:force_original_aspect_ratio=decrease,"
+        f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0xf8fafc,"
+        f"drawtext=text='{text}':fontsize=28:fontcolor=white:"
+        f"borderw=3:bordercolor=black@0.65:x=(w-text_w)/2:y=h-140"
+    )
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(src_mp4),
+        "-vf",
+        filter_complex,
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "-an",
+        str(dest_mp4),
+    ]
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, check=True, cwd=ROOT)
+    return dest_mp4
 
 
 def replicate_headers(token: str) -> dict[str, str]:
@@ -148,7 +315,6 @@ def replicate_headers(token: str) -> dict[str, str]:
 
 
 def replicate_upload_file(token: str, path: Path) -> str:
-    """Upload a local file to Replicate Files API; return a usable URL/URI."""
     boundary = f"----PickWise{int(time.time())}"
     body = BytesIO()
     filename = path.name
@@ -177,7 +343,6 @@ def replicate_upload_file(token: str, path: Path) -> str:
         detail = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Replicate file upload failed HTTP {exc.code}: {detail[:500]}") from exc
 
-    # Prefer urls.get; fall back to common fields
     urls = payload.get("urls") or {}
     for key in ("get", "url"):
         if urls.get(key):
@@ -190,7 +355,6 @@ def replicate_upload_file(token: str, path: Path) -> str:
 
 
 def replicate_run_svd(token: str, image_url: str) -> str:
-    """Start SVD prediction and return the output video URL."""
     payload = {
         "version": REPLICATE_SVD_VERSION,
         "input": {
@@ -215,7 +379,6 @@ def replicate_run_svd(token: str, image_url: str) -> str:
         detail = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Replicate prediction failed HTTP {exc.code}: {detail[:600]}") from exc
 
-    # Prefer wait response; otherwise poll
     status = data.get("status")
     get_url = (data.get("urls") or {}).get("get") or f"https://api.replicate.com/v1/predictions/{data.get('id')}"
     for _ in range(60):
@@ -248,37 +411,6 @@ def download_file(url: str, dest: Path) -> Path:
     return dest
 
 
-def burn_disclaimer(src_mp4: Path, dest_mp4: Path) -> Path:
-    """Scale/pad to 1080×1920 and burn the AI disclaimer with ffmpeg."""
-    # Escape for drawtext
-    text = DISCLAIMER.replace(":", "\\:").replace("'", "\\'")
-    filter_complex = (
-        f"scale=1080:1920:force_original_aspect_ratio=decrease,"
-        f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0xfffcf8,"
-        f"drawtext=text='{text}':fontsize=28:fontcolor=white:"
-        f"borderw=3:bordercolor=black@0.65:x=(w-text_w)/2:y=h-140"
-    )
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        str(src_mp4),
-        "-vf",
-        filter_complex,
-        "-c:v",
-        "libx264",
-        "-pix_fmt",
-        "yuv420p",
-        "-movflags",
-        "+faststart",
-        "-an",
-        str(dest_mp4),
-    ]
-    print("+", " ".join(cmd))
-    subprocess.run(cmd, check=True, cwd=ROOT)
-    return dest_mp4
-
-
 def build_caption(guide: dict, product: dict) -> str:
     brand = product.get("brand", "")
     name = product.get("name", "")
@@ -302,7 +434,6 @@ def build_caption(guide: dict, product: dict) -> str:
         "# #affiliate",
         "# PickWise may earn a commission from qualifying retailer links.",
     ]
-    # Drop empty lines created by optional fit note
     cleaned: list[str] = []
     for line in lines:
         if line == "" and cleaned and cleaned[-1] == "":
@@ -311,39 +442,57 @@ def build_caption(guide: dict, product: dict) -> str:
     return "\n".join(cleaned).strip() + "\n"
 
 
-def generate(slug: str, product_query: str | None) -> Path:
-    token = os.environ.get("REPLICATE_API_TOKEN", "").strip() or os.environ.get(
-        "REPLICATE_API_KEY", ""
-    ).strip()
-    if not token:
-        fail_missing_video_api()
+def resolve_backend(cli_backend: str | None) -> str:
+    raw = (cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "local").strip().lower()
+    if raw in {"local", "ffmpeg", "kenburns", "ken-burns"}:
+        return "local"
+    if raw in {"replicate", "svd"}:
+        return "replicate"
+    raise SystemExit(f"Unknown backend {raw!r}. Use 'local' (default) or 'replicate'.")
 
+
+def generate(slug: str, product_query: str | None, backend: str) -> Path:
     guide = load_guide(slug)
     product = pick_product(guide, product_query)
     src_image = resolve_local_image(product)
-    print(f"Product: {product.get('brand')} {product.get('name')}")
+    brand = str(product.get("brand") or "")
+    name = str(product.get("name") or "")
+    dims = product.get("dimensions") or {}
+    fit = str(dims.get("notes") or guide.get("fit_notes") or "")
+
+    print(f"Backend: {backend}")
+    print(f"Product: {brand} {name}")
     print(f"Reference still: {src_image.relative_to(ROOT)}")
 
     out_dir = OUT_ROOT / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     still = out_dir / "reference-1080x1920.jpg"
-    prepare_vertical_still(src_image, still)
+    prepare_vertical_still(src_image, still, brand=brand, name=name, fit_note=fit)
     print(f"Prepared vertical still → {still.relative_to(ROOT)}")
 
-    print("Uploading still to Replicate…")
-    image_url = replicate_upload_file(token, still)
-    print(f"  file URL: {image_url[:120]}")
-    print("Running Stable Video Diffusion…")
-    video_url = replicate_run_svd(token, image_url)
-    print(f"  video URL: {video_url[:120]}")
-
-    raw = out_dir / "demo-raw.mp4"
-    download_file(video_url, raw)
     final = out_dir / "demo.mp4"
-    burn_disclaimer(raw, final)
+
+    if backend == "local":
+        build_local_ken_burns(still, final)
+    else:
+        token = os.environ.get("REPLICATE_API_TOKEN", "").strip() or os.environ.get(
+            "REPLICATE_API_KEY", ""
+        ).strip()
+        if not token:
+            fail_missing_replicate()
+        print("Uploading still to Replicate…")
+        image_url = replicate_upload_file(token, still)
+        print(f"  file URL: {image_url[:120]}")
+        print("Running Stable Video Diffusion…")
+        video_url = replicate_run_svd(token, image_url)
+        print(f"  video URL: {video_url[:120]}")
+        raw = out_dir / "demo-raw.mp4"
+        download_file(video_url, raw)
+        burn_disclaimer_ffmpeg(raw, final)
+
     caption_path = out_dir / "caption.txt"
     caption_path.write_text(build_caption(guide, product), encoding="utf-8")
-    print(f"Wrote {final.relative_to(ROOT)}")
+    print(f"Wrote {final.relative_to(ROOT)} ({final.stat().st_size} bytes)")
     print(f"Wrote {caption_path.relative_to(ROOT)}")
     return final
 
@@ -356,9 +505,15 @@ def main() -> None:
         default="",
         help="Optional brand/name substring to select a product",
     )
+    parser.add_argument(
+        "--backend",
+        default="",
+        help="local (default, free ffmpeg Ken Burns) or replicate (paid opt-in)",
+    )
     args = parser.parse_args()
+    backend = resolve_backend(args.backend or None)
     try:
-        generate(args.slug.strip(), args.product.strip() or None)
+        generate(args.slug.strip(), args.product.strip() or None, backend)
     except SystemExit:
         raise
     except Exception as exc:  # noqa: BLE001

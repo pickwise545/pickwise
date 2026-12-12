@@ -1,7 +1,8 @@
 name: AI demo video → Buffer TikTok
 
-# Mon–Fri agent-led demo path: generate a vertical MP4 from a local manufacturer
-# still (Replicate SVD), then queue it to Buffer's TikTok channel.
+# Mon–Fri agent-led demo path: local ffmpeg Ken Burns from manufacturer stills
+# (zero-cost default), then queue the MP4 to Buffer's TikTok channel.
+# Optional: DEMO_VIDEO_BACKEND=replicate + REPLICATE_API_TOKEN secret.
 
 on:
   schedule:
@@ -19,6 +20,14 @@ on:
         required: false
         type: string
         default: "OXO Good Grips Fridge Organization Bin"
+      backend:
+        description: "local (free) or replicate (paid opt-in)"
+        required: true
+        type: choice
+        options:
+          - local
+          - replicate
+        default: local
       push_buffer:
         description: "Also queue the MP4 to Buffer TikTok"
         required: true
@@ -45,7 +54,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install system deps
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
@@ -57,27 +66,31 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"
             echo "product=${{ inputs.product }}" >> "$GITHUB_OUTPUT"
+            echo "backend=${{ inputs.backend }}" >> "$GITHUB_OUTPUT"
             echo "push_buffer=${{ inputs.push_buffer }}" >> "$GITHUB_OUTPUT"
           else
             echo "slug=fridge-freezer-bins" >> "$GITHUB_OUTPUT"
             echo "product=OXO Good Grips Fridge Organization Bin" >> "$GITHUB_OUTPUT"
+            echo "backend=local" >> "$GITHUB_OUTPUT"
             echo "push_buffer=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Generate demo video
         env:
+          DEMO_VIDEO_BACKEND: ${{ steps.cfg.outputs.backend }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${REPLICATE_API_TOKEN:-}" ]; then
-            echo "::error::Missing repository secret REPLICATE_API_TOKEN"
-            echo "Add it under Settings → Secrets and variables → Actions"
-            echo "Create a token at https://replicate.com/account/api-tokens"
+          backend="${{ steps.cfg.outputs.backend }}"
+          if [ "$backend" = "replicate" ] && [ -z "${REPLICATE_API_TOKEN:-}" ]; then
+            echo "::error::backend=replicate needs repository secret REPLICATE_API_TOKEN (paid opt-in)."
+            echo "Use backend=local for the free ffmpeg Ken Burns path — no secret required."
             exit 2
           fi
           python3 agents/generate_demo_video.py \
             --slug "${{ steps.cfg.outputs.slug }}" \
-            --product "${{ steps.cfg.outputs.product }}"
+            --product "${{ steps.cfg.outputs.product }}" \
+            --backend "$backend"
 
       - name: Queue demo to Buffer TikTok
         if: steps.cfg.outputs.push_buffer == 'true'
@@ -93,14 +106,14 @@ jobs:
           fi
           python3 agents/push_demo_to_buffer.py --slug "${{ steps.cfg.outputs.slug }}"
 
-      - name: Commit demo artifact (optional)
+      - name: Commit demo artifact
         if: success()
         run: |
           set -euo pipefail
           slug="${{ steps.cfg.outputs.slug }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "output/tiktok-demos/${slug}/" || true
+          git add "output/tiktok-demos/${slug}/demo.mp4" "output/tiktok-demos/${slug}/caption.txt" || true
           if git diff --cached --quiet; then
             echo "No demo artifacts to commit"
             exit 0

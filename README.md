@@ -52,11 +52,20 @@ npm run buffer -- --slug fridge-freezer-bins
 
 Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs.
 
-1. **Generate** with Replicate Stable Video Diffusion (`REPLICATE_API_TOKEN` required; hard-fails with setup steps if missing):
+1. **Generate (default = free local ffmpeg Ken Burns)** — Pillow composes the vertical frame + caption overlays; ffmpeg applies pan/zoom. Needs `ffmpeg` + Pillow only — **no paid API key**.
 
 ```bash
+# apt install ffmpeg   # once, locally
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO Good Grips Fridge Organization Bin"
 # → output/tiktok-demos/<slug>/demo.mp4 + caption.txt
+```
+
+Optional paid opt-in (Replicate SVD):
+
+```bash
+export REPLICATE_API_TOKEN=r8_...
+npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend replicate
+# or: DEMO_VIDEO_BACKEND=replicate
 ```
 
 2. **Queue to Buffer TikTok** (tus video upload + `createPost` with a video asset; `schedulingType=automatic`, notification fallback):
@@ -69,15 +78,13 @@ On-screen + caption disclaimer: *AI-generated visualization — not real footage
 
 **Secrets**
 
-| Secret | Where | Purpose |
-|--------|--------|---------|
-| `REPLICATE_API_TOKEN` | GitHub Actions + local env | Image→video via Replicate SVD |
-| `BUFFER_API_KEY` | GitHub Actions + local env | Queue the MP4 to TikTok |
+| Secret | Required? | Purpose |
+|--------|-----------|---------|
+| `BUFFER_API_KEY` | for Buffer queue | Queue the MP4 to TikTok |
 | `BUFFER_TIKTOK_CHANNEL_ID` | optional | Auto-resolved when missing |
+| `REPLICATE_API_TOKEN` | only if `--backend replicate` | Paid image→video opt-in |
 
-Optional / reserved: `RUNWAY_API_KEY` (not used by the default SVD path yet).
-
-Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Default test product is the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
+Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Defaults to `backend=local` and the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
 
 ## Manufacturer product photos
 
