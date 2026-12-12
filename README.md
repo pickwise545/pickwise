@@ -71,11 +71,15 @@ export REPLICATE_API_TOKEN=r8_...
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend replicate
 ```
 
-2. **Queue to Buffer TikTok** (tus video upload + `createPost` with a video asset; `schedulingType=automatic`, notification fallback):
+2. **Review first — never auto-queue.** Demos are for Richard’s eyes before Buffer. There is **no Mon–Fri schedule** that posts demos.
+
+3. **Queue to Buffer TikTok only after explicit approval** (`--approve` required; tus video upload + `createPost`):
 
 ```bash
-npm run demo-buffer -- --slug fridge-freezer-bins
+npm run demo-buffer -- --slug fridge-freezer-bins --approve
 ```
+
+GitHub: workflow **Buffer queue demo (approval required)** — type exactly `APPROVE` in the confirm field (only after Richard says so). Render-only workflow: **AI demo video (review only)** — never touches Buffer.
 
 On-screen + caption disclaimer: *AI-generated visualization — not real footage of this product.* Captions use PickWise hashtags and omit `#ad` until affiliate approval. No dollar prices.
 
@@ -89,7 +93,7 @@ On-screen + caption disclaimer: *AI-generated visualization — not real footage
 | `BUFFER_TIKTOK_CHANNEL_ID` | optional | Auto-resolved when missing |
 | `REPLICATE_API_TOKEN` | only if `--backend replicate` | Paid image→video opt-in |
 
-Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Defaults to `backend=remotion` and the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
+Workflows: `.github/workflows/demo-video.yml` (render/review only) and `.github/workflows/demo-buffer.yml` (manual APPROVE → Buffer).
 
 ## Manufacturer product photos
 

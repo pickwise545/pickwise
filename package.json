@@ -17,6 +17,7 @@
     "buffer": "python3 agents/push_to_buffer.py",
     "demo-video": "python3 agents/generate_demo_video.py",
     "demo-buffer": "python3 agents/push_demo_to_buffer.py",
+    "buffer-delete": "python3 agents/delete_buffer_posts.py",
     "demo-remotion:install": "npm install --prefix remotion --no-fund --no-audit",
     "demo-remotion:studio": "npm run studio --prefix remotion"
   },

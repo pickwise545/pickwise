@@ -1,0 +1,62 @@
+name: Buffer queue demo (approval required)
+
+# Manual-only. Queues an already-rendered output/tiktok-demos/<slug>/demo.mp4
+# to Buffer TikTok. Requires typing APPROVE — never run until Richard says so.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Demo slug under output/tiktok-demos/"
+        required: true
+        type: string
+        default: "fridge-freezer-bins"
+      confirm:
+        description: 'Type exactly APPROVE to queue (Richard must have approved this clip)'
+        required: true
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-buffer
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require explicit APPROVE
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.confirm }}" != "APPROVE" ]; then
+            echo "::error::Refusing Buffer queue. confirm must be exactly APPROVE (got '${{ inputs.confirm }}')."
+            echo "Render with workflow 'AI demo video (review only)' first, wait for Richard's approval, then re-run this workflow."
+            exit 2
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Queue approved demo to Buffer TikTok
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_TIKTOK_CHANNEL_ID }}
+          BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUFFER_API_KEY:-}" ]; then
+            echo "::error::Missing repository secret BUFFER_API_KEY"
+            exit 1
+          fi
+          python3 agents/push_demo_to_buffer.py --slug "${{ inputs.slug }}" --approve

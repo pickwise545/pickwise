@@ -1,14 +1,10 @@
-name: AI demo video → Buffer TikTok
+name: AI demo video (review only)
 
-# Mon–Fri agent-led demo path: Remotion (React) headless render from
-# manufacturer stills (zero-cost default; ffmpeg Ken Burns fallback), then
-# queue the MP4 to Buffer's TikTok channel.
-# Optional: DEMO_VIDEO_BACKEND=replicate + REPLICATE_API_TOKEN secret.
+# Renders a vertical demo MP4 for human review. NEVER queues to Buffer.
+# After Richard approves a specific clip, use workflow "Buffer queue demo (approval required)"
+# or: npm run demo-buffer -- --slug <slug> --approve
 
 on:
-  schedule:
-    # Weekdays 15:00 UTC
-    - cron: "0 15 * * 1-5"
   workflow_dispatch:
     inputs:
       slug:
@@ -30,11 +26,6 @@ on:
           - ffmpeg
           - replicate
         default: remotion
-      push_buffer:
-        description: "Also queue the MP4 to Buffer TikTok"
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: write
@@ -71,58 +62,30 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Resolve inputs
-        id: cfg
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"
-            echo "product=${{ inputs.product }}" >> "$GITHUB_OUTPUT"
-            echo "backend=${{ inputs.backend }}" >> "$GITHUB_OUTPUT"
-            echo "push_buffer=${{ inputs.push_buffer }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "slug=fridge-freezer-bins" >> "$GITHUB_OUTPUT"
-            echo "product=OXO Good Grips Fridge Organization Bin" >> "$GITHUB_OUTPUT"
-            echo "backend=remotion" >> "$GITHUB_OUTPUT"
-            echo "push_buffer=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Generate demo video
+      - name: Generate demo video (no Buffer)
         env:
-          DEMO_VIDEO_BACKEND: ${{ steps.cfg.outputs.backend }}
+          DEMO_VIDEO_BACKEND: ${{ inputs.backend }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
         run: |
           set -euo pipefail
-          backend="${{ steps.cfg.outputs.backend }}"
+          backend="${{ inputs.backend }}"
           if [ "$backend" = "replicate" ] && [ -z "${REPLICATE_API_TOKEN:-}" ]; then
             echo "::error::backend=replicate needs repository secret REPLICATE_API_TOKEN (paid opt-in)."
             echo "Use backend=remotion (default) or backend=ffmpeg — no secret required."
             exit 2
           fi
           python3 agents/generate_demo_video.py \
-            --slug "${{ steps.cfg.outputs.slug }}" \
-            --product "${{ steps.cfg.outputs.product }}" \
+            --slug "${{ inputs.slug }}" \
+            --product "${{ inputs.product }}" \
             --backend "$backend"
+          echo "Review artifact: output/tiktok-demos/${{ inputs.slug }}/demo.mp4"
+          echo "Do NOT queue to Buffer until Richard explicitly approves."
 
-      - name: Queue demo to Buffer TikTok
-        if: steps.cfg.outputs.push_buffer == 'true'
-        env:
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_TIKTOK_CHANNEL_ID }}
-          BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
-        run: |
-          set -euo pipefail
-          if [ -z "${BUFFER_API_KEY:-}" ]; then
-            echo "::error::Missing repository secret BUFFER_API_KEY"
-            exit 1
-          fi
-          python3 agents/push_demo_to_buffer.py --slug "${{ steps.cfg.outputs.slug }}"
-
-      - name: Commit demo artifact
+      - name: Commit demo artifact for review
         if: success()
         run: |
           set -euo pipefail
-          slug="${{ steps.cfg.outputs.slug }}"
+          slug="${{ inputs.slug }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "output/tiktok-demos/${slug}/demo.mp4" "output/tiktok-demos/${slug}/caption.txt" || true
@@ -130,5 +93,5 @@ jobs:
             echo "No demo artifacts to commit"
             exit 0
           fi
-          git commit -m "chore: refresh AI demo video for ${slug}"
+          git commit -m "chore: refresh AI demo video for ${slug} (review only)"
           git push

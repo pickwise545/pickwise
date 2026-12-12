@@ -5,10 +5,11 @@ Reads output/tiktok-demos/<slug>/demo.mp4 + caption.txt, uploads the video via
 Buffer tus, and createPost(mode=addToQueue) with schedulingType=automatic
 (notification fallback).
 
-Requires BUFFER_API_KEY. Channel id is auto-resolved when missing/malformed.
+Requires BUFFER_API_KEY and an explicit --approve flag (Richard must have
+reviewed the clip). Channel id is auto-resolved when missing/malformed.
 
 Usage:
-  python3 agents/push_demo_to_buffer.py --slug fridge-freezer-bins
+  python3 agents/push_demo_to_buffer.py --slug fridge-freezer-bins --approve
 """
 
 from __future__ import annotations
@@ -115,7 +116,20 @@ def push_demo(slug: str) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slug", required=True, help="Demo slug under output/tiktok-demos/")
+    parser.add_argument(
+        "--approve",
+        action="store_true",
+        help="Required. Confirms Richard reviewed and approved this clip for Buffer.",
+    )
     args = parser.parse_args()
+    if not args.approve:
+        print(
+            "Refusing Buffer queue: pass --approve only after Richard has reviewed "
+            "output/tiktok-demos/<slug>/demo.mp4.\n"
+            "Render for review with: npm run demo-video -- --slug <slug> …",
+            file=sys.stderr,
+        )
+        sys.exit(2)
     try:
         code = push_demo(args.slug.strip())
     except Exception as exc:  # noqa: BLE001
