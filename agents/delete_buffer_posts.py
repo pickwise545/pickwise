@@ -21,21 +21,39 @@ from push_to_buffer import graphql  # noqa: E402
 
 
 def get_post(api_key: str, post_id: str) -> dict | None:
-    data = graphql(
-        api_key,
-        """
-        query GetPost($input: PostInput!) {
-          post(input: $input) {
-            id
-            text
-            status
-            dueAt
-          }
-        }
-        """,
-        {"input": {"id": post_id}},
+    """Return the post dict, or None if Buffer reports NOT_FOUND."""
+    # Inline HTTP so a deleted post (NOT_FOUND) is not treated as a hard failure.
+    from push_to_buffer import GRAPHQL_URL, http_json
+
+    query = """
+    query GetPost($input: PostInput!) {
+      post(input: $input) {
+        id
+        text
+        status
+        dueAt
+      }
+    }
+    """
+    status, data = http_json(
+        GRAPHQL_URL,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        payload={"query": query, "variables": {"input": {"id": post_id}}},
+        timeout=60,
     )
-    return data.get("post")
+    if status != 200 or not isinstance(data, dict):
+        raise RuntimeError(f"Buffer post query failed HTTP {status}: {data}")
+    errors = data.get("errors") or []
+    if errors:
+        codes = [str((e.get("extensions") or {}).get("code") or "") for e in errors]
+        msgs = " ".join(str(e.get("message") or "") for e in errors)
+        if any(c == "NOT_FOUND" for c in codes) or "not found" in msgs.lower():
+            return None
+        raise RuntimeError(f"Buffer GraphQL errors: {errors}")
+    return (data.get("data") or {}).get("post")
 
 
 def delete_post(api_key: str, post_id: str) -> dict:
