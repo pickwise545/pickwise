@@ -48,6 +48,37 @@ npm run buffer -- --slug fridge-freezer-bins
 
 `npm run build` copies `output/tiktok/` → `dist/tiktok/` so GitHub Pages serves slides at `https://pickwise545.github.io/pickwise/tiktok/<slug>/<file>.png` for Buffer’s upload-from-URL path.
 
+### AI demo videos (Mon–Fri TikTok path)
+
+Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs.
+
+1. **Generate** with Replicate Stable Video Diffusion (`REPLICATE_API_TOKEN` required; hard-fails with setup steps if missing):
+
+```bash
+npm run demo-video -- --slug fridge-freezer-bins --product "OXO Good Grips Fridge Organization Bin"
+# → output/tiktok-demos/<slug>/demo.mp4 + caption.txt
+```
+
+2. **Queue to Buffer TikTok** (tus video upload + `createPost` with a video asset; `schedulingType=automatic`, notification fallback):
+
+```bash
+npm run demo-buffer -- --slug fridge-freezer-bins
+```
+
+On-screen + caption disclaimer: *AI-generated visualization — not real footage of this product.* Captions use PickWise hashtags and omit `#ad` until affiliate approval. No dollar prices.
+
+**Secrets**
+
+| Secret | Where | Purpose |
+|--------|--------|---------|
+| `REPLICATE_API_TOKEN` | GitHub Actions + local env | Image→video via Replicate SVD |
+| `BUFFER_API_KEY` | GitHub Actions + local env | Queue the MP4 to TikTok |
+| `BUFFER_TIKTOK_CHANNEL_ID` | optional | Auto-resolved when missing |
+
+Optional / reserved: `RUNWAY_API_KEY` (not used by the default SVD path yet).
+
+Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Default test product is the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
+
 ## Manufacturer product photos
 
 Each product may include optional `manufacturer_url` (official brand `.com` product page — never Walmart/Amazon). `agents/fetch_product_assets.py` is brand-agnostic: it opens that page (or resolves one), then pulls studio images from JSON-LD / Open Graph / product galleries.

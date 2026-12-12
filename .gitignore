@@ -17,6 +17,10 @@ __pycache__/
 venv/
 data/.last-published-slug
 
+# AI demo intermediates (keep final demo.mp4 + caption.txt)
+output/tiktok-demos/**/demo-raw.mp4
+output/tiktok-demos/**/reference-1080x1920.jpg
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

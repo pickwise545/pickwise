@@ -14,7 +14,9 @@
     "fetch-images": "python3 agents/fetch_product_assets.py",
     "tiktok": "python3 agents/build_tiktok_slides.py data",
     "publish-next": "python3 agents/auto_publish_next.py",
-    "buffer": "python3 agents/push_to_buffer.py"
+    "buffer": "python3 agents/push_to_buffer.py",
+    "demo-video": "python3 agents/generate_demo_video.py",
+    "demo-buffer": "python3 agents/push_demo_to_buffer.py"
   },
   "devDependencies": {
     "vite": "^8.4.0"

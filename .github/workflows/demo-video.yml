@@ -1,0 +1,109 @@
+name: AI demo video → Buffer TikTok
+
+# Mon–Fri agent-led demo path: generate a vertical MP4 from a local manufacturer
+# still (Replicate SVD), then queue it to Buffer's TikTok channel.
+
+on:
+  schedule:
+    # Weekdays 15:00 UTC
+    - cron: "0 15 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Guide slug under data/"
+        required: true
+        type: string
+        default: "fridge-freezer-bins"
+      product:
+        description: "Optional brand/name match for the product still"
+        required: false
+        type: string
+        default: "OXO Good Grips Fridge Organization Bin"
+      push_buffer:
+        description: "Also queue the MP4 to Buffer TikTok"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-video
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve inputs
+        id: cfg
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"
+            echo "product=${{ inputs.product }}" >> "$GITHUB_OUTPUT"
+            echo "push_buffer=${{ inputs.push_buffer }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "slug=fridge-freezer-bins" >> "$GITHUB_OUTPUT"
+            echo "product=OXO Good Grips Fridge Organization Bin" >> "$GITHUB_OUTPUT"
+            echo "push_buffer=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate demo video
+        env:
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${REPLICATE_API_TOKEN:-}" ]; then
+            echo "::error::Missing repository secret REPLICATE_API_TOKEN"
+            echo "Add it under Settings → Secrets and variables → Actions"
+            echo "Create a token at https://replicate.com/account/api-tokens"
+            exit 2
+          fi
+          python3 agents/generate_demo_video.py \
+            --slug "${{ steps.cfg.outputs.slug }}" \
+            --product "${{ steps.cfg.outputs.product }}"
+
+      - name: Queue demo to Buffer TikTok
+        if: steps.cfg.outputs.push_buffer == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_TIKTOK_CHANNEL_ID }}
+          BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUFFER_API_KEY:-}" ]; then
+            echo "::error::Missing repository secret BUFFER_API_KEY"
+            exit 1
+          fi
+          python3 agents/push_demo_to_buffer.py --slug "${{ steps.cfg.outputs.slug }}"
+
+      - name: Commit demo artifact (optional)
+        if: success()
+        run: |
+          set -euo pipefail
+          slug="${{ steps.cfg.outputs.slug }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "output/tiktok-demos/${slug}/" || true
+          if git diff --cached --quiet; then
+            echo "No demo artifacts to commit"
+            exit 0
+          fi
+          git commit -m "chore: refresh AI demo video for ${slug}"
+          git push

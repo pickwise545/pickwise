@@ -332,12 +332,31 @@ def upload_from_url(api_key: str, org_id: str, url: str, filename: str) -> dict:
     return data
 
 
+def guess_mime(path: Path) -> str:
+    ext = path.suffix.lower()
+    return {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".mp4": "video/mp4",
+        ".mov": "video/quicktime",
+        ".webm": "video/webm",
+    }.get(ext, "application/octet-stream")
+
+
 def upload_local_file(api_key: str, org_id: str, path: Path) -> dict:
+    """Upload a local image or video via Buffer tus (single-shot body)."""
     body = path.read_bytes()
+    mime = guess_mime(path)
     metadata = (
         f"filename {b64(path.name)},"
+        f"filetype {b64(mime)},"
         f"organizationId {b64(org_id)}"
     )
+    # Videos can be larger; give tus more time than PNGs.
+    timeout = 300 if mime.startswith("video/") else 120
     status, data = http_json(
         f"{UPLOADS_URL}/uploads",
         headers={
@@ -348,7 +367,7 @@ def upload_local_file(api_key: str, org_id: str, path: Path) -> dict:
             "Upload-Metadata": metadata,
         },
         raw_body=body,
-        timeout=120,
+        timeout=timeout,
     )
     if status not in (200, 201) or not isinstance(data, dict) or not data.get("id"):
         raise RuntimeError(f"File upload failed HTTP {status}: {data}")
@@ -359,7 +378,8 @@ def wait_for_asset(api_key: str, org_id: str, asset_id: str, status: str) -> str
     if status == "ready":
         return asset_id
     delay = 5.0
-    for _ in range(8):
+    # Videos often need longer processing than PNGs.
+    for _ in range(16):
         time.sleep(delay)
         data = graphql(
             api_key,
@@ -409,7 +429,13 @@ def create_post(
     asset_ids: list[str],
     title: str,
     scheduling_type: str,
+    asset_kind: str = "image",
 ) -> dict:
+    """Create a Buffer post. asset_kind is 'image' or 'video'."""
+    kind = (asset_kind or "image").strip().lower()
+    if kind not in {"image", "video"}:
+        raise ValueError(f"Unsupported asset_kind: {asset_kind}")
+    assets = [{kind: {"id": asset_id}} for asset_id in asset_ids]
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -429,7 +455,7 @@ def create_post(
             "channelId": channel_id,
             "schedulingType": scheduling_type,
             "mode": "addToQueue",
-            "assets": [{"image": {"id": asset_id}} for asset_id in asset_ids],
+            "assets": assets,
             "metadata": {"tiktok": {"title": title}},
         }
     }
