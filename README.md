@@ -50,14 +50,18 @@ npm run buffer -- --slug fridge-freezer-bins
 
 ### AI demo videos (Mon–Fri TikTok path)
 
-Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs.
+Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs. Remotion composition animates captions, zoom/pan, **W × D × H** callouts, and **Budget / Mid / Premium** badges (no dollar amounts).
 
-1. **Generate (default = free local ffmpeg Ken Burns)** — Pillow composes the vertical frame + caption overlays; ffmpeg applies pan/zoom. Needs `ffmpeg` + Pillow only — **no paid API key**.
+1. **Generate (default = Remotion)** — React/TypeScript composition under `remotion/`, rendered headless. Falls back to ffmpeg Ken Burns if Remotion fails. Needs Node 22+, `ffmpeg`, and Pillow — **no paid API key**.
 
 ```bash
 # apt install ffmpeg   # once, locally
+npm run demo-remotion:install   # once (or when remotion/package.json changes)
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO Good Grips Fridge Organization Bin"
 # → output/tiktok-demos/<slug>/demo.mp4 + caption.txt
+
+# Explicit ffmpeg Ken Burns fallback:
+npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend ffmpeg
 ```
 
 Optional paid opt-in (Replicate SVD):
@@ -65,7 +69,6 @@ Optional paid opt-in (Replicate SVD):
 ```bash
 export REPLICATE_API_TOKEN=r8_...
 npm run demo-video -- --slug fridge-freezer-bins --product "OXO…" --backend replicate
-# or: DEMO_VIDEO_BACKEND=replicate
 ```
 
 2. **Queue to Buffer TikTok** (tus video upload + `createPost` with a video asset; `schedulingType=automatic`, notification fallback):
@@ -76,6 +79,8 @@ npm run demo-buffer -- --slug fridge-freezer-bins
 
 On-screen + caption disclaimer: *AI-generated visualization — not real footage of this product.* Captions use PickWise hashtags and omit `#ad` until affiliate approval. No dollar prices.
 
+**Remotion license** ([FAQ](https://www.remotion.dev/docs/license/faq), [terms](https://www.remotion.dev/docs/terms)): free for individuals and teams/orgs of up to 3 people (commercial use allowed), and for qualifying non-profits. Organizations with **4+ people** need a [Company License](https://www.remotion.dev/pricing). PickWise is currently a solo/small-team project and fits the Free License; if headcount grows past 3, buy a Company License before continued use. No Remotion account or secret is required for Free License rendering.
+
 **Secrets**
 
 | Secret | Required? | Purpose |
@@ -84,7 +89,7 @@ On-screen + caption disclaimer: *AI-generated visualization — not real footage
 | `BUFFER_TIKTOK_CHANNEL_ID` | optional | Auto-resolved when missing |
 | `REPLICATE_API_TOKEN` | only if `--backend replicate` | Paid image→video opt-in |
 
-Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Defaults to `backend=local` and the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
+Workflow: `.github/workflows/demo-video.yml` — `workflow_dispatch` plus weekday cron. Defaults to `backend=remotion` and the OXO Good Grips Fridge Organization Bin (8×14) from `data/fridge-freezer-bins.json`.
 
 ## Manufacturer product photos
 

@@ -16,7 +16,9 @@
     "publish-next": "python3 agents/auto_publish_next.py",
     "buffer": "python3 agents/push_to_buffer.py",
     "demo-video": "python3 agents/generate_demo_video.py",
-    "demo-buffer": "python3 agents/push_demo_to_buffer.py"
+    "demo-buffer": "python3 agents/push_demo_to_buffer.py",
+    "demo-remotion:install": "npm install --prefix remotion --no-fund --no-audit",
+    "demo-remotion:studio": "npm run studio --prefix remotion"
   },
   "devDependencies": {
     "vite": "^8.4.0"

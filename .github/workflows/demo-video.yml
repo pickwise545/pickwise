@@ -1,7 +1,8 @@
 name: AI demo video → Buffer TikTok
 
-# Mon–Fri agent-led demo path: local ffmpeg Ken Burns from manufacturer stills
-# (zero-cost default), then queue the MP4 to Buffer's TikTok channel.
+# Mon–Fri agent-led demo path: Remotion (React) headless render from
+# manufacturer stills (zero-cost default; ffmpeg Ken Burns fallback), then
+# queue the MP4 to Buffer's TikTok channel.
 # Optional: DEMO_VIDEO_BACKEND=replicate + REPLICATE_API_TOKEN secret.
 
 on:
@@ -21,13 +22,14 @@ on:
         type: string
         default: "OXO Good Grips Fridge Organization Bin"
       backend:
-        description: "local (free) or replicate (paid opt-in)"
+        description: "remotion (default), ffmpeg fallback, or replicate (paid)"
         required: true
         type: choice
         options:
-          - local
+          - remotion
+          - ffmpeg
           - replicate
-        default: local
+        default: remotion
       push_buffer:
         description: "Also queue the MP4 to Buffer TikTok"
         required: true
@@ -48,6 +50,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: remotion/package-lock.json
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -55,6 +64,9 @@ jobs:
 
       - name: Install system deps
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Remotion dependencies
+        run: npm install --prefix remotion --no-fund --no-audit
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
@@ -71,7 +83,7 @@ jobs:
           else
             echo "slug=fridge-freezer-bins" >> "$GITHUB_OUTPUT"
             echo "product=OXO Good Grips Fridge Organization Bin" >> "$GITHUB_OUTPUT"
-            echo "backend=local" >> "$GITHUB_OUTPUT"
+            echo "backend=remotion" >> "$GITHUB_OUTPUT"
             echo "push_buffer=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -84,7 +96,7 @@ jobs:
           backend="${{ steps.cfg.outputs.backend }}"
           if [ "$backend" = "replicate" ] && [ -z "${REPLICATE_API_TOKEN:-}" ]; then
             echo "::error::backend=replicate needs repository secret REPLICATE_API_TOKEN (paid opt-in)."
-            echo "Use backend=local for the free ffmpeg Ken Burns path — no secret required."
+            echo "Use backend=remotion (default) or backend=ffmpeg — no secret required."
             exit 2
           fi
           python3 agents/generate_demo_video.py \

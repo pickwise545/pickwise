@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Generate a short vertical demo video for a PickWise product.
 
-Default backend (zero-cost): local ffmpeg Ken Burns pan/zoom from the
-manufacturer still under public/images/products/. Requires only ffmpeg + Pillow.
-No paid API keys.
+Default backend (zero-cost): Remotion (React/TypeScript) headless render —
+animated captions, zoom/pan, W×D×H callouts, Budget/Mid/Premium badges —
+from data/*.json + local manufacturer stills under public/images/products/.
 
-Optional opt-in backend: Replicate Stable Video Diffusion
+Fallback: ffmpeg Ken Burns (--backend ffmpeg / local) if Remotion is unavailable.
+
+Optional paid opt-in: Replicate Stable Video Diffusion
   --backend replicate  (or DEMO_VIDEO_BACKEND=replicate)
   env: REPLICATE_API_TOKEN
 
 Burns in: "AI-generated visualization — not real footage of this product."
-(kept for both backends — motion is synthesized, not product footage)
 
 Usage:
   python3 agents/generate_demo_video.py --slug fridge-freezer-bins \\
@@ -443,12 +444,77 @@ def build_caption(guide: dict, product: dict) -> str:
 
 
 def resolve_backend(cli_backend: str | None) -> str:
-    raw = (cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "local").strip().lower()
+    raw = (cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "remotion").strip().lower()
+    if raw in {"remotion", "react"}:
+        return "remotion"
     if raw in {"local", "ffmpeg", "kenburns", "ken-burns"}:
-        return "local"
+        return "ffmpeg"
     if raw in {"replicate", "svd"}:
         return "replicate"
-    raise SystemExit(f"Unknown backend {raw!r}. Use 'local' (default) or 'replicate'.")
+    raise SystemExit(
+        f"Unknown backend {raw!r}. Use 'remotion' (default), 'ffmpeg' (fallback), or 'replicate'."
+    )
+
+
+def remotion_dir() -> Path:
+    return ROOT / "remotion"
+
+
+def build_remotion_props(guide: dict, product: dict, image_rel: str) -> dict:
+    dims = product.get("dimensions") or {}
+    tier = str(product.get("price_tier") or "mid").strip().lower()
+    if tier not in {"budget", "mid", "premium"}:
+        tier = "mid"
+    fit = str(dims.get("notes") or guide.get("fit_notes") or "")
+    return {
+        "brand": str(product.get("brand") or ""),
+        "name": str(product.get("name") or ""),
+        "priceTier": tier,
+        "widthIn": dims.get("width_in"),
+        "depthIn": dims.get("depth_in"),
+        "heightIn": dims.get("height_in"),
+        "fitNote": fit,
+        "imageSrc": image_rel.lstrip("/"),
+        "guideTitle": str(guide.get("title") or guide.get("subtitle") or ""),
+        "disclaimer": DISCLAIMER,
+    }
+
+
+def ensure_remotion_deps() -> None:
+    pkg = remotion_dir() / "node_modules" / "remotion"
+    if pkg.exists():
+        return
+    print("Installing Remotion dependencies in remotion/ …")
+    subprocess.run(
+        ["npm", "install", "--no-fund", "--no-audit"],
+        check=True,
+        cwd=remotion_dir(),
+    )
+
+
+def build_remotion_demo(props: dict, dest: Path) -> Path:
+    """Headless Remotion render → 1080×1920 MP4. Raises on failure."""
+    ensure_remotion_deps()
+    require_ffmpeg()  # Remotion shells out to ffmpeg for encoding
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    props_path = dest.parent / "remotion-props.json"
+    props_path.write_text(json.dumps(props, indent=2), encoding="utf-8")
+    cmd = [
+        "npx",
+        "--no-install",
+        "remotion",
+        "render",
+        "src/index.ts",
+        "ProductDemo",
+        str(dest.resolve()),
+        f"--props={props_path.resolve()}",
+        "--log=info",
+    ]
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, check=True, cwd=remotion_dir())
+    if not dest.exists() or dest.stat().st_size < 1000:
+        raise RuntimeError(f"Remotion render produced no usable file at {dest}")
+    return dest
 
 
 def generate(slug: str, product_query: str | None, backend: str) -> Path:
@@ -459,6 +525,7 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
     name = str(product.get("name") or "")
     dims = product.get("dimensions") or {}
     fit = str(dims.get("notes") or guide.get("fit_notes") or "")
+    image_rel = str(product.get("image") or "").strip().lstrip("/")
 
     print(f"Backend: {backend}")
     print(f"Product: {brand} {name}")
@@ -466,15 +533,25 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
 
     out_dir = OUT_ROOT / slug
     out_dir.mkdir(parents=True, exist_ok=True)
-    still = out_dir / "reference-1080x1920.jpg"
-    prepare_vertical_still(src_image, still, brand=brand, name=name, fit_note=fit)
-    print(f"Prepared vertical still → {still.relative_to(ROOT)}")
-
     final = out_dir / "demo.mp4"
 
-    if backend == "local":
+    if backend == "remotion":
+        props = build_remotion_props(guide, product, image_rel)
+        try:
+            build_remotion_demo(props, final)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Remotion render failed ({exc}); falling back to ffmpeg Ken Burns…", file=sys.stderr)
+            still = out_dir / "reference-1080x1920.jpg"
+            prepare_vertical_still(src_image, still, brand=brand, name=name, fit_note=fit)
+            build_local_ken_burns(still, final)
+    elif backend == "ffmpeg":
+        still = out_dir / "reference-1080x1920.jpg"
+        prepare_vertical_still(src_image, still, brand=brand, name=name, fit_note=fit)
+        print(f"Prepared vertical still → {still.relative_to(ROOT)}")
         build_local_ken_burns(still, final)
     else:
+        still = out_dir / "reference-1080x1920.jpg"
+        prepare_vertical_still(src_image, still, brand=brand, name=name, fit_note=fit)
         token = os.environ.get("REPLICATE_API_TOKEN", "").strip() or os.environ.get(
             "REPLICATE_API_KEY", ""
         ).strip()
@@ -508,7 +585,7 @@ def main() -> None:
     parser.add_argument(
         "--backend",
         default="",
-        help="local (default, free ffmpeg Ken Burns) or replicate (paid opt-in)",
+        help="remotion (default), ffmpeg (Ken Burns fallback), or replicate (paid opt-in)",
     )
     args = parser.parse_args()
     backend = resolve_backend(args.backend or None)
