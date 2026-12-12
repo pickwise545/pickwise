@@ -1,15 +1,21 @@
 {
   "version": 1,
-  "source_run": "49030958828",
-  "note": "Composite still was not recoverable from the ephemeral Actions runner (no failure artifacts). Clip 1 resumes the accepted Agnes task_id from that run; still will be recomposed only if a new video create needs a keyframe URL.",
-  "still_path": null,
-  "still_url": null,
+  "source_run": "49033300991",
+  "note": "Recovered from Actions artifact of run 49033300991. Clip 1 completed (task_kb6qtz3cgfbBQteoY1GWZSD139kmZl9q) but mp4 was not uploaded; next run should re-poll that video_id to re-download. still_url is live CDN. Clip 2 never accepted (video_queue_full \u00d730).",
+  "still_path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
+  "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_bLM6U2gdXdX8AKCnVl9mei1Iu2A5Jkwz/output.png",
   "clips": [
     {
       "index": 0,
       "video_id": "task_kb6qtz3cgfbBQteoY1GWZSD139kmZl9q",
-      "status": "submitted",
-      "prompt": "resume from failed run 49030958828"
+      "status": "completed",
+      "prompt": "resume from failed run 49030958828",
+      "path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-clip-1.mp4"
     }
+  ],
+  "updated_at": "2026-12-12T22:18:51Z",
+  "prior_runs": [
+    "49030958828",
+    "49033300991"
   ]
 }

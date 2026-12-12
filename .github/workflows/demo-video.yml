@@ -109,6 +109,7 @@ jobs:
             output/tiktok-demos/${{ inputs.slug }}/lifestyle-state.json
             output/tiktok-demos/${{ inputs.slug }}/lifestyle-still.jpg
             output/tiktok-demos/${{ inputs.slug }}/lifestyle-meta.json
+            output/tiktok-demos/${{ inputs.slug }}/lifestyle-clip-*.mp4
             output/tiktok-demos/${{ inputs.slug }}/demo.mp4
             output/tiktok-demos/${{ inputs.slug }}/caption.txt
           if-no-files-found: warn
