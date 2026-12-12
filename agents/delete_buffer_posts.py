@@ -99,10 +99,13 @@ def main() -> None:
 
         result = delete_post(api_key, post_id)
         typename = result.get("__typename")
+        message = str(result.get("message") or "")
         if typename == "DeletePostSuccess":
             print(f"  deleted: {result.get('id')}")
+        elif before is None and "not found" in message.lower():
+            print(f"  already gone (delete returned {typename}: {message})")
         else:
-            print(f"  delete failed: {typename} {result.get('message') or result}")
+            print(f"  delete failed: {typename} {message or result}")
             failures += 1
             continue
 
