@@ -52,7 +52,7 @@ npm run buffer -- --slug fridge-freezer-bins
 
 Agent-led short vertical demos (1080×1920 MP4) use the **local manufacturer still** as the reference frame — never retailer CDNs. Remotion composition animates captions, zoom/pan, **W × D × H** callouts, and **Budget / Mid / Premium** badges (no dollar amounts).
 
-1. **Generate (default = lifestyle I2V + Remotion overlays)** — AI image-to-video of a person using the product in-space from the local manufacturer still, then Remotion composites 1080×1920 captions / W×D×H / Budget·Mid·Premium badges. Providers: **Agnes Video 2.5 Flash** (`AGNES_API_KEY`) → Hugging Face Wan 2.2 Space → LTX Space. Needs Node 22+, `ffmpeg`, Pillow, `gradio_client`.
+1. **Generate (default = lifestyle I2V + Remotion overlays)** — Agnes Image 2.5 Flash composites the manufacturer still into a 9:16 in-room scene, then Agnes Video 2.5 Flash animates **2× ~9s clips** (65s gap, busy-queue long-task retries, optional portrait-rotation fix). Remotion adds W×D×H / Budget·Mid·Premium badges + AI disclosure; `edge-tts` adds voiceover. Fallback: HF Wan/LTX if Agnes is unavailable. Needs Node 22+, `ffmpeg`, Pillow, `gradio_client`, `edge-tts`.
 
 ```bash
 # apt install ffmpeg   # once, locally

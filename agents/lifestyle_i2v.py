@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
-"""Generate a short lifestyle in-use clip from a manufacturer still.
+"""Lifestyle in-use clips via Agnes (image composite → video), with HF fallback.
 
-Providers (in order for backend=lifestyle):
-  1. Agnes AI Video 2.5 Flash (free-tier promo) — needs AGNES_API_KEY
-  2. Hugging Face Spaces Wan 2.2 I2V (gradio_client) — optional HF_TOKEN
-  3. Hugging Face Spaces LTX-Video distilled — optional HF_TOKEN
+Verified against Agnes official docs + lcy362/agnes-video-generator:
 
-No Venice / Replicate here.
+  EXISTS (official Agnes API):
+    - agnes-image-2.5-flash  → POST /v1/images/generations
+    - agnes-video-2.5-flash  → POST /v1/videos + poll /agnesapi
+    - AGNES_API_KEY
+
+  THIRD-PARTY APP ONLY (lcy362/agnes-video-generator — not Agnes API params):
+    - AGNES_FIX_V25_PORTRAIT_ROTATION=1  → we mirror with ffmpeg transpose=2
+    - Long-task / busy-queue retry       → we mirror with local retry budget
+      (AGNES_LONG_TASK_ENABLED / AGNES_LONG_TASK_MINUTES /
+       AGNES_VIDEO_BUSY_RETRY_ATTEMPTS)
+
+Defaults for PickWise lifestyle demos:
+  - Compose product still into target room at 9:16 via image model
+  - Animate 2 clips × ~8–10s (default 9s) via video Flash
+  - Wait AGNES_CLIP_GAP_SECONDS (default 65) between clip creates
+  - Never touch Buffer from this module
 """
 
 from __future__ import annotations
 
-import base64
 import json
 import os
 import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -25,12 +37,30 @@ PAGES_BASE = os.environ.get(
     "BUFFER_PAGES_BASE", "https://pickwise545.github.io/pickwise"
 ).rstrip("/")
 AGNES_BASE = os.environ.get("AGNES_BASE_URL", "https://apihub.agnes-ai.com/v1").rstrip("/")
-AGNES_MODEL = os.environ.get("AGNES_VIDEO_MODEL", "agnes-video-2.5-flash")
+AGNES_IMAGE_MODEL = os.environ.get("AGNES_IMAGE_MODEL", "agnes-image-2.5-flash")
+AGNES_VIDEO_MODEL = os.environ.get("AGNES_VIDEO_MODEL", "agnes-video-2.5-flash")
+CLIP_SECONDS = os.environ.get("AGNES_CLIP_SECONDS", "9")  # 4–12; Richard: 8–10
+CLIP_COUNT = int(os.environ.get("AGNES_CLIP_COUNT", "2"))
+CLIP_GAP_SECONDS = float(os.environ.get("AGNES_CLIP_GAP_SECONDS", "65"))
+FIX_PORTRAIT = os.environ.get("AGNES_FIX_V25_PORTRAIT_ROTATION", "1").strip() not in {
+    "0",
+    "false",
+    "False",
+    "no",
+}
+LONG_TASK = os.environ.get("AGNES_LONG_TASK_ENABLED", "1").strip() not in {
+    "0",
+    "false",
+    "False",
+    "no",
+}
+LONG_TASK_MINUTES = int(os.environ.get("AGNES_LONG_TASK_MINUTES", "60"))
+BUSY_RETRY_ATTEMPTS = int(os.environ.get("AGNES_VIDEO_BUSY_RETRY_ATTEMPTS", "30"))
+
 WAN_SPACE = os.environ.get(
     "HF_WAN_SPACE", "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
 )
 LTX_SPACE = os.environ.get("HF_LTX_SPACE", "Lightricks/ltx-video-distilled")
-
 
 SPACE_HINTS = {
     "fridge": "inside an open modern refrigerator on a glass shelf",
@@ -64,35 +94,6 @@ def infer_space(guide: dict, product: dict) -> str:
     return "in the everyday home space this product is designed for"
 
 
-def build_scene_prompt(guide: dict, product: dict) -> str:
-    brand = str(product.get("brand") or "").strip()
-    name = str(product.get("name") or "").strip()
-    dims = product.get("dimensions") or {}
-    notes = str(dims.get("notes") or "").strip()
-    space = infer_space(guide, product)
-    w = dims.get("width_in")
-    d = dims.get("depth_in")
-    h = dims.get("height_in")
-    size_bits = []
-    if w is not None:
-        size_bits.append(f"about {w} in wide")
-    if d is not None:
-        size_bits.append(f"{d} in deep")
-    if h is not None:
-        size_bits.append(f"{h} in tall")
-    size = ", ".join(size_bits) if size_bits else "matching the reference proportions"
-
-    return (
-        f"Photorealistic vertical lifestyle clip. A real person's hands use the "
-        f"{brand} {name} {space}. Keep the product shape, proportions, clear/plastic "
-        f"material, color, and handle details faithful to the reference product photo "
-        f"({size}). Natural motion: loading or arranging everyday items into or with "
-        f"the product. Soft realistic home lighting, shallow depth of field, phone "
-        f"camera framing, no text overlays, no logos added, no watermark, no brand "
-        f"packaging text invented. {notes}".strip()
-    )
-
-
 def pages_image_url(image_rel: str) -> str:
     rel = image_rel.lstrip("/")
     if rel.startswith("images/"):
@@ -100,26 +101,51 @@ def pages_image_url(image_rel: str) -> str:
     return f"{PAGES_BASE}/images/{rel}"
 
 
+def build_composite_prompt(guide: dict, product: dict) -> str:
+    brand = str(product.get("brand") or "").strip()
+    name = str(product.get("name") or "").strip()
+    space = infer_space(guide, product)
+    return (
+        f"Photorealistic vertical 9:16 product-in-context still. Place the "
+        f"{brand} {name} from the reference photo {space}. Keep the product "
+        f"shape, proportions, clear plastic material, color, and handle "
+        f"faithful to the reference. A real person's hands are interacting "
+        f"with it naturally (loading or arranging items). Soft home lighting, "
+        f"no text, no logos, no watermark, no price tags."
+    )
+
+
+def build_clip_prompts(guide: dict, product: dict) -> list[str]:
+    brand = str(product.get("brand") or "").strip()
+    name = str(product.get("name") or "").strip()
+    space = infer_space(guide, product)
+    base = (
+        f"Photorealistic vertical lifestyle clip of a person using the "
+        f"{brand} {name} {space}. Keep product shape and clear plastic "
+        f"appearance faithful to the first-frame still. Natural hand motion, "
+        f"soft lighting, no text, no watermark."
+    )
+    return [
+        base
+        + " Clip 1: hands slide the bin onto the shelf and begin loading "
+        "packaged groceries into it.",
+        base
+        + " Clip 2: hands finish arranging items in the bin and gently push "
+        "it back on the glass shelf.",
+    ]
+
+
 def agnes_missing_key_message() -> str:
     return """
-AGNES_API_KEY is not set — Agnes AI lifestyle generation is unavailable.
+AGNES_API_KEY is not set.
 
 Exact steps for Richard:
-  1. Sign up / log in at https://agnes-ai.com (international platform)
-  2. Open the developer console → API Key section
-  3. Create an API key and copy it (shown once)
-  4. Add GitHub Actions secret on pickwise545/pickwise:
+  1. Sign up / log in at https://agnes-ai.com (or https://platform.agnes-ai.com)
+  2. Developer console → API Key → create key (copy once)
+  3. GitHub → pickwise545/pickwise → Settings → Secrets → Actions
        Name:  AGNES_API_KEY
        Value: <the key>
-     Optional local: export AGNES_API_KEY=...
-  5. Docs: https://www.agnes-ai.com/en/docs/agnes-video-25-flash
-     Model: agnes-video-2.5-flash (720P, 4–12s; free promo / Angel trial at $0/sec)
-  6. Terms require disclosing AI-generated content to end users (PickWise already burns this in)
-
-Commercial use: Agnes ToS allows using Output when lawful; you must disclose AI generation;
-you remain responsible for distribution. Free core models / Flash promo are RPM-limited.
-
-Falling back to Hugging Face Spaces image-to-video when backend=lifestyle.
+  4. Re-run the review-only demo workflow (backend=lifestyle)
 """.strip()
 
 
@@ -129,7 +155,7 @@ def _http_json(
     method: str = "POST",
     headers: dict[str, str] | None = None,
     payload: dict | None = None,
-    timeout: int = 120,
+    timeout: int = 180,
 ) -> tuple[int, dict | str]:
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, method=method)
@@ -152,55 +178,180 @@ def _http_json(
         return status, body
 
 
-def generate_agnes(
+def _is_busy_queue(status: int, body: object) -> bool:
+    if status != 503:
+        return False
+    text = json.dumps(body) if not isinstance(body, str) else body
+    lower = text.lower()
+    return (
+        "video_queue_full" in lower
+        or "queue is full" in lower
+        or "fail_to_fetch_task" in lower
+        or status == 503
+    )
+
+
+def _download(url: str, dest: Path) -> Path:
+    req = urllib.request.Request(url, method="GET")
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        dest.write_bytes(resp.read())
+    return dest
+
+
+def fix_v25_portrait_rotation(clip: Path) -> Path:
+    """Mirror AGNES_FIX_V25_PORTRAIT_ROTATION from agnes-video-generator.
+
+    Upstream Flash 9:16 can return a portrait container with sideways pixels.
+    Opt-in transpose=2; disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
+    """
+    if not FIX_PORTRAIT:
+        print("Portrait rotation fix disabled (AGNES_FIX_V25_PORTRAIT_ROTATION=0)")
+        return clip
+    probe = subprocess.check_output(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height",
+            "-of",
+            "csv=p=0:s=x",
+            str(clip),
+        ],
+        text=True,
+    ).strip()
+    print(f"  clip size {probe}; applying transpose=2 (V25 portrait fix)")
+    fixed = clip.with_name(clip.stem + "-rotated.mp4")
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(clip),
+            "-vf",
+            "transpose=2",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-an",
+            str(fixed),
+        ],
+        check=True,
+    )
+    shutil.move(fixed, clip)
+    return clip
+
+
+def agnes_compose_scene(
     *,
-    image_url: str,
+    product_image_url: str,
     prompt: str,
     dest: Path,
-    seconds: str = "5",
-    aspect_ratio: str = "9:16",
-) -> Path:
-    token = os.environ.get("AGNES_API_KEY", "").strip()
-    if not token:
-        raise RuntimeError("AGNES_API_KEY missing")
-
-    # reference mode: keep product appearance; prompt describes lifestyle motion
+) -> tuple[Path, str]:
+    """Image-to-image composite via agnes-image-2.5-flash. Returns (path, url)."""
+    token = os.environ["AGNES_API_KEY"].strip()
     payload = {
-        "model": AGNES_MODEL,
-        "prompt": (
-            "Use the product appearance in <Picture 1> as the exact visual reference. "
-            + prompt
-        ),
-        "seconds": str(seconds),
-        "mode": "reference",
-        "size": "720P",
-        "aspect_ratio": aspect_ratio,
-        "n": 1,
-        "images": [image_url],
+        "model": AGNES_IMAGE_MODEL,
+        "prompt": prompt,
+        "size": "2K",
+        "ratio": "9:16",
+        "extra_body": {
+            "image": [product_image_url],
+            "response_format": "url",
+        },
     }
-    print(f"Agnes create task model={AGNES_MODEL} mode=reference seconds={seconds}")
+    print(f"Agnes image compose model={AGNES_IMAGE_MODEL} ratio=9:16 size=2K")
     status, data = _http_json(
-        f"{AGNES_BASE}/videos",
+        f"{AGNES_BASE}/images/generations",
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         },
         payload=payload,
-        timeout=120,
+        timeout=360,
     )
     if status not in (200, 201) or not isinstance(data, dict):
-        raise RuntimeError(f"Agnes create failed HTTP {status}: {data}")
+        raise RuntimeError(f"Agnes image failed HTTP {status}: {data}")
+    items = data.get("data") or []
+    if not items:
+        raise RuntimeError(f"Agnes image empty data: {data}")
+    url = items[0].get("url")
+    b64 = items[0].get("b64_json")
+    if url:
+        _download(url, dest)
+        return dest, url
+    if b64:
+        import base64
 
-    video_id = data.get("video_id") or data.get("id")
-    if not video_id:
-        raise RuntimeError(f"Agnes create missing video_id: {data}")
-    print(f"  Agnes video_id={video_id}")
+        dest.write_bytes(base64.b64decode(b64))
+        return dest, ""
+    raise RuntimeError(f"Agnes image missing url/b64: {items[0]}")
 
+
+def agnes_create_video(
+    *,
+    prompt: str,
+    first_frame_url: str,
+    seconds: str,
+) -> str:
+    """Create one video task; returns video_id. Retries busy queue (long-task)."""
+    token = os.environ["AGNES_API_KEY"].strip()
+    payload = {
+        "model": AGNES_VIDEO_MODEL,
+        "prompt": prompt,
+        "seconds": str(seconds),
+        "mode": "keyframe",
+        "size": "720P",
+        "aspect_ratio": "9:16",
+        "n": 1,
+        "first_frame": first_frame_url,
+    }
+    deadline = time.time() + (LONG_TASK_MINUTES * 60 if LONG_TASK else 900)
+    attempts = 0
+    while True:
+        attempts += 1
+        print(
+            f"Agnes video create model={AGNES_VIDEO_MODEL} "
+            f"seconds={seconds} attempt={attempts}"
+        )
+        status, data = _http_json(
+            f"{AGNES_BASE}/videos",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            payload=payload,
+            timeout=120,
+        )
+        if status in (200, 201) and isinstance(data, dict):
+            video_id = data.get("video_id") or data.get("id")
+            if not video_id:
+                raise RuntimeError(f"Agnes video missing video_id: {data}")
+            print(f"  video_id={video_id}")
+            return str(video_id)
+        if _is_busy_queue(status, data):
+            if attempts >= BUSY_RETRY_ATTEMPTS or time.time() > deadline:
+                raise RuntimeError(
+                    f"Agnes video queue still full after {attempts} attempts / "
+                    f"long-task budget: {data}"
+                )
+            wait = 30 + min(30, attempts)
+            print(f"  busy queue (HTTP {status}); long-task retry in {wait}s…")
+            time.sleep(wait)
+            continue
+        raise RuntimeError(f"Agnes video create failed HTTP {status}: {data}")
+
+
+def agnes_poll_video(video_id: str, dest: Path) -> Path:
+    token = os.environ["AGNES_API_KEY"].strip()
     poll_url = (
         f"https://apihub.agnes-ai.com/agnesapi"
-        f"?video_id={video_id}&model_name={AGNES_MODEL}"
+        f"?video_id={video_id}&model_name={AGNES_VIDEO_MODEL}"
     )
-    for i in range(120):
+    for i in range(180):
         time.sleep(2 if i else 1)
         st, body = _http_json(
             poll_url,
@@ -209,26 +360,202 @@ def generate_agnes(
             timeout=60,
         )
         if st != 200 or not isinstance(body, dict):
-            print(f"  Agnes poll HTTP {st}: {body}")
+            print(f"  poll HTTP {st}: {body}")
             continue
         status_s = str(body.get("status") or "").lower()
-        progress = body.get("progress")
-        print(f"  Agnes status={status_s} progress={progress}")
+        print(f"  status={status_s} progress={body.get('progress')}")
         if status_s == "completed":
             url = body.get("url")
             if not url:
                 raise RuntimeError(f"Agnes completed without url: {body}")
-            req = urllib.request.Request(url, method="GET")
-            with urllib.request.urlopen(req, timeout=180) as resp:
-                dest.write_bytes(resp.read())
-            return dest
+            _download(url, dest)
+            return fix_v25_portrait_rotation(dest)
         if status_s in {"failed", "error", "canceled", "cancelled"}:
             raise RuntimeError(f"Agnes generation failed: {body.get('error') or body}")
     raise RuntimeError("Timed out waiting for Agnes video")
 
 
+def concat_clips(clips: list[Path], dest: Path) -> Path:
+    listing = dest.parent / "concat-list.txt"
+    lines = [f"file '{c.resolve()}'" for c in clips]
+    listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(listing),
+            "-c",
+            "copy",
+            str(dest),
+        ],
+        check=True,
+    )
+    return dest
+
+
+def scale_pad_1080x1920(src: Path, dest: Path) -> Path:
+    vf = (
+        "scale=1080:1920:force_original_aspect_ratio=decrease,"
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0f172a"
+    )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(src),
+            "-vf",
+            vf,
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-an",
+            str(dest),
+        ],
+        check=True,
+    )
+    return dest
+
+
+def generate_edge_tts(text: str, dest: Path) -> Path:
+    """Generate voiceover with edge-tts (free Microsoft Edge neural voices)."""
+    try:
+        import edge_tts  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(
+            "edge-tts is required. pip install edge-tts"
+        ) from exc
+
+    voice = os.environ.get("EDGE_TTS_VOICE", "en-US-JennyNeural")
+    # Strip hashtags / affiliate comments for speech
+    spoken_lines = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("Follow @"):
+            continue
+        spoken_lines.append(s)
+    spoken = ". ".join(spoken_lines[:6])
+    if not spoken:
+        spoken = "PickWise AI product demo. AI-generated visualization."
+
+    async def _run() -> None:
+        import edge_tts
+
+        communicate = edge_tts.Communicate(spoken, voice)
+        await communicate.save(str(dest))
+
+    import asyncio
+
+    asyncio.run(_run())
+    if not dest.exists() or dest.stat().st_size < 100:
+        raise RuntimeError("edge-tts produced empty audio")
+    print(f"  edge-tts voice={voice} → {dest.name}")
+    return dest
+
+
+def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(video),
+            "-i",
+            str(audio),
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-shortest",
+            str(dest),
+        ],
+        check=True,
+    )
+    return dest
+
+
+def generate_agnes_lifestyle(
+    *,
+    guide: dict,
+    product: dict,
+    out_dir: Path,
+) -> tuple[Path, dict]:
+    """Full Agnes pipeline: compose still → 2 video clips → concat → 1080×1920."""
+    if not os.environ.get("AGNES_API_KEY", "").strip():
+        raise RuntimeError(agnes_missing_key_message())
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    image_rel = str(product.get("image") or "").lstrip("/")
+    product_url = pages_image_url(image_rel)
+    composite_prompt = build_composite_prompt(guide, product)
+    still_path = out_dir / "lifestyle-still.jpg"
+
+    still_path, still_url = agnes_compose_scene(
+        product_image_url=product_url,
+        prompt=composite_prompt,
+        dest=still_path,
+    )
+    # Prefer Agnes-hosted URL for keyframe; else fall back to Pages product URL
+    # (composed still may not be public). Upload via data is not in video API —
+    # if still_url empty, use Pages product URL as first_frame (weaker fidelity).
+    first_frame = still_url or product_url
+    if not still_url:
+        print(
+            "  warning: composed still has no public URL; "
+            "video keyframe falls back to manufacturer Pages URL"
+        )
+
+    clip_prompts = build_clip_prompts(guide, product)[:CLIP_COUNT]
+    clips: list[Path] = []
+    for idx, prompt in enumerate(clip_prompts):
+        if idx > 0:
+            print(f"Waiting {CLIP_GAP_SECONDS}s between clip calls…")
+            time.sleep(CLIP_GAP_SECONDS)
+        video_id = agnes_create_video(
+            prompt=prompt,
+            first_frame_url=first_frame,
+            seconds=CLIP_SECONDS,
+        )
+        clip_path = out_dir / f"lifestyle-clip-{idx + 1}.mp4"
+        agnes_poll_video(video_id, clip_path)
+        clips.append(clip_path)
+
+    joined = out_dir / "lifestyle-joined.mp4"
+    concat_clips(clips, joined)
+    padded = out_dir / "lifestyle-raw.mp4"
+    scale_pad_1080x1920(joined, padded)
+
+    meta = {
+        "provider": "agnes",
+        "image_model": AGNES_IMAGE_MODEL,
+        "video_model": AGNES_VIDEO_MODEL,
+        "clip_seconds": CLIP_SECONDS,
+        "clip_count": len(clips),
+        "clip_gap_seconds": CLIP_GAP_SECONDS,
+        "fix_portrait_rotation": FIX_PORTRAIT,
+        "long_task": LONG_TASK,
+        "long_task_minutes": LONG_TASK_MINUTES,
+        "composite_prompt": composite_prompt,
+        "clip_prompts": clip_prompts,
+        "source_image": image_rel,
+        "still": str(still_path.relative_to(ROOT)) if still_path.exists() else None,
+        "raw_clip": str(padded.relative_to(ROOT)),
+    }
+    return padded, meta
+
+
+# ── HF fallbacks (unchanged intent; used only if Agnes unavailable) ─────────
+
+
 def _extract_video_path(result: object) -> Path:
-    """Normalize Gradio return shapes to a local Path."""
     if isinstance(result, (list, tuple)):
         result = result[0]
     if isinstance(result, dict):
@@ -247,15 +574,11 @@ def generate_hf_wan(*, image_path: Path, prompt: str, dest: Path) -> Path:
     token = os.environ.get("HF_TOKEN", "").strip() or None
     print(f"HF Wan Space: {WAN_SPACE}")
     client = Client(WAN_SPACE, token=token, verbose=False)
-    # Prefer submit+poll so queue/GPU errors surface with detail.
     job = client.submit(
         handle_file(str(image_path)),
         prompt,
         6,
-        (
-            "blurry, low quality, watermark, text overlay, logo, deformed hands, "
-            "extra fingers, static frame, cartoon, illustration"
-        ),
+        "blurry, watermark, text, logo, deformed hands, cartoon",
         3.5,
         1,
         1,
@@ -264,14 +587,10 @@ def generate_hf_wan(*, image_path: Path, prompt: str, dest: Path) -> Path:
         api_name="/generate_video",
     )
     while not job.done():
-        st = job.status()
-        code = getattr(getattr(st, "code", None), "name", None) or str(st)
-        print(f"  Wan job status: {code}")
         time.sleep(2)
     if job.exception():
         raise RuntimeError(f"HF Wan job failed: {job.exception()}")
-    result = job.result()
-    video_path = _extract_video_path(result)
+    video_path = _extract_video_path(job.result())
     shutil.copyfile(video_path, dest)
     return dest
 
@@ -284,7 +603,7 @@ def generate_hf_ltx(*, image_path: Path, prompt: str, dest: Path) -> Path:
     client = Client(LTX_SPACE, token=token, verbose=False)
     result = client.predict(
         prompt=prompt,
-        negative_prompt="blurry, watermark, text, logo, deformed hands, worst quality",
+        negative_prompt="blurry, watermark, text, logo, deformed hands",
         input_image_filepath=handle_file(str(image_path)),
         input_video_filepath=None,
         height_ui=704,
@@ -311,44 +630,42 @@ def generate_lifestyle_clip(
     dest: Path,
     prefer: str = "auto",
 ) -> tuple[Path, str, str]:
-    """Return (clip_path, provider_used, scene_prompt)."""
-    prompt = build_scene_prompt(guide, product)
+    """Return (clip_path, provider_used, primary_prompt)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    image_rel = str(product.get("image") or "").lstrip("/")
-    public_url = pages_image_url(image_rel)
-
-    print("Lifestyle scene prompt:")
-    print(f"  {prompt[:280]}{'…' if len(prompt) > 280 else ''}")
-
+    composite_prompt = build_composite_prompt(guide, product)
     errors: list[str] = []
-    order: list[str]
-    if prefer == "agnes":
-        order = ["agnes", "hf_wan", "hf_ltx"]
-    elif prefer == "hf":
-        order = ["hf_wan", "hf_ltx"]
-    else:
-        order = ["agnes", "hf_wan", "hf_ltx"]
 
-    for name in order:
+    if prefer in {"auto", "agnes"}:
         try:
-            if name == "agnes":
-                if not os.environ.get("AGNES_API_KEY", "").strip():
-                    print(agnes_missing_key_message())
-                    errors.append("agnes: AGNES_API_KEY missing")
-                    continue
-                generate_agnes(image_url=public_url, prompt=prompt, dest=dest)
-                return dest, "agnes", prompt
-            if name == "hf_wan":
-                generate_hf_wan(image_path=local_image, prompt=prompt, dest=dest)
-                return dest, "hf_wan", prompt
-            if name == "hf_ltx":
-                generate_hf_ltx(image_path=local_image, prompt=prompt, dest=dest)
-                return dest, "hf_ltx", prompt
+            clip, meta = generate_agnes_lifestyle(
+                guide=guide, product=product, out_dir=dest.parent
+            )
+            meta_path = dest.parent / "lifestyle-meta.json"
+            meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+            if clip.resolve() != dest.resolve():
+                shutil.copyfile(clip, dest)
+            return dest, "agnes", composite_prompt
         except Exception as exc:  # noqa: BLE001
-            msg = f"{name}: {exc}"
-            print(f"  provider failed — {msg}")
-            errors.append(msg)
-            continue
+            print(f"  Agnes pipeline failed — {exc}")
+            errors.append(f"agnes: {exc}")
+            if prefer == "agnes":
+                raise
+
+    # HF single-clip fallback (not 2×8–10s Agnes path)
+    prompt = build_clip_prompts(guide, product)[0]
+    for name, fn in (
+        ("hf_wan", generate_hf_wan),
+        ("hf_ltx", generate_hf_ltx),
+    ):
+        try:
+            tmp = dest.with_name(dest.stem + "-hf-tmp.mp4")
+            fn(image_path=local_image, prompt=prompt, dest=tmp)
+            scale_pad_1080x1920(tmp, dest)
+            tmp.unlink(missing_ok=True)
+            return dest, name, prompt
+        except Exception as exc:  # noqa: BLE001
+            print(f"  provider failed — {name}: {exc}")
+            errors.append(f"{name}: {exc}")
 
     raise RuntimeError(
         "All lifestyle I2V providers failed:\n- " + "\n- ".join(errors)

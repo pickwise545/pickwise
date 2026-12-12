@@ -21,6 +21,11 @@ data/.last-published-slug
 # AI demo intermediates (keep final demo.mp4 + caption.txt)
 output/tiktok-demos/**/demo-raw.mp4
 output/tiktok-demos/**/lifestyle-raw.mp4
+output/tiktok-demos/**/lifestyle-joined.mp4
+output/tiktok-demos/**/lifestyle-clip-*.mp4
+output/tiktok-demos/**/demo-silent.mp4
+output/tiktok-demos/**/voiceover.mp3
+output/tiktok-demos/**/concat-list.txt
 output/tiktok-demos/**/reference-1080x1920.jpg
 output/tiktok-demos/**/remotion-props.json
 remotion/out/

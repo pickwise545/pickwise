@@ -581,6 +581,8 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
     meta_path = out_dir / "lifestyle-meta.json"
 
     if backend == "lifestyle":
+        from lifestyle_i2v import generate_edge_tts, mux_voiceover
+
         raw = out_dir / "lifestyle-raw.mp4"
         clip, provider, prompt = generate_lifestyle_clip(
             guide=guide,
@@ -589,32 +591,45 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
             dest=raw,
             prefer="auto",
         )
-        meta_path.write_text(
-            json.dumps(
-                {
-                    "provider": provider,
-                    "prompt": prompt,
-                    "source_image": image_rel,
-                    "raw_clip": str(clip.relative_to(ROOT)),
-                },
-                indent=2,
-            )
-            + "\n",
-            encoding="utf-8",
+        # Agnes path already writes lifestyle-meta.json; refresh summary fields.
+        existing = {}
+        if meta_path.exists():
+            try:
+                existing = json.loads(meta_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                existing = {}
+        existing.update(
+            {
+                "provider": provider,
+                "prompt": prompt,
+                "source_image": image_rel,
+                "raw_clip": str(clip.relative_to(ROOT)),
+            }
         )
+        meta_path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
         print(f"Lifestyle provider: {provider}")
         props = build_remotion_props(
             guide, product, image_rel, lifestyle_clip=clip
         )
+        silent = out_dir / "demo-silent.mp4"
         try:
-            build_remotion_demo(props, final)
+            build_remotion_demo(props, silent)
         except Exception as exc:  # noqa: BLE001
             print(
                 f"Remotion composite failed ({exc}); "
                 "falling back to scaled lifestyle clip + ffmpeg disclaimer…",
                 file=sys.stderr,
             )
-            burn_disclaimer_ffmpeg(clip, final)
+            burn_disclaimer_ffmpeg(clip, silent)
+        # edge-tts voiceover (caption text, no $ / no #ad block)
+        caption_draft = build_caption(guide, product)
+        voice = out_dir / "voiceover.mp3"
+        try:
+            generate_edge_tts(caption_draft, voice)
+            mux_voiceover(silent, voice, final)
+        except Exception as exc:  # noqa: BLE001
+            print(f"edge-tts/mux failed ({exc}); shipping silent composite", file=sys.stderr)
+            shutil.copyfile(silent, final)
     elif backend == "remotion":
         props = build_remotion_props(guide, product, image_rel)
         try:

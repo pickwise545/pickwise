@@ -69,6 +69,16 @@ jobs:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+          # Agnes lifestyle defaults (verified models; local mirrors for generator-app flags)
+          AGNES_IMAGE_MODEL: agnes-image-2.5-flash
+          AGNES_VIDEO_MODEL: agnes-video-2.5-flash
+          AGNES_CLIP_SECONDS: "9"
+          AGNES_CLIP_COUNT: "2"
+          AGNES_CLIP_GAP_SECONDS: "65"
+          AGNES_FIX_V25_PORTRAIT_ROTATION: "1"
+          AGNES_LONG_TASK_ENABLED: "1"
+          AGNES_LONG_TASK_MINUTES: "60"
+          AGNES_VIDEO_BUSY_RETRY_ATTEMPTS: "30"
         run: |
           set -euo pipefail
           backend="${{ inputs.backend }}"
