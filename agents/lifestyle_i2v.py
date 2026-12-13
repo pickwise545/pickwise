@@ -1212,7 +1212,14 @@ def _extract_video_path(result: object) -> Path:
     if isinstance(result, (list, tuple)):
         result = result[0]
     if isinstance(result, dict):
-        result = result.get("video") or result.get("path") or result.get("name")
+        result = (
+            result.get("video")
+            or result.get("path")
+            or result.get("name")
+            or result.get("value")
+        )
+        if isinstance(result, dict):
+            result = result.get("video") or result.get("path") or result.get("name")
     if not result:
         raise RuntimeError(f"HF returned empty video path: {result!r}")
     path = Path(str(result))
@@ -1221,29 +1228,42 @@ def _extract_video_path(result: object) -> Path:
     return path
 
 
+def _hf_keyframe_jpeg(image_path: Path, *, max_side: int = 768) -> Path:
+    """Downscale portrait still for ZeroGPU Spaces (big JPGs often 500)."""
+    from PIL import Image
+
+    img = Image.open(image_path).convert("RGB")
+    w, h = img.size
+    scale = min(1.0, max_side / max(w, h))
+    if scale < 1.0:
+        img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.LANCZOS)
+    out = image_path.with_name(image_path.stem + f"-hf{max_side}.jpg")
+    img.save(out, format="JPEG", quality=90)
+    return out
+
+
 def generate_hf_wan(*, image_path: Path, prompt: str, dest: Path) -> Path:
     from gradio_client import Client, handle_file
 
     token = os.environ.get("HF_TOKEN", "").strip() or None
-    print(f"HF Wan Space: {WAN_SPACE}")
+    key = _hf_keyframe_jpeg(image_path)
+    print(f"HF Wan Space: {WAN_SPACE} keyframe={key.name}")
     client = Client(WAN_SPACE, token=token, verbose=False)
-    job = client.submit(
-        handle_file(str(image_path)),
+    # Current Space signature (Dec 2026): image, prompt, steps, neg, duration,
+    # guidance, guidance_2, seed, randomize_seed → (video, seed)
+    result = client.predict(
+        handle_file(str(key)),
         prompt,
-        6,
-        "blurry, watermark, text, logo, deformed hands, cartoon",
+        6.0,
+        "blurry, watermark, text, logo, deformed hands, cartoon, morphing",
         3.5,
-        1,
-        1,
-        42,
+        1.0,
+        1.0,
+        42.0,
         False,
         api_name="/generate_video",
     )
-    while not job.done():
-        time.sleep(2)
-    if job.exception():
-        raise RuntimeError(f"HF Wan job failed: {job.exception()}")
-    video_path = _extract_video_path(job.result())
+    video_path = _extract_video_path(result)
     shutil.copyfile(video_path, dest)
     return dest
 
@@ -1252,21 +1272,23 @@ def generate_hf_ltx(*, image_path: Path, prompt: str, dest: Path) -> Path:
     from gradio_client import Client, handle_file
 
     token = os.environ.get("HF_TOKEN", "").strip() or None
-    print(f"HF LTX Space: {LTX_SPACE}")
+    key = _hf_keyframe_jpeg(image_path, max_side=704)
+    print(f"HF LTX Space: {LTX_SPACE} keyframe={key.name}")
     client = Client(LTX_SPACE, token=token, verbose=False)
+    # Portrait-ish frame; Space defaults are landscape 512×704.
     result = client.predict(
         prompt=prompt,
-        negative_prompt="blurry, watermark, text, logo, deformed hands",
-        input_image_filepath=handle_file(str(image_path)),
+        negative_prompt="blurry, watermark, text, logo, deformed hands, morphing",
+        input_image_filepath=handle_file(str(key)),
         input_video_filepath=None,
-        height_ui=704,
-        width_ui=512,
+        height_ui=704.0,
+        width_ui=512.0,
         mode="image-to-video",
-        duration_ui=3.0,
-        ui_frames_to_use=9,
+        duration_ui=2.0,
+        ui_frames_to_use=9.0,
         seed_ui=42,
         randomize_seed=False,
-        ui_guidance_scale=3.0,
+        ui_guidance_scale=1.0,
         improve_texture_flag=True,
         api_name="/image_to_video",
     )
