@@ -307,12 +307,12 @@ def _download(url: str, dest: Path) -> Path:
 
 
 def fix_v25_portrait_rotation(clip: Path) -> Path:
-    """Mirror AGNES_FIX_V25_PORTRAIT_ROTATION from agnes-video-generator.
+    """Optionally rotate Agnes clips that arrive as landscape only.
 
-    Flash often returns a portrait-sized container with sideways pixels.
-    transpose=2 un-rotates that into upright landscape, which we then
-    cover-crop into 9:16. Override direction with AGNES_V25_TRANSPOSE=1|2,
-    or disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
+    OXO fridge clip shipped from Agnes as upright 720×1282. Blind
+    transpose=2 (agnes-video-generator default) laid it on its side.
+    Only auto-rotate when width > height. Force with AGNES_V25_TRANSPOSE=1|2;
+    disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
     """
     if not FIX_PORTRAIT:
         print("Portrait rotation fix disabled (AGNES_FIX_V25_PORTRAIT_ROTATION=0)")
@@ -332,12 +332,27 @@ def fix_v25_portrait_rotation(clip: Path) -> Path:
         ],
         text=True,
     ).strip()
-    forced = os.environ.get("AGNES_V25_TRANSPOSE", "2").strip() or "2"
-    if forced not in {"1", "2"}:
-        print(f"  clip size {probe}; AGNES_V25_TRANSPOSE={forced!r} invalid — using 2")
-        forced = "2"
-    vf = f"transpose={forced}"
-    print(f"  clip size {probe}; applying {vf} (V25 portrait fix)")
+    try:
+        w_s, h_s = probe.split("x", 1)
+        width, height = int(w_s), int(h_s)
+    except ValueError:
+        print(f"  clip size {probe}; could not parse — leaving rotation unchanged")
+        return clip
+
+    forced = os.environ.get("AGNES_V25_TRANSPOSE", "").strip()
+    if forced in {"0", "off", "false", "no"}:
+        print(f"  clip size {probe}; AGNES_V25_TRANSPOSE={forced} — no rotate")
+        return clip
+    if forced in {"1", "2"}:
+        vf = f"transpose={forced}"
+        print(f"  clip size {probe}; forcing {vf} (AGNES_V25_TRANSPOSE)")
+    elif width > height:
+        vf = "transpose=2"
+        print(f"  clip size {probe}; landscape → applying {vf}")
+    else:
+        print(f"  clip size {probe}; already portrait — keeping upright (no transpose)")
+        return clip
+
     fixed = clip.with_name(clip.stem + "-rotated.mp4")
     subprocess.run(
         [
