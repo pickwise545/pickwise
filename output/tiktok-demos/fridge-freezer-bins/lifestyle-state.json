@@ -3,9 +3,22 @@
   "note": "New still from run 49063062422; clips empty \u2014 next run should create videos only (reuse still_url).",
   "still_path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
   "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_8d4um1IXiEJLhKnHP9S8OacrLIVEBS1O/output.png",
-  "clips": [],
-  "single_clip_fallback": false,
-  "updated_at": "2026-12-13T03:45:21Z",
+  "clips": [
+    {
+      "index": 0,
+      "video_id": "task_nRS5sGVNNElH0c5fTtgaUrto41l25JkT",
+      "status": "completed",
+      "prompt": "Photorealistic vertical lifestyle clip of a person using the OXO Good Grips Fridge Organization Bin (8 \u00d7 14) inside an open modern refrigerator on a glass shelf. Keep product shape and clear plastic appearance faithful to the first-frame still. Soft lighting, no text, no watermark. ORIENTATION (mandatory): vertical 9:16 frame, camera upright, gravity down. Shelves, floors, and countertops must read horizontal; walls vertical. Show the product in normal use (Deli and cheese zones on standard fridge shelves) with its designed attitude (W 8.0 in, D 14.8 in, H 3.0 in) \u2014 never sideways, never rotated 90\u00b0, never mirrored onto its side. Hands and packaging labels should be readable with upright gravity. MOTION QUALITY (mandatory): keep the bin a rigid solid object \u2014 fixed proportions, opaque white Good Grips handle attached as a real 3D part on the short pull-out end (not a flat sticker). Hands stay anatomically stable with distinct fingers; do not melt into packaging. Grocery packs keep their printed shape; never warp, liquefy, or clip through the bin walls. Prefer slow, simple moves over fast complex ones. No morphing, no teleporting items. Clip 1: one slow continuous action \u2014 hands gently slide the empty bin forward on the glass shelf by the front handle, then place a single sealed grocery pack inside without deforming it.",
+      "path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-clip-1.mp4"
+    },
+    {
+      "index": 1,
+      "status": "skipped_queue_full",
+      "error": "Agnes video queue still full after 30 attempts / long-task budget: {'code': 'video_queue_full', 'message': 'video queue is full, please retry later (request id: 202612132237219872952078ADxopNA)', 'data': None}"
+    }
+  ],
+  "single_clip_fallback": true,
+  "updated_at": "2026-12-13T22:37:27Z",
   "prior_runs": [
     "49030958828",
     "49033300991",
