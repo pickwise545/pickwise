@@ -17,6 +17,9 @@ Verified against Agnes official docs + lcy362/agnes-video-generator:
 Defaults for PickWise lifestyle demos:
   - Compose product still into target room at 9:16 via image model
   - Animate 2 clips × ~8–10s (default 9s) via video Flash
+  - Orientation: prompts include orientation_contract (gravity + product use);
+    after download, ensure_clip_orientation scores still-MAD across identity /
+    transpose=1/2 and rotates only when the upright still clearly wins
   - Wait AGNES_CLIP_GAP_SECONDS (default 65) between clip creates
   - Poll slowly (AGNES_POLL_INTERVAL_START/MAX) with 429 Retry-After backoff
   - Persist resume state (still_url + video_ids) in lifestyle-state.json
@@ -109,17 +112,45 @@ def pages_image_url(image_rel: str) -> str:
     return f"{PAGES_BASE}/images/{rel}"
 
 
+def orientation_contract(guide: dict, product: dict) -> str:
+    """Tell the image/video model how gravity and framing must look for this SKU."""
+    space = infer_space(guide, product)
+    dims = product.get("dimensions") or {}
+    best = str(product.get("best_for") or "").strip()
+    fit = str(dims.get("notes") or guide.get("fit_notes") or "").strip()
+    w = dims.get("width_in")
+    d = dims.get("depth_in")
+    h = dims.get("height_in")
+    dim_bits = []
+    if w is not None:
+        dim_bits.append(f"W {w} in")
+    if d is not None:
+        dim_bits.append(f"D {d} in")
+    if h is not None:
+        dim_bits.append(f"H {h} in")
+    dim_s = ", ".join(dim_bits) if dim_bits else "manufacturer proportions"
+    use = best or fit or space
+    return (
+        "ORIENTATION (mandatory): vertical 9:16 frame, camera upright, gravity down. "
+        "Shelves, floors, and countertops must read horizontal; walls vertical. "
+        f"Show the product in normal use ({use}) with its designed attitude "
+        f"({dim_s}) — never sideways, never rotated 90°, never mirrored onto its side. "
+        "Hands and packaging labels should be readable with upright gravity."
+    )
+
+
 def build_composite_prompt(guide: dict, product: dict) -> str:
     brand = str(product.get("brand") or "").strip()
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
+    orient = orientation_contract(guide, product)
     return (
         f"Photorealistic vertical 9:16 product-in-context still. Place the "
         f"{brand} {name} from the reference photo {space}. Keep the product "
         f"shape, proportions, clear plastic material, color, and handle "
         f"faithful to the reference. A real person's hands are interacting "
         f"with it naturally (loading or arranging items). Soft home lighting, "
-        f"no text, no logos, no watermark, no price tags."
+        f"no text, no logos, no watermark, no price tags. {orient}"
     )
 
 
@@ -127,11 +158,12 @@ def build_clip_prompts(guide: dict, product: dict) -> list[str]:
     brand = str(product.get("brand") or "").strip()
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
+    orient = orientation_contract(guide, product)
     base = (
         f"Photorealistic vertical lifestyle clip of a person using the "
         f"{brand} {name} {space}. Keep product shape and clear plastic "
         f"appearance faithful to the first-frame still. Natural hand motion, "
-        f"soft lighting, no text, no watermark."
+        f"soft lighting, no text, no watermark. {orient}"
     )
     return [
         base
@@ -306,17 +338,7 @@ def _download(url: str, dest: Path) -> Path:
     return dest
 
 
-def fix_v25_portrait_rotation(clip: Path) -> Path:
-    """Optionally rotate Agnes clips that arrive as landscape only.
-
-    OXO fridge clip shipped from Agnes as upright 720×1282. Blind
-    transpose=2 (agnes-video-generator default) laid it on its side.
-    Only auto-rotate when width > height. Force with AGNES_V25_TRANSPOSE=1|2;
-    disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
-    """
-    if not FIX_PORTRAIT:
-        print("Portrait rotation fix disabled (AGNES_FIX_V25_PORTRAIT_ROTATION=0)")
-        return clip
+def _probe_wh(path: Path) -> tuple[int, int]:
     probe = subprocess.check_output(
         [
             "ffprobe",
@@ -328,31 +350,37 @@ def fix_v25_portrait_rotation(clip: Path) -> Path:
             "stream=width,height",
             "-of",
             "csv=p=0:s=x",
-            str(clip),
+            str(path),
         ],
         text=True,
     ).strip()
-    try:
-        w_s, h_s = probe.split("x", 1)
-        width, height = int(w_s), int(h_s)
-    except ValueError:
-        print(f"  clip size {probe}; could not parse — leaving rotation unchanged")
-        return clip
+    w_s, h_s = probe.split("x", 1)
+    return int(w_s), int(h_s)
 
-    forced = os.environ.get("AGNES_V25_TRANSPOSE", "").strip()
-    if forced in {"0", "off", "false", "no"}:
-        print(f"  clip size {probe}; AGNES_V25_TRANSPOSE={forced} — no rotate")
-        return clip
-    if forced in {"1", "2"}:
-        vf = f"transpose={forced}"
-        print(f"  clip size {probe}; forcing {vf} (AGNES_V25_TRANSPOSE)")
-    elif width > height:
-        vf = "transpose=2"
-        print(f"  clip size {probe}; landscape → applying {vf}")
-    else:
-        print(f"  clip size {probe}; already portrait — keeping upright (no transpose)")
-        return clip
 
+def _extract_frame(src: Path, dest: Path, *, vf: str | None = None, ss: float = 1.0) -> Path:
+    cmd = ["ffmpeg", "-y", "-ss", str(ss), "-i", str(src)]
+    if vf:
+        cmd += ["-vf", vf]
+    cmd += ["-frames:v", "1", str(dest)]
+    subprocess.run(cmd, check=True, capture_output=True)
+    return dest
+
+
+def _frame_still_mad(frame: Path, still: Path) -> float:
+    """Mean absolute difference after cover-fit (lower = closer to upright still)."""
+    from PIL import Image, ImageChops, ImageOps
+
+    ia = ImageOps.autocontrast(Image.open(frame).convert("L"))
+    ib = ImageOps.autocontrast(Image.open(still).convert("L"))
+    box = (120, 214)
+    ia = ImageOps.fit(ia, box, method=Image.Resampling.BILINEAR)
+    ib = ImageOps.fit(ib, box, method=Image.Resampling.BILINEAR)
+    data = list(ImageChops.difference(ia, ib).getdata())
+    return sum(data) / max(1, len(data))
+
+
+def _apply_vf(clip: Path, vf: str) -> Path:
     fixed = clip.with_name(clip.stem + "-rotated.mp4")
     subprocess.run(
         [
@@ -370,9 +398,113 @@ def fix_v25_portrait_rotation(clip: Path) -> Path:
             str(fixed),
         ],
         check=True,
+        capture_output=True,
     )
     shutil.move(fixed, clip)
     return clip
+
+
+def ensure_clip_orientation(
+    clip: Path,
+    *,
+    still_path: Path | None = None,
+    guide: dict | None = None,
+    product: dict | None = None,
+) -> Path:
+    """Post-download orientation check against product use + upright still.
+
+    1) Prompt contract already asked Agnes for upright gravity.
+    2) Compare mid-frame vs composed still across identity / transpose=1 / 2.
+    3) Apply the winning rotate when it clearly matches the still better, or
+       when the file is landscape and must become portrait for TikTok.
+    """
+    if not FIX_PORTRAIT:
+        print("Orientation check disabled (AGNES_FIX_V25_PORTRAIT_ROTATION=0)")
+        return clip
+
+    forced = os.environ.get("AGNES_V25_TRANSPOSE", "").strip()
+    try:
+        width, height = _probe_wh(clip)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  orientation probe failed ({exc}); leaving clip unchanged")
+        return clip
+    print(f"  orientation check: clip {width}x{height}")
+
+    if forced in {"0", "off", "false", "no"}:
+        print(f"  AGNES_V25_TRANSPOSE={forced} — skip auto-rotate")
+        return clip
+    if forced in {"1", "2"}:
+        print(f"  forcing transpose={forced} (AGNES_V25_TRANSPOSE)")
+        return _apply_vf(clip, f"transpose={forced}")
+
+    use = ""
+    if product or guide:
+        use = orientation_contract(guide or {}, product or {})
+        print(f"  product orientation brief: {use[:140]}…")
+
+    # Prefer matching the upright composite still when we have one.
+    min_improve = float(os.environ.get("AGNES_ORIENT_MIN_IMPROVE", "3.0"))
+    if still_path and still_path.exists() and still_path.stat().st_size > 1000:
+        tmp = clip.parent / f".orient-{clip.stem}"
+        tmp.mkdir(exist_ok=True)
+        try:
+            candidates: list[tuple[str, str | None]] = [
+                ("identity", None),
+                ("transpose=1", "transpose=1"),
+                ("transpose=2", "transpose=2"),
+            ]
+            scores: dict[str, float] = {}
+            for name, vf in candidates:
+                frame = tmp / f"{name}.png"
+                _extract_frame(clip, frame, vf=vf)
+                scores[name] = _frame_still_mad(frame, still_path)
+                print(f"    candidate {name}: still-MAD={scores[name]:.1f}")
+            best_name = min(scores, key=scores.get)
+            identity = scores["identity"]
+            best = scores[best_name]
+            improvement = identity - best
+            if best_name == "identity":
+                print("  orientation OK — matches upright still (no rotate)")
+            elif improvement >= min_improve or width > height:
+                print(
+                    f"  orientation fix → {best_name} "
+                    f"(MAD {identity:.1f} → {best:.1f}, Δ={improvement:.1f})"
+                )
+                assert best_name.startswith("transpose=")
+                _apply_vf(clip, best_name)
+            else:
+                print(
+                    f"  keeping identity — best was {best_name} but Δ={improvement:.1f} "
+                    f"< {min_improve}"
+                )
+        except Exception as exc:  # noqa: BLE001
+            print(f"  still-match orientation check failed ({exc}); using aspect fallback")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        try:
+            width, height = _probe_wh(clip)
+        except Exception:  # noqa: BLE001
+            return clip
+
+    if width > height:
+        print("  landscape after check → transpose=2 for TikTok portrait delivery")
+        _apply_vf(clip, "transpose=2")
+    else:
+        print(f"  final clip portrait {width}x{height}")
+    return clip
+
+
+def fix_v25_portrait_rotation(
+    clip: Path,
+    *,
+    still_path: Path | None = None,
+    guide: dict | None = None,
+    product: dict | None = None,
+) -> Path:
+    """Back-compat wrapper → ensure_clip_orientation."""
+    return ensure_clip_orientation(
+        clip, still_path=still_path, guide=guide, product=product
+    )
 
 
 def agnes_compose_scene(
@@ -490,7 +622,14 @@ def agnes_create_video(
         raise RuntimeError(f"Agnes video create failed HTTP {status}: {data}")
 
 
-def agnes_poll_video(video_id: str, dest: Path) -> Path:
+def agnes_poll_video(
+    video_id: str,
+    dest: Path,
+    *,
+    still_path: Path | None = None,
+    guide: dict | None = None,
+    product: dict | None = None,
+) -> Path:
     """Poll until completed. Slow cadence + 429 backoff; long per-clip timeout."""
     token = os.environ["AGNES_API_KEY"].strip()
     poll_url = (
@@ -538,7 +677,12 @@ def agnes_poll_video(video_id: str, dest: Path) -> Path:
             if not url:
                 raise RuntimeError(f"Agnes completed without url: {body}")
             _download(url, dest)
-            return fix_v25_portrait_rotation(dest)
+            return ensure_clip_orientation(
+                dest,
+                still_path=still_path,
+                guide=guide,
+                product=product,
+            )
         if status_s in {"failed", "error", "canceled", "cancelled"}:
             raise RuntimeError(f"Agnes generation failed: {body.get('error') or body}")
         # Soft exponential growth while pending; ease slightly once in_progress.
@@ -841,8 +985,18 @@ def generate_agnes_lifestyle(
             # Persist immediately so a killed job can reuse this task_id.
             save_lifestyle_state(out_dir, state)
 
+        orient_still = (
+            still_path
+            if still_path and still_path.exists()
+            else (local_still if local_still.exists() else None)
+        )
+        poll_kw = {
+            "still_path": orient_still,
+            "guide": guide,
+            "product": product,
+        }
         try:
-            agnes_poll_video(video_id, clip_path)
+            agnes_poll_video(video_id, clip_path, **poll_kw)
         except RuntimeError as exc:
             msg = str(exc).lower()
             # Stale resume id: clear and recreate once inside this same run.
@@ -880,6 +1034,8 @@ def generate_agnes_lifestyle(
                         composite_prompt=composite_prompt,
                     )
                     first_frame = still_url or product_url
+                    orient_still = still_path
+                    poll_kw["still_path"] = orient_still
                 try:
                     video_id = agnes_create_video(
                         prompt=prompt,
@@ -916,7 +1072,7 @@ def generate_agnes_lifestyle(
                     prompt=prompt,
                 )
                 save_lifestyle_state(out_dir, state)
-                agnes_poll_video(video_id, clip_path)
+                agnes_poll_video(video_id, clip_path, **poll_kw)
             else:
                 _upsert_clip_state(
                     state,
