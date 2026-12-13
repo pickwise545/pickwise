@@ -1,14 +1,17 @@
 {
   "version": 1,
-  "note": "Cleared for quality redo — fresh still + clips on next lifestyle run with force_fresh.",
-  "still_path": null,
-  "still_url": null,
+  "note": "New still from run 49063062422; clips empty \u2014 next run should create videos only (reuse still_url).",
+  "still_path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
+  "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_8d4um1IXiEJLhKnHP9S8OacrLIVEBS1O/output.png",
   "clips": [],
   "single_clip_fallback": false,
-  "updated_at": "2026-12-13T03:45:00Z",
+  "updated_at": "2026-12-13T03:45:21Z",
   "prior_runs": [
     "49030958828",
     "49033300991",
-    "49047369590"
-  ]
+    "49047369590",
+    "49063062422"
+  ],
+  "force_new_clips": false,
+  "source_run": "49063062422"
 }
