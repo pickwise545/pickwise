@@ -309,8 +309,10 @@ def _download(url: str, dest: Path) -> Path:
 def fix_v25_portrait_rotation(clip: Path) -> Path:
     """Mirror AGNES_FIX_V25_PORTRAIT_ROTATION from agnes-video-generator.
 
-    Upstream Flash 9:16 can return a portrait container with sideways pixels.
-    Opt-in transpose=2; disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
+    Flash often returns a portrait-sized container with sideways pixels.
+    transpose=2 un-rotates that into upright landscape, which we then
+    cover-crop into 9:16. Override direction with AGNES_V25_TRANSPOSE=1|2,
+    or disable with AGNES_FIX_V25_PORTRAIT_ROTATION=0.
     """
     if not FIX_PORTRAIT:
         print("Portrait rotation fix disabled (AGNES_FIX_V25_PORTRAIT_ROTATION=0)")
@@ -330,7 +332,12 @@ def fix_v25_portrait_rotation(clip: Path) -> Path:
         ],
         text=True,
     ).strip()
-    print(f"  clip size {probe}; applying transpose=2 (V25 portrait fix)")
+    forced = os.environ.get("AGNES_V25_TRANSPOSE", "2").strip() or "2"
+    if forced not in {"1", "2"}:
+        print(f"  clip size {probe}; AGNES_V25_TRANSPOSE={forced!r} invalid — using 2")
+        forced = "2"
+    vf = f"transpose={forced}"
+    print(f"  clip size {probe}; applying {vf} (V25 portrait fix)")
     fixed = clip.with_name(clip.stem + "-rotated.mp4")
     subprocess.run(
         [
@@ -339,7 +346,7 @@ def fix_v25_portrait_rotation(clip: Path) -> Path:
             "-i",
             str(clip),
             "-vf",
-            "transpose=2",
+            vf,
             "-c:v",
             "libx264",
             "-pix_fmt",
