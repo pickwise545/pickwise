@@ -139,18 +139,34 @@ def orientation_contract(guide: dict, product: dict) -> str:
     )
 
 
+def motion_quality_contract() -> str:
+    """Anti-morph / rigid-product rules for Agnes video (and still hands)."""
+    return (
+        "MOTION QUALITY (mandatory): keep the bin a rigid solid object — "
+        "fixed proportions, opaque white Good Grips handle attached as a "
+        "real 3D part on the short pull-out end (not a flat sticker). "
+        "Hands stay anatomically stable with distinct fingers; do not melt "
+        "into packaging. Grocery packs keep their printed shape; never warp, "
+        "liquefy, or clip through the bin walls. Prefer slow, simple moves "
+        "over fast complex ones. No morphing, no teleporting items."
+    )
+
+
 def build_composite_prompt(guide: dict, product: dict) -> str:
     brand = str(product.get("brand") or "").strip()
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
     orient = orientation_contract(guide, product)
+    quality = motion_quality_contract()
     return (
         f"Photorealistic vertical 9:16 product-in-context still. Place the "
         f"{brand} {name} from the reference photo {space}. Keep the product "
         f"shape, proportions, clear plastic material, color, and handle "
-        f"faithful to the reference. A real person's hands are interacting "
-        f"with it naturally (loading or arranging items). Soft home lighting, "
-        f"no text, no logos, no watermark, no price tags. {orient}"
+        f"faithful to the reference — handle faces forward on the short end "
+        f"like a drawer pull. A real person's hands are interacting with it "
+        f"naturally (steady grip, loading or arranging items). Soft home "
+        f"lighting, no text, no logos, no watermark, no price tags. "
+        f"{orient} {quality}"
     )
 
 
@@ -159,19 +175,22 @@ def build_clip_prompts(guide: dict, product: dict) -> list[str]:
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
     orient = orientation_contract(guide, product)
+    quality = motion_quality_contract()
     base = (
         f"Photorealistic vertical lifestyle clip of a person using the "
         f"{brand} {name} {space}. Keep product shape and clear plastic "
-        f"appearance faithful to the first-frame still. Natural hand motion, "
-        f"soft lighting, no text, no watermark. {orient}"
+        f"appearance faithful to the first-frame still. Soft lighting, "
+        f"no text, no watermark. {orient} {quality}"
     )
     return [
         base
-        + " Clip 1: hands slide the bin onto the shelf and begin loading "
-        "packaged groceries into it.",
+        + " Clip 1: one slow continuous action — hands gently slide the "
+        "empty bin forward on the glass shelf by the front handle, then "
+        "place a single sealed grocery pack inside without deforming it.",
         base
-        + " Clip 2: hands finish arranging items in the bin and gently push "
-        "it back on the glass shelf.",
+        + " Clip 2: one slow continuous action — hands neatly settle the "
+        "pack in the bin, then push the bin straight back on the shelf "
+        "by the handle; bin stays rigid the whole time.",
     ]
 
 
@@ -876,6 +895,33 @@ def generate_agnes_lifestyle(
     product_url = pages_image_url(image_rel)
     composite_prompt = build_composite_prompt(guide, product)
     state = load_lifestyle_state(out_dir)
+    force_new_clips = os.environ.get("AGNES_FORCE_NEW_CLIPS", "").strip() in {
+        "1",
+        "true",
+        "True",
+        "yes",
+    }
+    # Recompose at most once per generate call even if FORCE_RECOMPOSE stays set.
+    need_recompose = os.environ.get("AGNES_FORCE_RECOMPOSE", "").strip() in {
+        "1",
+        "true",
+        "True",
+        "yes",
+    }
+    if force_new_clips:
+        print(
+            "AGNES_FORCE_NEW_CLIPS=1 — discarding saved video_ids and "
+            "local lifestyle-clip-*.mp4 so Agnes creates fresh motion"
+        )
+        for old in out_dir.glob("lifestyle-clip-*.mp4"):
+            old.unlink(missing_ok=True)
+        for raw in (out_dir / "lifestyle-raw.mp4",):
+            raw.unlink(missing_ok=True)
+        state["clips"] = []
+        state["single_clip_fallback"] = False
+        state["force_new_clips"] = True
+        state["note"] = "Fresh clip create requested (AGNES_FORCE_NEW_CLIPS)"
+        save_lifestyle_state(out_dir, state)
     if state.get("source_run") or state.get("clips"):
         print(
             f"Loaded resume state ({STATE_FILENAME}): "
@@ -888,7 +934,12 @@ def generate_agnes_lifestyle(
     still_path: Path | None = None
     still_url = str(state.get("still_url") or "").strip()
     local_still = out_dir / "lifestyle-still.jpg"
-    if local_still.exists() and local_still.stat().st_size > 1000 and still_url:
+    if (
+        not force_new_clips
+        and local_still.exists()
+        and local_still.stat().st_size > 1000
+        and still_url
+    ):
         still_path = local_still
         print(f"Resume still ready → {local_still.relative_to(ROOT)}")
     first_frame = still_url or product_url
@@ -896,7 +947,11 @@ def generate_agnes_lifestyle(
     single_clip_fallback = False
     for idx, prompt in enumerate(clip_prompts):
         clip_path = out_dir / f"lifestyle-clip-{idx + 1}.mp4"
-        if clip_path.exists() and clip_path.stat().st_size > 1000:
+        if (
+            not force_new_clips
+            and clip_path.exists()
+            and clip_path.stat().st_size > 1000
+        ):
             if clip_path not in clips:
                 clips.append(clip_path)
             _upsert_clip_state(
@@ -909,7 +964,7 @@ def generate_agnes_lifestyle(
             continue
 
         row = _clip_state(state, idx) or {}
-        video_id = str(row.get("video_id") or "").strip()
+        video_id = "" if force_new_clips else str(row.get("video_id") or "").strip()
         resumed = bool(video_id)
         if resumed:
             print(
@@ -920,8 +975,8 @@ def generate_agnes_lifestyle(
             if idx > 0:
                 print(f"Waiting {CLIP_GAP_SECONDS}s between clip creates…")
                 time.sleep(CLIP_GAP_SECONDS)
-            # Prefer saved still_url — never recompose when we already have one.
-            if still_url:
+            # Prefer saved still_url unless we still owe a forced recompose.
+            if still_url and not need_recompose:
                 print("Reusing saved still_url for keyframe (no recompose)")
                 first_frame = still_url
                 if not (local_still.exists() and local_still.stat().st_size > 1000):
@@ -933,12 +988,17 @@ def generate_agnes_lifestyle(
                     except Exception as exc:  # noqa: BLE001
                         print(f"  warn: could not cache still_url locally: {exc}")
             else:
+                if need_recompose:
+                    print("AGNES_FORCE_RECOMPOSE=1 — composing a fresh still")
+                    # Ensure _ensure_composite_still does not reuse disk/url.
+                    os.environ["AGNES_FORCE_RECOMPOSE"] = "1"
                 still_path, still_url, state = _ensure_composite_still(
                     out_dir=out_dir,
                     state=state,
                     product_url=product_url,
                     composite_prompt=composite_prompt,
                 )
+                need_recompose = False
                 first_frame = still_url or product_url
                 if not still_url:
                     print(

@@ -1,27 +1,14 @@
 {
   "version": 1,
-  "source_run": "49033300991",
-  "note": "Ready for approved run: re-download clip1 via video_id, reuse still_url, create clip2 only; on queue-full after retries assemble single-clip from clip1.",
-  "still_path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
-  "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_bLM6U2gdXdX8AKCnVl9mei1Iu2A5Jkwz/output.png",
-  "clips": [
-    {
-      "index": 0,
-      "video_id": "task_kb6qtz3cgfbBQteoY1GWZSD139kmZl9q",
-      "status": "completed",
-      "prompt": "resume from failed run 49030958828",
-      "path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-clip-1.mp4"
-    },
-    {
-      "index": 1,
-      "status": "skipped_queue_full",
-      "error": "Agnes video queue still full after 30 attempts / long-task budget: {'code': 'video_queue_full', 'message': 'video queue is full, please retry later (request id: 20261213010931964623184Oz83zgDl)', 'data': None}"
-    }
-  ],
-  "updated_at": "2026-12-13T01:09:35Z",
+  "note": "Cleared for quality redo — fresh still + clips on next lifestyle run with force_fresh.",
+  "still_path": null,
+  "still_url": null,
+  "clips": [],
+  "single_clip_fallback": false,
+  "updated_at": "2026-12-13T03:45:00Z",
   "prior_runs": [
     "49030958828",
-    "49033300991"
-  ],
-  "single_clip_fallback": true
+    "49033300991",
+    "49047369590"
+  ]
 }

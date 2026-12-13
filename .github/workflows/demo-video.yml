@@ -27,6 +27,11 @@ on:
           - ffmpeg
           - replicate
         default: lifestyle
+      force_fresh:
+        description: "Ignore resume still/clips; recompose still and create new Agnes videos"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -85,6 +90,8 @@ jobs:
           AGNES_POLL_TIMEOUT_MINUTES: "60"
           AGNES_POLL_INTERVAL_START: "15"
           AGNES_POLL_INTERVAL_MAX: "90"
+          AGNES_FORCE_RECOMPOSE: ${{ inputs.force_fresh && '1' || '0' }}
+          AGNES_FORCE_NEW_CLIPS: ${{ inputs.force_fresh && '1' || '0' }}
         run: |
           set -euo pipefail
           backend="${{ inputs.backend }}"
@@ -92,6 +99,9 @@ jobs:
             echo "::error::backend=replicate needs repository secret REPLICATE_API_TOKEN (paid opt-in)."
             echo "Use backend=lifestyle (default) — Agnes if AGNES_API_KEY set, else HF Spaces."
             exit 2
+          fi
+          if [ "${{ inputs.force_fresh }}" = "true" ]; then
+            echo "force_fresh=true → AGNES_FORCE_RECOMPOSE=1 AGNES_FORCE_NEW_CLIPS=1"
           fi
           python3 agents/generate_demo_video.py \
             --slug "${{ inputs.slug }}" \
