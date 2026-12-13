@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_run": "49033300991",
-  "note": "Recovered from Actions artifact of run 49033300991. Clip 1 completed (task_kb6qtz3cgfbBQteoY1GWZSD139kmZl9q) but mp4 was not uploaded; next run should re-poll that video_id to re-download. still_url is live CDN. Clip 2 never accepted (video_queue_full \u00d730).",
+  "note": "Ready for approved run: re-download clip1 via video_id, reuse still_url, create clip2 only; on queue-full after retries assemble single-clip from clip1.",
   "still_path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
   "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_bLM6U2gdXdX8AKCnVl9mei1Iu2A5Jkwz/output.png",
   "clips": [

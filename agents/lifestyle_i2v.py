@@ -726,6 +726,7 @@ def generate_agnes_lifestyle(
         print(f"Resume still ready → {local_still.relative_to(ROOT)}")
     first_frame = still_url or product_url
 
+    single_clip_fallback = False
     for idx, prompt in enumerate(clip_prompts):
         clip_path = out_dir / f"lifestyle-clip-{idx + 1}.mp4"
         if clip_path.exists() and clip_path.stat().st_size > 1000:
@@ -744,13 +745,27 @@ def generate_agnes_lifestyle(
         video_id = str(row.get("video_id") or "").strip()
         resumed = bool(video_id)
         if resumed:
-            print(f"Resuming clip {idx + 1} via saved video_id={video_id}")
+            print(
+                f"Resuming clip {idx + 1} via saved video_id={video_id}"
+                + (" (re-download)" if row.get("status") == "completed" else "")
+            )
         else:
             if idx > 0:
                 print(f"Waiting {CLIP_GAP_SECONDS}s between clip creates…")
                 time.sleep(CLIP_GAP_SECONDS)
-            # Ensure we have a keyframe URL before creating a new task.
-            if not still_url:
+            # Prefer saved still_url — never recompose when we already have one.
+            if still_url:
+                print("Reusing saved still_url for keyframe (no recompose)")
+                first_frame = still_url
+                if not (local_still.exists() and local_still.stat().st_size > 1000):
+                    try:
+                        _download(still_url, local_still)
+                        still_path = local_still
+                        state["still_path"] = str(local_still.relative_to(ROOT))
+                        save_lifestyle_state(out_dir, state)
+                    except Exception as exc:  # noqa: BLE001
+                        print(f"  warn: could not cache still_url locally: {exc}")
+            else:
                 still_path, still_url, state = _ensure_composite_still(
                     out_dir=out_dir,
                     state=state,
@@ -758,11 +773,41 @@ def generate_agnes_lifestyle(
                     composite_prompt=composite_prompt,
                 )
                 first_frame = still_url or product_url
-            video_id = agnes_create_video(
-                prompt=prompt,
-                first_frame_url=first_frame,
-                seconds=CLIP_SECONDS,
-            )
+                if not still_url:
+                    print(
+                        "  warning: composed still has no public URL; "
+                        "video keyframe falls back to manufacturer Pages URL"
+                    )
+            try:
+                video_id = agnes_create_video(
+                    prompt=prompt,
+                    first_frame_url=first_frame,
+                    seconds=CLIP_SECONDS,
+                )
+            except RuntimeError as exc:
+                err = str(exc).lower()
+                # After retries, if we already have clip(s), ship a single-clip cut.
+                if clips and (
+                    "queue" in err
+                    or "video_queue_full" in err
+                    or "busy" in err
+                ):
+                    print(
+                        f"  clip {idx + 1} create still rejected after retries "
+                        f"({exc}); falling back to single-clip cut from "
+                        f"{len(clips)} finished clip(s) — no further creates"
+                    )
+                    _upsert_clip_state(
+                        state,
+                        idx,
+                        status="skipped_queue_full",
+                        error=str(exc),
+                    )
+                    state["single_clip_fallback"] = True
+                    save_lifestyle_state(out_dir, state)
+                    single_clip_fallback = True
+                    break
+                raise
             _upsert_clip_state(
                 state,
                 idx,
@@ -783,14 +828,28 @@ def generate_agnes_lifestyle(
                 or "not found" in msg
                 or "404" in msg
                 or "invalid" in msg
+                or "timed out" in msg
             ):
+                # Timed-out completed tasks are rare; only recreate when id is dead.
+                if "timed out" in msg:
+                    _upsert_clip_state(
+                        state,
+                        idx,
+                        video_id=video_id,
+                        status="error",
+                        error=str(exc),
+                    )
+                    save_lifestyle_state(out_dir, state)
+                    raise
                 print(
                     f"  resume video_id unusable ({exc}); "
                     "clearing id and creating a fresh task once"
                 )
                 _upsert_clip_state(state, idx, video_id="", status="retry_create")
                 save_lifestyle_state(out_dir, state)
-                if not still_url:
+                if still_url:
+                    first_frame = still_url
+                else:
                     still_path, still_url, state = _ensure_composite_still(
                         out_dir=out_dir,
                         state=state,
@@ -798,11 +857,34 @@ def generate_agnes_lifestyle(
                         composite_prompt=composite_prompt,
                     )
                     first_frame = still_url or product_url
-                video_id = agnes_create_video(
-                    prompt=prompt,
-                    first_frame_url=first_frame,
-                    seconds=CLIP_SECONDS,
-                )
+                try:
+                    video_id = agnes_create_video(
+                        prompt=prompt,
+                        first_frame_url=first_frame,
+                        seconds=CLIP_SECONDS,
+                    )
+                except RuntimeError as create_exc:
+                    cerr = str(create_exc).lower()
+                    if clips and (
+                        "queue" in cerr
+                        or "video_queue_full" in cerr
+                        or "busy" in cerr
+                    ):
+                        print(
+                            f"  recreate blocked by full queue; "
+                            f"falling back to single-clip cut from {len(clips)} clip(s)"
+                        )
+                        _upsert_clip_state(
+                            state,
+                            idx,
+                            status="skipped_queue_full",
+                            error=str(create_exc),
+                        )
+                        state["single_clip_fallback"] = True
+                        save_lifestyle_state(out_dir, state)
+                        single_clip_fallback = True
+                        break
+                    raise
                 _upsert_clip_state(
                     state,
                     idx,
@@ -833,8 +915,20 @@ def generate_agnes_lifestyle(
         save_lifestyle_state(out_dir, state)
         clips.append(clip_path)
 
+    if not clips:
+        raise RuntimeError("Agnes lifestyle produced no clips to assemble")
+
+    if single_clip_fallback or len(clips) == 1:
+        print(
+            f"Assembling {'single-clip fallback' if single_clip_fallback else 'single clip'} "
+            f"from {clips[0].name} (Remotion/voiceover still applied downstream)"
+        )
+
     joined = out_dir / "lifestyle-joined.mp4"
-    concat_clips(clips, joined)
+    if len(clips) == 1:
+        shutil.copyfile(clips[0], joined)
+    else:
+        concat_clips(clips, joined)
     padded = out_dir / "lifestyle-raw.mp4"
     scale_pad_1080x1920(joined, padded)
 
@@ -855,6 +949,7 @@ def generate_agnes_lifestyle(
         "poll_timeout_minutes": POLL_TIMEOUT_MINUTES,
         "poll_interval_start": POLL_INTERVAL_START,
         "poll_interval_max": POLL_INTERVAL_MAX,
+        "single_clip_fallback": bool(state.get("single_clip_fallback") or single_clip_fallback),
         "composite_prompt": composite_prompt,
         "clip_prompts": clip_prompts,
         "source_image": image_rel,
@@ -863,7 +958,7 @@ def generate_agnes_lifestyle(
         "resume_state": STATE_FILENAME,
         "video_ids": [
             (_clip_state(state, i) or {}).get("video_id")
-            for i in range(len(clips))
+            for i in range(max(len(clips), len(state.get("clips") or [])))
         ],
         "raw_clip": str(padded.relative_to(ROOT)),
     }
