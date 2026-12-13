@@ -1301,14 +1301,27 @@ def generate_lifestyle_clip(
         except Exception as exc:  # noqa: BLE001
             print(f"  Agnes pipeline failed — {exc}")
             errors.append(f"agnes: {exc}")
-            # Do not burn HF quota after an Agnes hard failure (invalid request, etc.).
-            if prefer == "agnes" or os.environ.get("AGNES_API_KEY", "").strip():
+            allow_hf = os.environ.get("AGNES_ALLOW_HF_FALLBACK", "").strip() in {
+                "1",
+                "true",
+                "True",
+                "yes",
+            }
+            # Default: don't burn HF after Agnes errors while the key is set.
+            # Opt-in AGNES_ALLOW_HF_FALLBACK=1 → try free HF Wan/LTX motion.
+            if prefer == "agnes":
                 raise RuntimeError(
-                    "Agnes lifestyle failed (not falling back to HF while AGNES_API_KEY "
-                    f"is set):\n{exc}"
+                    f"Agnes lifestyle failed (prefer=agnes):\n{exc}"
                 ) from exc
+            if os.environ.get("AGNES_API_KEY", "").strip() and not allow_hf:
+                raise RuntimeError(
+                    "Agnes lifestyle failed (not falling back to HF while "
+                    "AGNES_API_KEY is set; set AGNES_ALLOW_HF_FALLBACK=1 to "
+                    f"try free HF motion):\n{exc}"
+                ) from exc
+            print("  AGNES_ALLOW_HF_FALLBACK=1 — continuing to HF Wan/LTX")
 
-    # HF single-clip fallback (only when Agnes key is absent)
+    # HF single-clip path (prefer=hf, or fallback when Agnes key absent / allowed)
     prompt = build_clip_prompts(guide, product)[0]
     for name, fn in (
         ("hf_wan", generate_hf_wan),

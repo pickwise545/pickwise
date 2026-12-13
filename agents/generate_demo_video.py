@@ -606,12 +606,24 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
         from lifestyle_i2v import generate_edge_tts, mux_voiceover
 
         raw = out_dir / "lifestyle-raw.mp4"
+        # Prefer Agnes composite still for HF/I2V when present (better keyframe).
+        lifestyle_still = out_dir / "lifestyle-still.jpg"
+        i2v_image = (
+            lifestyle_still
+            if lifestyle_still.exists() and lifestyle_still.stat().st_size > 1000
+            else src_image
+        )
+        prefer = (
+            os.environ.get("DEMO_LIFESTYLE_PROVIDER", "").strip().lower() or "auto"
+        )
+        if prefer not in {"auto", "agnes", "hf"}:
+            prefer = "auto"
         clip, provider, prompt = generate_lifestyle_clip(
             guide=guide,
             product=product,
-            local_image=src_image,
+            local_image=i2v_image,
             dest=raw,
-            prefer="auto",
+            prefer=prefer,
         )
         # Agnes path already writes lifestyle-meta.json; refresh summary fields.
         existing = {}

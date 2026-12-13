@@ -32,6 +32,15 @@ on:
         required: false
         type: boolean
         default: false
+      lifestyle_provider:
+        description: "auto (Agnes then stop), agnes, or hf (free HF Wan/LTX motion now)"
+        required: false
+        type: choice
+        options:
+          - auto
+          - agnes
+          - hf
+        default: auto
 
 permissions:
   contents: write
@@ -92,6 +101,8 @@ jobs:
           AGNES_POLL_INTERVAL_MAX: "90"
           AGNES_FORCE_RECOMPOSE: ${{ inputs.force_fresh && '1' || '0' }}
           AGNES_FORCE_NEW_CLIPS: ${{ inputs.force_fresh && '1' || '0' }}
+          DEMO_LIFESTYLE_PROVIDER: ${{ inputs.lifestyle_provider }}
+          AGNES_ALLOW_HF_FALLBACK: ${{ inputs.lifestyle_provider == 'hf' && '1' || '0' }}
         run: |
           set -euo pipefail
           backend="${{ inputs.backend }}"
