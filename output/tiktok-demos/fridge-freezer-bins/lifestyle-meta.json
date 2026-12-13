@@ -1,0 +1,30 @@
+{
+  "provider": "agnes",
+  "image_model": "agnes-image-2.5-flash",
+  "video_model": "agnes-video-2.5-flash",
+  "clip_seconds": "9",
+  "clip_count": 1,
+  "clip_gap_seconds": 65.0,
+  "fix_portrait_rotation": true,
+  "long_task": true,
+  "long_task_minutes": 60,
+  "poll_timeout_minutes": 60,
+  "poll_interval_start": 15.0,
+  "poll_interval_max": 90.0,
+  "single_clip_fallback": true,
+  "composite_prompt": "Photorealistic vertical 9:16 product-in-context still. Place the OXO Good Grips Fridge Organization Bin (8 \u00d7 14) from the reference photo inside an open modern refrigerator on a glass shelf. Keep the product shape, proportions, clear plastic material, color, and handle faithful to the reference. A real person's hands are interacting with it naturally (loading or arranging items). Soft home lighting, no text, no logos, no watermark, no price tags.",
+  "clip_prompts": [
+    "Photorealistic vertical lifestyle clip of a person using the OXO Good Grips Fridge Organization Bin (8 \u00d7 14) inside an open modern refrigerator on a glass shelf. Keep product shape and clear plastic appearance faithful to the first-frame still. Natural hand motion, soft lighting, no text, no watermark. Clip 1: hands slide the bin onto the shelf and begin loading packaged groceries into it.",
+    "Photorealistic vertical lifestyle clip of a person using the OXO Good Grips Fridge Organization Bin (8 \u00d7 14) inside an open modern refrigerator on a glass shelf. Keep product shape and clear plastic appearance faithful to the first-frame still. Natural hand motion, soft lighting, no text, no watermark. Clip 2: hands finish arranging items in the bin and gently push it back on the glass shelf."
+  ],
+  "source_image": "images/products/oxo-good-grips-fridge-organization-bin-8-14.jpg",
+  "still": "output/tiktok-demos/fridge-freezer-bins/lifestyle-still.jpg",
+  "still_url": "https://platform-outputs.agnes-ai.space/images/i2i/task_bLM6U2gdXdX8AKCnVl9mei1Iu2A5Jkwz/output.png",
+  "resume_state": "lifestyle-state.json",
+  "video_ids": [
+    "task_kb6qtz3cgfbBQteoY1GWZSD139kmZl9q",
+    null
+  ],
+  "raw_clip": "output/tiktok-demos/fridge-freezer-bins/lifestyle-raw.mp4",
+  "prompt": "Photorealistic vertical 9:16 product-in-context still. Place the OXO Good Grips Fridge Organization Bin (8 \u00d7 14) from the reference photo inside an open modern refrigerator on a glass shelf. Keep the product shape, proportions, clear plastic material, color, and handle faithful to the reference. A real person's hands are interacting with it naturally (loading or arranging items). Soft home lighting, no text, no logos, no watermark, no price tags."
+}

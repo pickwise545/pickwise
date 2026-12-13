@@ -11,11 +11,17 @@
       "status": "completed",
       "prompt": "resume from failed run 49030958828",
       "path": "output/tiktok-demos/fridge-freezer-bins/lifestyle-clip-1.mp4"
+    },
+    {
+      "index": 1,
+      "status": "skipped_queue_full",
+      "error": "Agnes video queue still full after 30 attempts / long-task budget: {'code': 'video_queue_full', 'message': 'video queue is full, please retry later (request id: 20261213010931964623184Oz83zgDl)', 'data': None}"
     }
   ],
-  "updated_at": "2026-12-12T22:18:51Z",
+  "updated_at": "2026-12-13T01:09:35Z",
   "prior_runs": [
     "49030958828",
     "49033300991"
-  ]
+  ],
+  "single_clip_fallback": true
 }
