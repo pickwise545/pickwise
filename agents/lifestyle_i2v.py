@@ -555,9 +555,10 @@ def concat_clips(clips: list[Path], dest: Path) -> Path:
 
 
 def scale_pad_1080x1920(src: Path, dest: Path) -> Path:
+    """Fit into 1080×1920 with cover-crop (fills frame; no letterbox bars)."""
     vf = (
-        "scale=1080:1920:force_original_aspect_ratio=decrease,"
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0f172a"
+        "scale=1080:1920:force_original_aspect_ratio=increase,"
+        "crop=1080:1920"
     )
     subprocess.run(
         [

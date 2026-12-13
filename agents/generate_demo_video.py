@@ -282,12 +282,14 @@ def build_local_ken_burns(
 
 
 def burn_disclaimer_ffmpeg(src_mp4: Path, dest_mp4: Path) -> Path:
-    """Re-encode with drawtext disclaimer (used for Replicate raw clips)."""
+    """Re-encode with drawtext disclaimer (used when Remotion is unavailable)."""
     require_ffmpeg()
     text = DISCLAIMER.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    # Cover-crop into 9:16 so landscape Agnes clips (post V25 transpose) fill
+    # the frame instead of letterboxing into navy/cream bars.
     filter_complex = (
-        f"scale=1080:1920:force_original_aspect_ratio=decrease,"
-        f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0xf8fafc,"
+        f"scale=1080:1920:force_original_aspect_ratio=increase,"
+        f"crop=1080:1920,"
         f"drawtext=text='{text}':fontsize=28:fontcolor=white:"
         f"borderw=3:bordercolor=black@0.65:x=(w-text_w)/2:y=h-140"
     )
@@ -488,12 +490,30 @@ def probe_duration_sec(path: Path) -> float:
         return 4.0
 
 
+def stage_lifestyle_clip_for_remotion(lifestyle_clip: Path, *, slug: str) -> str:
+    """Copy clip into site public/ so Remotion staticFile can serve it.
+
+    remotion.config.ts sets publicDir to ../public. Absolute disk paths are
+    requested as http://localhost:3000/absolute/path and 404.
+    """
+    public_clips = ROOT / "public" / "demo-clips"
+    public_clips.mkdir(parents=True, exist_ok=True)
+    safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in slug).strip("-") or "demo"
+    dest = public_clips / f"{safe}-lifestyle.mp4"
+    if lifestyle_clip.resolve() != dest.resolve():
+        shutil.copyfile(lifestyle_clip, dest)
+    rel = f"demo-clips/{dest.name}"
+    print(f"Staged lifestyle clip for Remotion staticFile → public/{rel}")
+    return rel
+
+
 def build_remotion_props(
     guide: dict,
     product: dict,
     image_rel: str,
     *,
     lifestyle_clip: Path | None = None,
+    slug: str | None = None,
 ) -> dict:
     dims = product.get("dimensions") or {}
     tier = str(product.get("price_tier") or "mid").strip().lower()
@@ -503,7 +523,9 @@ def build_remotion_props(
     duration_frames = 240
     clip_src = ""
     if lifestyle_clip and lifestyle_clip.exists():
-        clip_src = str(lifestyle_clip.resolve())
+        clip_src = stage_lifestyle_clip_for_remotion(
+            lifestyle_clip, slug=slug or guide.get("slug") or "demo"
+        )
         duration_frames = max(60, min(360, int(round(probe_duration_sec(lifestyle_clip) * 30))))
     return {
         "brand": str(product.get("brand") or ""),
@@ -609,7 +631,7 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
         meta_path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
         print(f"Lifestyle provider: {provider}")
         props = build_remotion_props(
-            guide, product, image_rel, lifestyle_clip=clip
+            guide, product, image_rel, lifestyle_clip=clip, slug=slug
         )
         silent = out_dir / "demo-silent.mp4"
         try:

@@ -29,6 +29,8 @@ output/tiktok-demos/**/concat-list.txt
 output/tiktok-demos/**/reference-1080x1920.jpg
 output/tiktok-demos/**/remotion-props.json
 remotion/out/
+# Staged Remotion inputs (copied from lifestyle clips for staticFile)
+public/demo-clips/
 
 # Editor directories and files
 .vscode/*

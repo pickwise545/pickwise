@@ -58,6 +58,14 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const hasLifestyle = Boolean(lifestyleClipSrc && lifestyleClipSrc.trim());
+  // Remotion serves site public/ (see remotion.config.ts). Prefer staticFile
+  // paths like demo-clips/….mp4 — absolute disk paths 404 on the studio server.
+  const lifestyleSrc = (() => {
+    const raw = (lifestyleClipSrc || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) return raw;
+    return staticFile(raw.replace(/^\//, ''));
+  })();
 
   const titleIn = spring({frame, fps, config: {damping: 18, stiffness: 90}});
   const badgeIn = spring({
@@ -117,7 +125,7 @@ export const ProductDemo: React.FC<ProductDemoProps> = ({
         <>
           <AbsoluteFill>
             <OffthreadVideo
-              src={lifestyleClipSrc}
+              src={lifestyleSrc}
               style={{
                 width: '100%',
                 height: '100%',
