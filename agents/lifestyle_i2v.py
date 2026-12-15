@@ -789,7 +789,8 @@ def generate_edge_tts(text: str, dest: Path) -> Path:
         ) from exc
 
     voice = os.environ.get("EDGE_TTS_VOICE", "en-US-JennyNeural")
-    # Strip hashtags / affiliate comments for speech
+    # Strip hashtags / affiliate comments / AI disclaimer for speech.
+    # On-screen burn-in + caption still carry the AI disclosure; TikTok label at post.
     spoken_lines = []
     for line in text.splitlines():
         s = line.strip()
@@ -797,10 +798,15 @@ def generate_edge_tts(text: str, dest: Path) -> Path:
             continue
         if s.startswith("Follow @"):
             continue
+        low = s.lower()
+        if "ai-generated" in low or "not real footage" in low:
+            continue
+        if low.startswith("ai-generated visualization"):
+            continue
         spoken_lines.append(s)
     spoken = ". ".join(spoken_lines[:6])
     if not spoken:
-        spoken = "PickWise AI product demo. AI-generated visualization."
+        spoken = "PickWise product demo."
 
     async def _run() -> None:
         import edge_tts

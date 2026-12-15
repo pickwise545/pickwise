@@ -450,6 +450,34 @@ def build_caption(guide: dict, product: dict) -> str:
     return "\n".join(cleaned).strip() + "\n"
 
 
+def build_voiceover_script(guide: dict, product: dict) -> str:
+    """Product-led speech only — no spoken AI disclaimer (on-screen + caption keep it)."""
+    brand = str(product.get("brand") or "").strip()
+    name = str(product.get("name") or "").strip()
+    # Prefer a short spoken name (drop long parentheticals for TTS timing).
+    short_name = name.split("(")[0].strip() or name
+    dims = product.get("dimensions") or {}
+    tier = str(product.get("price_tier") or "").strip().lower()
+    tier_s = {"budget": "Budget", "mid": "Mid", "premium": "Premium"}.get(tier, "")
+    fit = str(dims.get("notes") or "").strip()
+    bits = [f"{brand} {short_name}".strip()]
+    if tier_s:
+        bits.append(f"{tier_s} tier")
+    w, d, h = dims.get("width_in"), dims.get("depth_in"), dims.get("height_in")
+    dim_parts = []
+    if w is not None:
+        dim_parts.append(f"{w} inches wide")
+    if d is not None:
+        dim_parts.append(f"{d} deep")
+    if h is not None:
+        dim_parts.append(f"{h} high")
+    if dim_parts:
+        bits.append(", ".join(dim_parts))
+    if fit:
+        bits.append(fit.rstrip("."))
+    return ". ".join(bits) + "."
+
+
 def resolve_backend(cli_backend: str | None) -> str:
     raw = (
         cli_backend or os.environ.get("DEMO_VIDEO_BACKEND", "") or "lifestyle"
@@ -655,11 +683,12 @@ def generate(slug: str, product_query: str | None, backend: str) -> Path:
                 file=sys.stderr,
             )
             burn_disclaimer_ffmpeg(clip, silent)
-        # edge-tts voiceover (caption text, no $ / no #ad block)
+        # Caption keeps AI disclosure for posting; VO is product-led only.
         caption_draft = build_caption(guide, product)
+        (out_dir / "caption.txt").write_text(caption_draft, encoding="utf-8")
         voice = out_dir / "voiceover.mp3"
         try:
-            generate_edge_tts(caption_draft, voice)
+            generate_edge_tts(build_voiceover_script(guide, product), voice)
             mux_voiceover(silent, voice, final)
         except Exception as exc:  # noqa: BLE001
             print(f"edge-tts/mux failed ({exc}); shipping silent composite", file=sys.stderr)

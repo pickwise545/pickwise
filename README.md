@@ -78,7 +78,7 @@ npm run demo-buffer -- --slug fridge-freezer-bins --approve
 
 GitHub: workflow **Buffer queue demo (approval required)** — type exactly `APPROVE` in the confirm field (only after Richard says so). Render-only workflow: **AI demo video (review only)** — never touches Buffer.
 
-On-screen + caption disclaimer: *AI-generated visualization — not real footage of this product.* Captions use PickWise hashtags and omit `#ad` until affiliate approval. No dollar prices.
+On-screen + caption disclaimer: *AI-generated visualization — not real footage of this product.* Voiceover is product-led (dims / fit / Mid) and does **not** speak the AI line — use TikTok’s AI-generated content label when posting. Captions use PickWise hashtags and omit `#ad` until affiliate approval. No dollar prices.
 
 **Remotion license** ([FAQ](https://www.remotion.dev/docs/license/faq), [terms](https://www.remotion.dev/docs/terms)): free for individuals and teams/orgs of up to 3 people (commercial use allowed), and for qualifying non-profits. Organizations with **4+ people** need a [Company License](https://www.remotion.dev/pricing). PickWise is currently a solo/small-team project and fits the Free License; if headcount grows past 3, buy a Company License before continued use. No Remotion account or secret is required for Free License rendering.
 
