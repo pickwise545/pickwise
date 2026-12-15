@@ -139,16 +139,29 @@ def orientation_contract(guide: dict, product: dict) -> str:
     )
 
 
+def product_accuracy_contract() -> str:
+    """Match manufacturer studio photo: clear shallow bin + white short-end handle."""
+    return (
+        "PRODUCT ACCURACY (mandatory, match the reference photo): shallow "
+        "rectangular clear PET-like bin with rounded corners and a thickened "
+        "top rim; low walls (about one-third as tall as the short side). "
+        "On the short pull-out end only: one opaque white Good Grips finger-"
+        "cup handle — wide horizontal oval, recessed under the rim as a real "
+        "molded part (not a sticker, not grey, not on the long side). Bin "
+        "stays empty or holds rigid sealed packs that never deform. No logos "
+        "or text invented on the plastic."
+    )
+
+
 def motion_quality_contract() -> str:
     """Anti-morph / rigid-product rules for Agnes video (and still hands)."""
     return (
-        "MOTION QUALITY (mandatory): keep the bin a rigid solid object — "
-        "fixed proportions, opaque white Good Grips handle attached as a "
-        "real 3D part on the short pull-out end (not a flat sticker). "
-        "Hands stay anatomically stable with distinct fingers; do not melt "
-        "into packaging. Grocery packs keep their printed shape; never warp, "
-        "liquefy, or clip through the bin walls. Prefer slow, simple moves "
-        "over fast complex ones. No morphing, no teleporting items."
+        "MOTION QUALITY (mandatory): keep the bin a rigid solid object with "
+        "fixed proportions for the whole clip. Hands stay anatomically "
+        "stable with distinct fingers that never melt into the bin or into "
+        "packaging. Prefer one slow continuous slide of the EMPTY bin by the "
+        "white handle — do not toss items, do not morph, do not clip through "
+        "walls, do not teleport. Camera locked; no whip pans."
     )
 
 
@@ -157,16 +170,15 @@ def build_composite_prompt(guide: dict, product: dict) -> str:
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
     orient = orientation_contract(guide, product)
+    accuracy = product_accuracy_contract()
     quality = motion_quality_contract()
     return (
         f"Photorealistic vertical 9:16 product-in-context still. Place the "
-        f"{brand} {name} from the reference photo {space}. Keep the product "
-        f"shape, proportions, clear plastic material, color, and handle "
-        f"faithful to the reference — handle faces forward on the short end "
-        f"like a drawer pull. A real person's hands are interacting with it "
-        f"naturally (steady grip, loading or arranging items). Soft home "
-        f"lighting, no text, no logos, no watermark, no price tags. "
-        f"{orient} {quality}"
+        f"{brand} {name} from the reference photo {space}. Match the "
+        f"reference product exactly. One or two hands steady the bin by the "
+        f"white short-end handle as if about to slide it on the shelf — "
+        f"bin empty. Soft home lighting, no text, no logos, no watermark, "
+        f"no price tags. {orient} {accuracy} {quality}"
     )
 
 
@@ -175,22 +187,24 @@ def build_clip_prompts(guide: dict, product: dict) -> list[str]:
     name = str(product.get("name") or "").strip()
     space = infer_space(guide, product)
     orient = orientation_contract(guide, product)
+    accuracy = product_accuracy_contract()
     quality = motion_quality_contract()
     base = (
         f"Photorealistic vertical lifestyle clip of a person using the "
-        f"{brand} {name} {space}. Keep product shape and clear plastic "
-        f"appearance faithful to the first-frame still. Soft lighting, "
-        f"no text, no watermark. {orient} {quality}"
+        f"{brand} {name} {space}. Keep product shape, clear plastic, and "
+        f"white short-end handle faithful to the first-frame still and the "
+        f"manufacturer reference. Soft lighting, no text, no watermark. "
+        f"{orient} {accuracy} {quality}"
     )
     return [
         base
-        + " Clip 1: one slow continuous action — hands gently slide the "
-        "empty bin forward on the glass shelf by the front handle, then "
-        "place a single sealed grocery pack inside without deforming it.",
+        + " Clip 1: single slow action only — two hands grip the white "
+        "front handle and slide the EMPTY clear bin straight forward a few "
+        "inches on the glass shelf; stop. No grocery packs, no loading.",
         base
-        + " Clip 2: one slow continuous action — hands neatly settle the "
-        "pack in the bin, then push the bin straight back on the shelf "
-        "by the handle; bin stays rigid the whole time.",
+        + " Clip 2: single slow action only — same empty bin, hands push "
+        "it straight back on the shelf by the white handle until it seats; "
+        "stop. No grocery packs, no loading.",
     ]
 
 
