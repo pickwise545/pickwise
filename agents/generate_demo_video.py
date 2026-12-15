@@ -451,15 +451,19 @@ def build_caption(guide: dict, product: dict) -> str:
 
 
 def build_voiceover_script(guide: dict, product: dict) -> str:
-    """Product-led speech only — no spoken AI disclaimer (on-screen + caption keep it)."""
+    """Product-led speech only — no spoken AI disclaimer (on-screen + caption keep it).
+
+    Full product meaning (tier / dims / fit / best-for). Video is freeze-padded
+    to the VO length in mux_voiceover — do not shorten this for clip timing.
+    """
     brand = str(product.get("brand") or "").strip()
     name = str(product.get("name") or "").strip()
-    # Prefer a short spoken name (drop long parentheticals for TTS timing).
     short_name = name.split("(")[0].strip() or name
     dims = product.get("dimensions") or {}
     tier = str(product.get("price_tier") or "").strip().lower()
     tier_s = {"budget": "Budget", "mid": "Mid", "premium": "Premium"}.get(tier, "")
-    fit = str(dims.get("notes") or "").strip()
+    fit = str(dims.get("notes") or guide.get("fit_notes") or "").strip()
+    best = str(product.get("best_for") or "").strip()
     bits = [f"{brand} {short_name}".strip()]
     if tier_s:
         bits.append(f"{tier_s} tier")
@@ -475,6 +479,8 @@ def build_voiceover_script(guide: dict, product: dict) -> str:
         bits.append(", ".join(dim_parts))
     if fit:
         bits.append(fit.rstrip("."))
+    if best:
+        bits.append(f"Best for {best.rstrip('.')}")
     return ". ".join(bits) + "."
 
 
@@ -554,7 +560,9 @@ def build_remotion_props(
         clip_src = stage_lifestyle_clip_for_remotion(
             lifestyle_clip, slug=slug or guide.get("slug") or "demo"
         )
-        duration_frames = max(60, min(360, int(round(probe_duration_sec(lifestyle_clip) * 30))))
+        # Cap at 30s so Remotion chrome can cover a full product-led VO when
+        # the lifestyle clip is short; mux_voiceover also freeze-pads as needed.
+        duration_frames = max(60, min(900, int(round(probe_duration_sec(lifestyle_clip) * 30))))
     return {
         "brand": str(product.get("brand") or ""),
         "name": str(product.get("name") or ""),

@@ -823,24 +823,79 @@ def generate_edge_tts(text: str, dest: Path) -> Path:
     return dest
 
 
-def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
-    subprocess.run(
+def _probe_duration_sec(path: Path) -> float:
+    out = subprocess.check_output(
         [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(video),
-            "-i",
-            str(audio),
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-shortest",
-            str(dest),
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
         ],
-        check=True,
-    )
+        text=True,
+    ).strip()
+    try:
+        return max(0.1, float(out))
+    except ValueError:
+        return 1.0
+
+
+def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
+    """Mux VO onto video. Freeze-pad the video when audio is longer — never truncate speech."""
+    vdur = _probe_duration_sec(video)
+    adur = _probe_duration_sec(audio)
+    src_video = video
+    padded: Path | None = None
+    # Small tail so the last word is not clipped by encoder padding.
+    target = adur + 0.25
+    if target > vdur + 0.05:
+        pad = target - vdur
+        padded = dest.with_name(dest.stem + "-vo-pad.mp4")
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(video),
+                "-vf",
+                f"tpad=stop_mode=clone:stop_duration={pad:.3f}",
+                "-an",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                str(padded),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        src_video = padded
+        print(f"  freeze-padded video {vdur:.2f}s → {target:.2f}s for full VO")
+    try:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(src_video),
+                "-i",
+                str(audio),
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-shortest",
+                str(dest),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    finally:
+        if padded is not None and padded.exists():
+            padded.unlink(missing_ok=True)
     return dest
 
 
