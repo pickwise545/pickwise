@@ -844,16 +844,40 @@ def _probe_duration_sec(path: Path) -> float:
 
 
 def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
-    """Mux VO onto video. Freeze-pad the video when audio is longer — never truncate speech."""
+    """Mux VO onto video. Never truncate speech — trail silence + freeze-hold past last word.
+
+    Some players stop at the shorter of A/V. We apad ~2s after TTS and freeze-pad
+    the video past that so 'best for …' is fully audible with a clear end hold.
+    """
+    trail = float(os.environ.get("DEMO_VO_TRAIL_SEC", "2.0"))
     vdur = _probe_duration_sec(video)
     adur = _probe_duration_sec(audio)
+    tmp_audio = dest.with_name(dest.stem + "-vo-apad.mp3")
+    tmp_video = dest.with_name(dest.stem + "-vo-pad.mp4")
+    # Append silence after TTS so the last syllable is not against EOF / AAC priming.
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(audio),
+            "-af",
+            f"apad=pad_dur={trail:.3f}",
+            "-c:a",
+            "libmp3lame",
+            "-q:a",
+            "4",
+            str(tmp_audio),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    adur_pad = _probe_duration_sec(tmp_audio)
+    # Video must outlast padded audio (extra 1s margin for frame rounding / AAC).
+    target = adur_pad + 1.0
     src_video = video
-    padded: Path | None = None
-    # Small tail so the last word is not clipped by encoder padding.
-    target = adur + 0.25
     if target > vdur + 0.05:
         pad = target - vdur
-        padded = dest.with_name(dest.stem + "-vo-pad.mp4")
         subprocess.run(
             [
                 "ffmpeg",
@@ -867,14 +891,17 @@ def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
                 "libx264",
                 "-pix_fmt",
                 "yuv420p",
-                str(padded),
+                str(tmp_video),
             ],
             check=True,
             capture_output=True,
         )
-        src_video = padded
-        print(f"  freeze-padded video {vdur:.2f}s → {target:.2f}s for full VO")
+        src_video = tmp_video
+        print(
+            f"  VO trail={trail:.1f}s; freeze-padded video {vdur:.2f}s → {target:.2f}s"
+        )
     try:
+        # Do not use -shortest: video is longer; let audio end inside the hold.
         subprocess.run(
             [
                 "ffmpeg",
@@ -882,20 +909,58 @@ def mux_voiceover(video: Path, audio: Path, dest: Path) -> Path:
                 "-i",
                 str(src_video),
                 "-i",
-                str(audio),
+                str(tmp_audio),
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
                 "-c:v",
                 "copy",
                 "-c:a",
                 "aac",
-                "-shortest",
+                "-b:a",
+                "128k",
                 str(dest),
             ],
             check=True,
             capture_output=True,
         )
     finally:
-        if padded is not None and padded.exists():
-            padded.unlink(missing_ok=True)
+        tmp_audio.unlink(missing_ok=True)
+        tmp_video.unlink(missing_ok=True)
+
+    def _stream_dur(path: Path, sel: str) -> float:
+        out = subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                sel,
+                "-show_entries",
+                "stream=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                str(path),
+            ],
+            text=True,
+        ).strip()
+        try:
+            return float(out)
+        except ValueError:
+            return 0.0
+
+    v_stream = _stream_dur(dest, "v:0")
+    a_stream = _stream_dur(dest, "a:0")
+    if a_stream > v_stream + 0.05:
+        raise RuntimeError(
+            f"mux left audio ({a_stream:.2f}s) longer than video ({v_stream:.2f}s); "
+            "speech would truncate on playback"
+        )
+    print(
+        f"  muxed VO ok: v={v_stream:.2f}s a={a_stream:.2f}s "
+        f"(trail {trail:.1f}s, hold after speech)"
+    )
     return dest
 
 
