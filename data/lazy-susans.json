@@ -1,0 +1,204 @@
+{
+  "slug": "lazy-susans",
+  "title": "Lazy Susan Turntables for Corner Cabinets",
+  "subtitle": "Turntables that reclaim blind corners without a full retrofit.",
+  "updated": "2026-12-11",
+  "category": "Cabinet organization",
+  "hero_kicker": "Corner diameter",
+  "intro": "Blind corners waste bottles in the dark. We compared lazy Susans that spin oils and condiments into reach without installing a full kidney-swing retrofit.",
+  "verdict": "iDesign\u2019s clear turntables are the flexible mid pick for fridge and corner cabinets. Budget plastic Susans cover renters, while heavier bamboo and two-tier steel units earn premium for pantry corners.",
+  "methodology": "We compared published diameters, rim heights, and claimed weight capacity for corner-cabinet use.",
+  "fit_notes": "Measure the clear diameter at mid-shelf height \u2014 hinges and face frames shrink usable spin radius.",
+  "catalog_blurb": "Turntables that make corner cabinets usable.",
+  "catalog_image": "images/placeholders/lazy-susans.svg",
+  "products": [
+    {
+      "brand": "Mainstays",
+      "name": "Plastic Lazy Susan Turntable",
+      "sku_hint": "Mainstays turntable",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 11.0,
+        "depth_in": 11.0,
+        "height_in": 1.5,
+        "notes": "Single-level plastic turntable"
+      },
+      "specs": [
+        "Rotating base",
+        "Raised rim",
+        "Lightweight",
+        "Fridge or cabinet use"
+      ],
+      "pros": [
+        "Cheap",
+        "Easy to clean",
+        "Small diameter for tight corners"
+      ],
+      "cons": [
+        "Can warp under heavy cans",
+        "Single tier only"
+      ],
+      "best_for": "Budget corner cabinets and fridge shelves",
+      "image": "images/products/mainstays-plastic-lazy-susan-turntable.jpg",
+      "manufacturer_url": "https://mainstaysusa.com/",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Mainstays-Plastic-Turntable/16495545",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Mainstays+lazy+susan+turntable",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=lazy+susan+turntable",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "iDesign",
+      "name": "Linus Turntable",
+      "sku_hint": "iDesign Linus lazy susan",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 11.0,
+        "depth_in": 11.0,
+        "height_in": 2.0,
+        "notes": "Clear turntable with grippy surface"
+      },
+      "specs": [
+        "Clear BPA-free plastic",
+        "Non-slip surface",
+        "Raised rim",
+        "Smooth spin"
+      ],
+      "pros": [
+        "See labels through the tray",
+        "Stable spin",
+        "Works in fridge or cabinet"
+      ],
+      "cons": [
+        "Single level",
+        "Measure diameter carefully"
+      ],
+      "best_for": "Corner cabinets that need a clear mid-size turntable",
+      "image": "",
+      "manufacturer_url": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/IDesign-Linus-Lazy-Susan-Turntable-Spice-Organizer-Rack-for-Kitchen-Pantry-Cabinet-Countertops-11-Clear/17445506",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=iDesign+Linus+turntable",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=idesign+linus+turntable",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "iDesign",
+      "name": "Linus 9-Inch Lazy Susan Turntable",
+      "sku_hint": "iDesign Linus 9 inch",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 9.0,
+        "depth_in": 9.0,
+        "height_in": 1.5,
+        "notes": "Compact clear turntable for tight corner shelves"
+      },
+      "specs": [
+        "Clear BPA-free plastic",
+        "Raised rim",
+        "Smooth spin",
+        "Compact 9 in diameter"
+      ],
+      "pros": [
+        "Fits tighter corners",
+        "Visible contents",
+        "Light to move"
+      ],
+      "cons": [
+        "Smaller capacity than 11 in models",
+        "Single level"
+      ],
+      "best_for": "Tight corner shelves that cannot fit an 11 in turntable",
+      "image": "",
+      "manufacturer_url": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/iDesign-Linus-Lazy-Susan-Turntable-Spice-Organizer-Rack-for-Kitchen-9-Clear/17445507",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=iDesign+Linus+9+inch+turntable",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=idesign+lazy+susan",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Bambusi",
+      "name": "Bamboo 2-Tier Lazy Susan",
+      "sku_hint": "Bambusi bamboo turntable",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 12.0,
+        "depth_in": 12.0,
+        "height_in": 8.0,
+        "notes": "Two-tier bamboo rotating tray"
+      },
+      "specs": [
+        "Bamboo construction",
+        "Two tiers",
+        "Raised rims",
+        "Counter or cabinet"
+      ],
+      "pros": [
+        "Doubles capacity vertically",
+        "Premium look",
+        "Useful on counters too"
+      ],
+      "cons": [
+        "Needs more vertical clearance",
+        "Premium cost"
+      ],
+      "best_for": "Open corner cabinets with height for two tiers",
+      "image": "",
+      "manufacturer_url": "",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Expandable-Bamboo-Utensil-Drawer-Organizer-17-Long-Adjustable-13-22-2-Wide-2-Deep-Up-to-8-Compartments-for-Cutlery-Flatware-Kitchen-Tools/269509305",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=bamboo+2+tier+lazy+susan",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=bamboo+lazy+susan",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
