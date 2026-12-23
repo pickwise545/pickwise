@@ -6,7 +6,7 @@
 - **TikTok Account:** @pickwise545 (Connected to Buffer as `pick.wise3`, ID `6b1c56585ead0a865d9bc3b7`)
 - **Automated Pipeline (**`auto-guide.yml`**):**
   - Runs automatically every **Monday, Wednesday, & Friday**
-  - Uses `GEMINI_API_KEY` (`gemini-2.5-flash`) to pop topics from `data/topic-queue.txt` (and invent new topics once empty)
+  - Uses `GEMINI_API_KEY` (`gemini-3.5-flash-lite`) to pop topics from `data/topic-queue.txt` (and invent new topics once empty)
   - Pulls brand-agnostic official manufacturer photos via `agents/fetch_product_assets.py`
   - Builds 1080×1920 safe-zone TikTok slides via `agents/build_tiktok_slides.py`
   - Deploys website updates to GitHub Pages and queues carousels in Buffer via `agents/push_to_buffer.py`

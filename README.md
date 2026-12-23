@@ -35,7 +35,7 @@ npm run publish-next           # process 1 topic
 python3 agents/auto_publish_next.py --count 4
 ```
 
-LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-2.5-flash` by default) → optional `VENICE_API_KEY` → optional `OPENAI_API_KEY`. Existing guides and the seeded blueprints still publish without a key.  
+LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-3.5-flash-lite` by default) → optional `VENICE_API_KEY` → optional `OPENAI_API_KEY`. Existing guides and the seeded blueprints still publish without a key. Scheduled auto-publish also deploys GitHub Pages after the new guide is committed.  
 GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add `GEMINI_API_KEY` (and optional Venice/OpenAI keys) as repository secrets so scheduled runs can generate unseen topics.
 
 ### Buffer TikTok queue
@@ -134,7 +134,7 @@ Pre-generated slides are committed under `output/tiktok/`.
 
 ## GitHub Pages
 
-Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages. The workflow sets `VITE_BASE=/pickwise/` so project Pages land at `https://<user>.github.io/pickwise/`. Local/dev defaults to `/`. Enable Pages in the repository settings (Source: GitHub Actions).
+Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages. Auto-publish also dispatches that workflow after committing a new guide, because a `GITHUB_TOKEN` push does not start Pages on its own. The workflow sets `VITE_BASE=/pickwise/` so project Pages land at `https://<user>.github.io/pickwise/`. Local/dev defaults to `/`. Enable Pages in the repository settings (Source: GitHub Actions).
 
 ## Editorial rules
 

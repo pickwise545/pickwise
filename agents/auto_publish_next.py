@@ -2,7 +2,7 @@
 """Pop the next PickWise topic and publish a full guide + TikTok deck.
 
 Covers everyday gear across home, tech, garage, auto, pet, outdoor, and kitchen.
-LLM order: GEMINI_API_KEY (gemini-2.5-flash) → optional VENICE_API_KEY →
+LLM order: GEMINI_API_KEY (gemini-3.5-flash-lite) → optional VENICE_API_KEY →
 optional OPENAI_API_KEY. When the topic queue is empty, the LLM invents a
 diverse high-intent topic. Seeded blueprints cover early kitchen topics when
 no key is set. If data/<slug>.json already exists, generation is skipped and
@@ -252,7 +252,7 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
         import urllib.error
         import urllib.request
 
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={gemini_key}"
@@ -382,7 +382,7 @@ Every product MUST include manufacturer_url on the brand's official .com product
     errors: list[str] = []
     if gemini_key:
         try:
-            print("LLM: Gemini gemini-2.5-flash")
+            print("LLM: Gemini gemini-3.5-flash-lite")
             return _gemini_json(gemini_key, user_prompt)
         except Exception as exc:  # noqa: BLE001 — try next provider
             errors.append(f"Gemini failed: {exc}")
@@ -413,7 +413,7 @@ def _gemini_json(api_key: str, user_prompt: str) -> dict:
     import urllib.error
     import urllib.request
 
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"

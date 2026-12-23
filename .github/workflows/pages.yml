@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Auto-publish pushes with GITHUB_TOKEN, which does not start this
+  # on.push job. Re-deploy when that workflow finishes successfully.
+  workflow_run:
+    workflows: ["Auto-publish next guide"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -16,10 +21,13 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4

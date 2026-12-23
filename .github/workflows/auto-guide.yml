@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: auto-guide
@@ -67,6 +68,16 @@ jobs:
             git commit -m "Auto-publish next PickWise guide from topic queue"
             git push origin HEAD:main
           fi
+
+      # GITHUB_TOKEN pushes do not trigger pages.yml on.push. Dispatch it
+      # so the live site picks up the new guide after Buffer queues TikTok.
+      - name: Deploy GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run pages.yml --ref main
+          echo "Dispatched Deploy GitHub Pages for the newly published guide."
 
       - name: Queue TikTok carousel in Buffer
         env:
