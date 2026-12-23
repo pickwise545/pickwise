@@ -20,7 +20,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "agents"))
 
-from generate_demo_video import build_voiceover_script  # noqa: E402
 from lifestyle_i2v import (  # noqa: E402
     AGNES_BASE,
     AGNES_IMAGE_MODEL,
@@ -39,6 +38,36 @@ HOST_PROMPT = (
 )
 DISCLAIMER = "AI-generated visualization — not real footage of this product."
 CTA = "Full comparison on PickWise"
+
+
+def build_voiceover_script(guide: dict, product: dict) -> str:
+    """Product-led speech; no spoken AI line."""
+    brand = str(product.get("brand") or "").strip()
+    name = str(product.get("name") or "").strip()
+    short_name = name.split("(")[0].strip() or name
+    dims = product.get("dimensions") or {}
+    tier = str(product.get("price_tier") or "").strip().lower()
+    tier_s = {"budget": "Budget", "mid": "Mid", "premium": "Premium"}.get(tier, "")
+    fit = str(dims.get("notes") or guide.get("fit_notes") or "").strip()
+    best = str(product.get("best_for") or "").strip()
+    bits = [f"{brand} {short_name}".strip()]
+    if tier_s:
+        bits.append(f"{tier_s} tier")
+    w, d, h = dims.get("width_in"), dims.get("depth_in"), dims.get("height_in")
+    dim_parts = []
+    if w is not None:
+        dim_parts.append(f"{w} inches wide")
+    if d is not None:
+        dim_parts.append(f"{d} deep")
+    if h is not None:
+        dim_parts.append(f"{h} high")
+    if dim_parts:
+        bits.append(", ".join(dim_parts))
+    if fit:
+        bits.append(fit.rstrip("."))
+    if best:
+        bits.append(f"Best for {best.rstrip('.')}")
+    return ". ".join(bits) + "."
 
 
 def _token() -> str:

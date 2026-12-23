@@ -42,9 +42,8 @@ jobs:
           import json, sys
           sys.path.insert(0, "agents")
           from generate_avatar_review import (
-              OUT, HOST_PROMPT, CTA, agnes_text_image,
+              OUT, HOST_PROMPT, CTA, agnes_text_image, build_voiceover_script,
           )
-          from generate_demo_video import build_voiceover_script
           from lifestyle_i2v import generate_edge_tts
           OUT.mkdir(parents=True, exist_ok=True)
           guide = json.loads(Path("data/fridge-freezer-bins.json").read_text())
