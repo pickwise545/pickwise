@@ -1,0 +1,34 @@
+---
+description: PickWise TikTok script and HeyGen social-pack production rules
+alwaysApply: true
+---
+
+# PickWise TikTok & HeyGen Production Rules
+
+When asked to generate a TikTok script or social media pack for a PickWise buying guide, follow these rules. Also follow `.cursor/rules/editorial-affiliate.mdc` (no dollar prices, manufacturer stills only, affiliate disclosure). Do not queue Buffer unless Richard explicitly says `APPROVE`.
+
+## 1. Host Rotation (3x/Month HeyGen Schedule)
+
+- Alternate between two consistent PickWise co-hosts:
+  - **Week 1 & Week 3:** Host A (Female HeyGen Avatar)
+  - **Week 2:** Host B (Male HeyGen Avatar)
+- Check `social-scripts/` for the most recent `*-heygen.md` (or ask if host history is not tracked) to see which host was used last, and automatically assign the opposite host.
+- If `social-scripts/` has no prior host, use the week schedule above. The schedule lists three monthly slots; do not invent a fourth weekly post.
+
+## 2. HeyGen Script Formatting (First-Try Audio Accuracy)
+
+- Keep total spoken word count strictly between **75 and 95 words** (30–40 seconds) so it fits well inside HeyGen's 1-minute free tier.
+- Count only the words inside `[AVATAR_SPEECH]`.
+- **Phonetic Measurements:** Never use raw symbols (`"`, `×`, `/`, `lbs`) inside `[AVATAR_SPEECH]`. Write all numbers and dimensions out in plain spoken English (e.g., write `11.5" × 14"` as `"eleven and a half by fourteen inches"` and `2-tier` as `"two-tier"`).
+- **Grounded Editorial Tone:** Never claim the host personally owns, unboxed, or filmed the product in their own kitchen. Frame the script around comparing tested dimensions, shelf clearance, and trade-offs.
+- **Clear CTA:** End by directing viewers to the full comparison table on `pickwise545.github.io/pickwise` (link in bio).
+
+## 3. Two-Scene Layout & Visual Compliance
+
+Write the final script to `social-scripts/<guide-slug>-heygen.md` using this exact structure:
+
+- **Assigned Host:** [Host A (Female) OR Host B (Male)]
+- **Scene 1 (0–4s | Full-Screen Avatar Hook):** Punchy small-kitchen storage problem. Put the spoken lines in `[AVATAR_SPEECH]`.
+- **Scene 2 (4–35s | Corner Avatar + Manufacturer Visuals):** Spoken comparison of the top product(s) in `[AVATAR_SPEECH]`, paired with on-screen text overlays showing exact `Width × Depth × Height` figures. Overlay figures may use numerals and `×`; spoken lines may not.
+- **Visual Asset Checklist:** Remind the user to use official manufacturer cutout images or AI-staged backgrounds—never raw Amazon listing screenshots.
+- **Pre-Flight Check:** Include a reminder to click **Preview Audio** in HeyGen before spending a monthly video credit.

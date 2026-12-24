@@ -139,3 +139,5 @@ Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and depl
 ## Editorial rules
 
 See `.cursor/rules/editorial-affiliate.mdc` — measured tone, price tiers only, no scraped retailer images, disclose affiliates on site pages.
+
+TikTok and HeyGen scripts follow `.cursor/rules/tiktok-heygen.mdc`. Finished packs are written to `social-scripts/<guide-slug>-heygen.md`.
