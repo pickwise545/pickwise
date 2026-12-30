@@ -2,11 +2,11 @@
   "slug": "pantry-canister-sets",
   "title": "Airtight Pantry Canister Sets",
   "subtitle": "Compared by footprint, stack height, and lid seal \u2014 not by looks alone.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Pantry storage",
   "hero_kicker": "Footprint & stack height",
   "intro": "In a shallow pantry, diameter and stack height matter more than capacity claims. We lined up national-brand airtight canisters that keep flour, rice, and snacks sealed without wasting shelf depth.",
-  "verdict": "OXO Pop containers win for everyday pantry work thanks to consistent footprints and one-handed lids. Rubbermaid Brilliance is the better clear-view option for liquids and leftovers that migrate to the pantry, while Sterilite covers budget bulk staples when you care more about volume than stacking precision.",
+  "verdict": "OXO POP containers win for everyday pantry work thanks to mixed sizes and one-handed lids. Rubbermaid Brilliance is the clear-view pantry set, but Rubbermaid lists the pantry containers as not microwave-safe. Sterilite Ultra-Seal rectangle containers cover budget gasket storage, and the simplehuman medium pet food can is the bulk airtight option with a lid-mounted scoop.",
   "methodology": "We compared published exterior footprints, stack heights with lids on, and seal styles. Rankings favor sets that share a common base so shelves stay aligned.",
   "fit_notes": "Measure shelf depth and the clear height between shelves with the lip of the shelf above in mind.",
   "catalog_blurb": "Airtight canisters ranked by footprint and stack height.",
@@ -15,15 +15,15 @@
     {
       "brand": "OXO",
       "name": "POP Container 5-Piece Set",
-      "sku_hint": "POP rectangular set",
+      "sku_hint": "OXO 11235900",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 4.2,
-        "depth_in": 6.3,
-        "height_in": 9.5,
-        "notes": "Largest piece exterior; shared rectangular footprint across sizes"
+        "width_in": 4.8,
+        "depth_in": 13.2,
+        "height_in": 14.4,
+        "notes": "OXO package dimensions 4.8 \u00d7 13.2 \u00d7 14.4 in. Set: 2.2, 1.7, two 1.1, and 0.4 qt."
       },
-      "capacity": "0.4\u20132.8 qt across set",
+      "capacity": "0.4\u20132.2 qt across set",
       "specs": [
         "Button-seal airtight lids",
         "Square/rectangular footprints for efficient shelves",
@@ -63,20 +63,20 @@
     {
       "brand": "Rubbermaid",
       "name": "Brilliance Pantry Canister Set",
-      "sku_hint": "Brilliance airtight",
+      "sku_hint": "Rubbermaid 1994251",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 5.1,
-        "depth_in": 7.4,
-        "height_in": 8.2,
-        "notes": "Crystal-clear Tritan bodies; latched lids"
+        "width_in": 5.4,
+        "depth_in": 7.9,
+        "height_in": 9.4,
+        "notes": "Largest 16-cup container is 7.9 \u00d7 5.4 \u00d7 9.4 in. Set is 8 pieces: four containers and four lids."
       },
-      "capacity": "3.2\u20139.6 cup mix",
+      "capacity": "3.2\u201316 cup mix",
       "specs": [
         "Latched airtight lids",
-        "Stain- and odor-resistant Tritan",
-        "Microwave- and freezer-safe bodies",
-        "Clear walls for quick inventory"
+        "Crystal-clear Tritan",
+        "Top-rack dishwasher- and freezer-safe",
+        "Microwave safe: No"
       ],
       "pros": [
         "Very clear for leftover-to-pantry crossovers",
@@ -88,11 +88,11 @@
         "Latches take two hands"
       ],
       "best_for": "Households that move containers between fridge and pantry",
-      "image": "images/products/rubbermaid-brilliance-pantry-canister-set.jpg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Rubbermaid-Brilliance-Pantry-7-Piece-Set-Clear-and-Airtight-Food-and-Pantry-Storage-Containers/783554710",
+          "url": "https://www.walmart.com/search?q=Rubbermaid+Brilliance+pantry+8+piece+set",
           "rel": "sponsored noopener"
         },
         {
@@ -110,21 +110,21 @@
     },
     {
       "brand": "Sterilite",
-      "name": "Ultra-Seal Canister Set",
-      "sku_hint": "Ultra-Seal round",
+      "name": "Ultra-Seal 12.0 Cup Rectangle",
+      "sku_hint": "Sterilite Ultra-Seal 12 cup",
       "price_tier": "budget",
       "dimensions": {
-        "width_in": 6.0,
-        "depth_in": 6.0,
-        "height_in": 10.0,
-        "notes": "Round footprint; gasket lids"
+        "width_in": 6.625,
+        "depth_in": 9.125,
+        "height_in": 4.75,
+        "notes": "Outside dimensions 9 1/8 \u00d7 6 5/8 \u00d7 4 3/4 in. Rectangular gasket container, not a round canister set."
       },
-      "capacity": "4\u201312 cup set",
+      "capacity": "12 cups",
       "specs": [
-        "Gasket lids with locking tabs",
-        "Round canisters nest when empty",
-        "Budget-friendly bulk set sizes",
-        "Clear bodies with measuring marks on some sizes"
+        "Gasket lid with latches",
+        "Rectangular footprint",
+        "Freezer, microwave, and dishwasher safe",
+        "BPA-free"
       ],
       "pros": [
         "Strong value for flour and sugar backups",
@@ -132,15 +132,15 @@
         "Gaskets seal well for the tier"
       ],
       "cons": [
-        "Round shapes waste corner space",
-        "Stacking is less stable than square systems"
+        "Sold as one container, not a nested canister set",
+        "Height is lower than tall pantry canisters"
       ],
-      "best_for": "Budget bulk staples on deeper shelves",
-      "image": "images/products/sterilite-ultra-seal-canister-set.jpg",
+      "best_for": "Budget gasket storage on a fridge or pantry shelf",
+      "image": "images/products/sterilite-ultra-seal-12-cup-rectangle.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Sterilite-Ultra-Seal-20-Piece-Set-Clear/52797060",
+          "url": "https://www.walmart.com/search?q=Sterilite+Ultra-Seal+12+cup+rectangle",
           "rel": "sponsored noopener"
         },
         {
@@ -158,47 +158,47 @@
     },
     {
       "brand": "simplehuman",
-      "name": "Plastic Canister Set with Scoop",
-      "sku_hint": "simplehuman canister set",
+      "name": "Medium Pet Food Can",
+      "sku_hint": "simplehuman CW1887",
       "price_tier": "premium",
       "dimensions": {
-        "width_in": 5.5,
-        "depth_in": 5.5,
-        "height_in": 11.0,
-        "notes": "Fingerprint-resistant finish; scoop docks inside lid on select sizes"
+        "width_in": 10.4,
+        "depth_in": 18.1,
+        "height_in": 19.4,
+        "notes": "Manufacturer page lists 25\u201329 lb / 11\u201313 kg and does not publish exterior inches. CW1887 retailer listings give 10.4 \u00d7 18.1 \u00d7 19.4 in."
       },
-      "capacity": "1.5\u20133.0 L mix",
+      "capacity": "25\u201329 lb",
       "specs": [
-        "Airtight silicone gasket lids",
-        "Fingerprint-resistant exterior",
-        "Scoop storage in lid on larger sizes",
-        "Matched set aesthetic for open shelving"
+        "Airtight silicone gasket",
+        "Lock-tight handle",
+        "Magnetic lid-mounted scoop",
+        "Removable BPA-free inner bucket"
       ],
       "pros": [
-        "Clean look for open pantries",
-        "Scoop docking reduces drawer clutter",
-        "Solid gasket seal"
+        "Scoop stores under the lid",
+        "Handle locks the lid shut",
+        "Manufacturer lists flour, rice, and sugar as well as pet food"
       ],
       "cons": [
-        "Premium pricing",
-        "Fewer modular size increments than OXO"
+        "Too tall for a standard pantry shelf gap",
+        "Single can, not a matched canister set"
       ],
-      "best_for": "Open shelving where containers stay visible",
-      "image": "images/products/simplehuman-plastic-canister-set-with-scoop.jpg",
+      "best_for": "Bulk flour, rice, or pet food that needs a tall airtight can",
+      "image": "images/products/simplehuman-medium-pet-food-can.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/search?q=simplehuman+canister+set+scoop",
+          "url": "https://www.walmart.com/search?q=simplehuman+medium+pet+food+can",
           "rel": "sponsored noopener"
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=simplehuman+plastic+canister+set&linkCode=ll2&tag=pickwise545-20&linkId=632bdd322dcda583f1b7d639ba9327af&language=en_US&ref_=as_li_ss_tl",
+          "url": "https://www.amazon.com/s?k=simplehuman+medium+pet+food+can&linkCode=ll2&tag=pickwise545-20&linkId=632bdd322dcda583f1b7d639ba9327af&language=en_US&ref_=as_li_ss_tl",
           "rel": "sponsored noopener"
         },
         {
           "name": "simplehuman",
-          "url": "https://www.simplehuman.com/collections/kitchen",
+          "url": "https://www.simplehuman.com/products/pet-food-can-medium",
           "rel": "sponsored noopener"
         }
       ],

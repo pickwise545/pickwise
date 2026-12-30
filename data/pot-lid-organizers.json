@@ -2,11 +2,11 @@
   "slug": "pot-lid-organizers",
   "title": "Pot & Pan Lid Organizers for Deep Cabinets",
   "subtitle": "Vertical and expandable racks that keep lids upright in deep base cabinets.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Cabinet organization",
   "hero_kicker": "Deep cabinet depth",
   "intro": "Lids slide into chaos in deep cabinets. We compared upright and expandable lid racks that use cabinet depth instead of stacking pans on top of lids.",
-  "verdict": "YouCopia\u2019s adjustable lid rack is the best everyday fit for mixed lid sizes. Expandable wire racks cover budget cabinets, while heavier bamboo and steel frames earn mid-to-premium slots when you load large stockpot lids.",
+  "verdict": "YouCopia\u2019s adjustable lid holder is the compact everyday fit for mixed lid sizes. The expandable YouCopia pan and lid rack covers wider cabinets. KitchenEdge\u2019s bamboo organizer is a drawer tray for towels or food-storage lids, not an upright cabinet rack.",
   "methodology": "We compared published footprints, adjustable slot ranges, and whether racks sit freely or need mounting in deep base cabinets.",
   "fit_notes": "Measure clear depth behind the door and the tallest lid diameter before choosing a vertical rack.",
   "catalog_blurb": "Upright lid racks sized for deep base cabinets.",
@@ -61,14 +61,14 @@
     },
     {
       "brand": "YouCopia",
-      "name": "StoreMore Adjustable Lid Organizer",
-      "sku_hint": "YouCopia StoreMore lids",
+      "name": "StoreMore Adjustable Lid Holder",
+      "sku_hint": "YouCopia 50159",
       "price_tier": "mid",
       "dimensions": {
         "width_in": 11.5,
-        "depth_in": 7.5,
-        "height_in": 5.0,
-        "notes": "Adjustable coated-steel dividers; non-slip feet"
+        "depth_in": 7.3,
+        "height_in": 4.9,
+        "notes": "7.3 D \u00d7 11.5 W \u00d7 4.9 H with dividers inserted."
       },
       "specs": [
         "Adjustable dividers",
@@ -104,18 +104,18 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://youcopia.com/products/storalid-adjustable-container-lid-organizer"
+      "manufacturer_url": "https://youcopia.com/products/storemore-adjustable-kitchen-cabinet-pot-and-pan-lid-holder"
     },
     {
       "brand": "YouCopia",
-      "name": "StoreMore Pan & Lid Rack Premium Edition",
+      "name": "StoreMore Pan & Lid Rack",
       "sku_hint": "YouCopia StoreMore premium pan lid",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 14.0,
-        "depth_in": 10.0,
+        "width_in": 21.5,
+        "depth_in": 7.3,
         "height_in": 6.3,
-        "notes": "Expandable base with adjustable dividers for pans and lids"
+        "notes": "Expands 12.6\u201321.5 in wide; 7.3 D \u00d7 6.3 H with dividers inserted."
       },
       "specs": [
         "Expandable base",
@@ -133,7 +133,7 @@
         "Hand wash only"
       ],
       "best_for": "Deep cabinets that store pans and lids upright together",
-      "image": "images/products/youcopia-storemore-pan-lid-rack-premium-edition.jpg",
+      "image": "images/products/youcopia-storemore-pan-lid-rack.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -151,54 +151,54 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://youcopia.com/products/storalid-adjustable-container-lid-organizer"
+      "manufacturer_url": "https://youcopia.com/products/storemore-expandable-pan-and-lid-rack-hero"
     },
     {
       "brand": "KitchenEdge",
-      "name": "Bamboo Lid and Bakeware Organizer",
-      "sku_hint": "KitchenEdge bamboo lid tray",
+      "name": "Bamboo Kitchen Towel and Food-Storage Organizer",
+      "sku_hint": "KE-DR-NAR-TOWEL-BAM",
       "price_tier": "premium",
       "dimensions": {
-        "width_in": 13.0,
+        "width_in": 8.5,
         "depth_in": 17.4,
         "height_in": 2.7,
-        "notes": "Bamboo expandable tray adapted for lids/bakeware in deep drawers or cabinets"
+        "notes": "17.4 D \u00d7 8.5 W \u00d7 2.7 H. Needs a drawer at least 17.5 in deep."
       },
       "specs": [
         "Bamboo construction",
-        "Expandable width",
-        "Anti-slip pads",
-        "Deep compartments"
+        "Up to 6 compartments with adjustable dividers",
+        "Sized for towels or food-storage lids",
+        "Non-slip base"
       ],
       "pros": [
-        "Looks finished in open cabinets",
-        "Wide expansion range",
-        "Sturdy under heavy lids"
+        "Bamboo tray sized for a drawer",
+        "Adjustable dividers, up to 6 compartments",
+        "Holds towels or food-storage lids"
       ],
       "cons": [
-        "Needs careful measuring",
-        "Premium cost"
+        "Needs a drawer at least 17.5 in deep",
+        "Not an upright cabinet rack"
       ],
-      "best_for": "Deep drawers or pull-outs that want a premium bamboo lid tray",
-      "image": "images/products/kitchenedge-bamboo-lid-and-bakeware-organizer.jpg",
+      "best_for": "Deep drawers that store towels or food-storage lids upright",
+      "image": "images/products/kitchenedge-bamboo-towel-and-food-storage-organizer.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/KitchenEdge-Bamboo-Kitchen-Drawer-Organizer-for-Silverware-and-Utensils-Expandable-to-28-inches-Wide-10-Compartments/260268379",
+          "url": "https://www.walmart.com/search?q=KitchenEdge+bamboo+towel+food+storage+organizer",
           "rel": "sponsored noopener"
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=KitchenEdge+bamboo+lid+organizer&linkCode=ll2&tag=pickwise545-20&linkId=49086849094241034042050d1549207d&language=en_US&ref_=as_li_ss_tl",
+          "url": "https://www.amazon.com/s?k=KitchenEdge+bamboo+towel+food+storage+organizer&linkCode=ll2&tag=pickwise545-20",
           "rel": "sponsored noopener"
         },
         {
           "name": "KitchenEdge",
-          "url": "https://kitchenedge.com/",
+          "url": "https://kitchenedge.com/products/bamboo-kitchen-towel-and-food-storage-organizer",
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": ""
+      "manufacturer_url": "https://kitchenedge.com/products/bamboo-kitchen-towel-and-food-storage-organizer"
     }
   ]
 }

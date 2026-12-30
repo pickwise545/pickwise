@@ -903,6 +903,8 @@ def load_products() -> list[ProductRef]:
     refs: list[ProductRef] = []
     for path in sorted(DATA_DIR.glob("*.json")):
         guide = json.loads(path.read_text(encoding="utf-8"))
+        if not guide.get("slug") or not isinstance(guide.get("products"), list):
+            continue
         for i, product in enumerate(guide.get("products", [])):
             product.setdefault("manufacturer_url", "")
             refs.append(ProductRef(path, guide, product, i))
@@ -943,31 +945,21 @@ def main() -> None:
             f'{ref.product.get("brand")} {ref.product.get("name")}'
         )
         print(f"\n→ {label}")
-        try:
-            rel = pick_image_for_product(ref.product)
-        except Exception as exc:  # noqa: BLE001
-            print(f"  error: {exc}")
-            failed.append(label)
-            continue
-        # Keep any manufacturer_url discovered during resolution
-        guides_by_path[ref.guide_path]["products"][ref.index]["manufacturer_url"] = (
-            ref.product.get("manufacturer_url") or ""
-        )
-        if not rel:
-            print("  no valid manufacturer image found")
-            failed.append(label)
-            if args.force:
-                guides_by_path[ref.guide_path]["products"][ref.index]["image"] = ""
-            continue
-        guides_by_path[ref.guide_path]["products"][ref.index]["image"] = rel
-        updated += 1
-        time.sleep(0.2)
+        # Size checks cannot tell a product photo from a logo, a person, or a
+        # different SKU. Leave image empty until a human records the file hash
+        # in data/verified-product-photos.json.
+        print("  skipped automatic photo publish; verify the product photo before shipping")
+        failed.append(label)
+        continue
 
-    for path, guide in guides_by_path.items():
-        for product in guide.get("products", []):
-            product.setdefault("manufacturer_url", "")
-            product.setdefault("image", "")
-        path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
+    # Do not rewrite guide JSON. Automatic downloads are not published, and a
+    # rewrite would churn every guide on each auto-publish run.
+    if updated:
+        for path, guide in guides_by_path.items():
+            for product in guide.get("products", []):
+                product.setdefault("manufacturer_url", "")
+                product.setdefault("image", "")
+            path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
 
     print(f"\nUpdated {updated} products. Failures: {len(failed)}")
     for f in failed:

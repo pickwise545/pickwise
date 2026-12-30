@@ -2,11 +2,11 @@
   "slug": "fridge-freezer-bins",
   "title": "Clear Fridge & Freezer Organizer Bins",
   "subtitle": "Open bins that glide on shallow shelves \u2014 sized by footprint, not marketing capacity.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Fridge & freezer",
   "hero_kicker": "Shelf depth & clear height",
   "intro": "Fridge shelves waste space when bags and deli packs sprawl. We compared clear open bins that slide on shallow shelves, leave label-up visibility, and fit common refrigerator depths without blocking door bins.",
-  "verdict": "OXO\u2019s 8 \u00d7 14 fridge bin is the best everyday glide tray for deli packs. iDesign\u2019s deeper Linus bin handles taller produce, Sterilite\u2019s low 4 in open bins cover budget multi-pack refreshes, and OXO\u2019s four-piece starter set earns the premium slot when you want a matched system across shelves.",
+  "verdict": "OXO\u2019s 8 \u00d7 14 fridge bin is the everyday glide tray for deli packs. The iDesign stackable bin is about 5 in tall for bottles and produce. Sterilite\u2019s 4 in open bins come as a set of two, and OXO\u2019s four-piece starter set is the matched option when you want bins across shelves.",
   "methodology": "We compared published exterior W \u00d7 D \u00d7 H, handle clearance, and whether bases are smooth enough to slide on glass shelves without catching door gaskets.",
   "fit_notes": "Measure shelf depth to the door gasket and the clear height under the shelf above before choosing a deep bin.",
   "catalog_blurb": "Clear open bins sized for shallow fridge and freezer shelves.",
@@ -14,14 +14,14 @@
   "products": [
     {
       "brand": "Sterilite",
-      "name": "Open Storage Bin with Handles (Low Profile)",
-      "sku_hint": "Sterilite 9.5 \u00d7 6.5 \u00d7 4 open bin",
+      "name": "Set of 2 Small Open Bins",
+      "sku_hint": "Sterilite 1333",
       "price_tier": "budget",
       "dimensions": {
         "width_in": 6.5,
         "depth_in": 9.5,
         "height_in": 4.0,
-        "notes": "Low 4 in profile for crowded fridge shelves; scoop front with carry handles"
+        "notes": "Each bin 9 1/2 \u00d7 6 1/2 \u00d7 4 in. Sold as a set of two."
       },
       "specs": [
         "Clear open-top plastic",
@@ -39,11 +39,11 @@
         "Shallower than dedicated deep fridge bins"
       ],
       "best_for": "Budget multi-bin refreshes on low fridge shelves",
-      "image": "images/products/sterilite-open-storage-bin-with-handles-low-profile.jpg",
+      "image": "images/products/sterilite-set-2-small-open-bins.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Sterilite-Open-Storage-Bin-Carry-Handles-16-Pack-9-5-x-6-5-x-4-in/397671378",
+          "url": "https://www.walmart.com/search?q=Sterilite+set+of+2+small+open+bins",
           "rel": "sponsored noopener"
         },
         {
@@ -57,7 +57,7 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://www.sterilite.com/product/wide-shelf-bin/"
+      "manufacturer_url": "https://www.sterilite.com/product/set-2-small-open-bins/"
     },
     {
       "brand": "OXO",
@@ -108,20 +108,20 @@
     },
     {
       "brand": "iDesign",
-      "name": "Linus Deep Kitchen Bin with Handles",
-      "sku_hint": "iDesign Linus deep 12 \u00d7 8",
+      "name": "Stackable Storage Bin",
+      "sku_hint": "iDesign 70009",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 8.0,
-        "depth_in": 12.0,
-        "height_in": 7.75,
-        "notes": "Deep clear bin; works in fridge, freezer, or pantry"
+        "width_in": 8.07,
+        "depth_in": 15.95,
+        "height_in": 5.0,
+        "notes": "Manufacturer page confirms SKU 70009 and raised stacking feet, and does not list inches. Retailer listings give 15.95 \u00d7 8.07 \u00d7 5 in."
       },
       "specs": [
-        "BPA-free clear plastic",
-        "Built-in side handles",
-        "Open top for tall produce",
-        "Stackable with matching Linus bins"
+        "Clear open-top bin",
+        "Two carry handles",
+        "Raised stacking feet",
+        "BPA-free plastic"
       ],
       "pros": [
         "Extra height for bottles and produce",
@@ -132,22 +132,22 @@
         "Too tall for some fridge mid shelves",
         "Needs a deeper shelf than low glide bins"
       ],
-      "best_for": "Deeper fridge or freezer shelves with taller items",
-      "image": "images/products/idesign-linus-deep-kitchen-bin-with-handles.jpg",
+      "best_for": "Pantry or fridge shelves that can take a 5 in bin",
+      "image": "images/products/idesign-stackable-storage-bin.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/iDesign-Plastic-Kitchen-Cabinet-Organizing-Bin-12-L-X-8-W-Clear/346475836",
+          "url": "https://www.walmart.com/search?q=iDesign+stackable+storage+bin+70009",
           "rel": "sponsored noopener"
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/dp/B0BGDXC5TP?tag=pickwise545-20",
+          "url": "https://www.amazon.com/s?k=iDesign+stackable+storage+bin+70009&tag=pickwise545-20",
           "rel": "sponsored noopener"
         },
         {
           "name": "Target",
-          "url": "https://www.target.com/s?searchTerm=idesign+linus+bin",
+          "url": "https://www.target.com/s?searchTerm=idesign+stackable+storage+bin",
           "rel": "sponsored noopener"
         }
       ],
@@ -156,13 +156,13 @@
     {
       "brand": "OXO",
       "name": "Good Grips 4-Piece Refrigerator Storage Bin Starter Set",
-      "sku_hint": "OXO fridge bin starter set",
+      "sku_hint": "OXO 13347100",
       "price_tier": "premium",
       "dimensions": {
         "width_in": 8.0,
         "depth_in": 14.8,
         "height_in": 3.0,
-        "notes": "Matched set of glide bins; largest piece matches the 8 \u00d7 14 footprint"
+        "notes": "Two bins 8 \u00d7 14.8 \u00d7 3 in and two bins 5.75 \u00d7 14.8 \u00d7 3 in."
       },
       "specs": [
         "Four coordinated clear bins",
@@ -194,11 +194,11 @@
         },
         {
           "name": "OXO",
-          "url": "https://www.oxo.com/",
+          "url": "https://www.oxo.com/4-piece-refrigerator-storage-bin-starter-set.html",
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://www.oxo.com/refrigerator-storage-bin-starter-set.html"
+      "manufacturer_url": "https://www.oxo.com/4-piece-refrigerator-storage-bin-starter-set.html"
     }
   ]
 }

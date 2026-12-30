@@ -2,11 +2,11 @@
   "slug": "drawer-dividers",
   "title": "Expandable Kitchen Drawer Organizers",
   "subtitle": "Shallow utensil drawers vs deep cookware drawers \u2014 different expanders win.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Drawer organization",
   "hero_kicker": "Shallow vs deep drawers",
   "intro": "A divider that works in a 2.5 in utensil drawer will rattle in a deep pot drawer. We compared expandable organizers from national brands and matched them to shallow cutlery drawers versus deeper tool and wrap drawers.",
-  "verdict": "OXO\u2019s expandable utensil tray remains the best default for shallow drawers. Rubbermaid\u2019s modular bins flex better in mixed deep drawers, Sterilite covers no-frills budget setups, and KitchenEdge\u2019s bamboo expander earns the premium slot when you want deeper compartments and a wider expansion range.",
+  "verdict": "OXO\u2019s expandable utensil tray remains the best default for shallow drawers. Rubbermaid\u2019s 6 \u00d7 15 \u00d7 2 in interlocking tray is a single zone bin, not a modular set. Sterilite\u2019s 6-compartment cutlery tray covers no-frills shallow drawers, and KitchenEdge\u2019s bamboo expander earns the premium slot when you want deeper compartments and a wider expansion range.",
   "methodology": "We compared expanded width ranges, sidewall heights, and whether inserts suit shallow (<3 in) or deep (\u22654 in) drawers based on manufacturer dimensions.",
   "fit_notes": "Measure interior drawer width at the narrowest point and clear height under the drawer above.",
   "catalog_blurb": "Expandable organizers for shallow and deep kitchen drawers.",
@@ -14,20 +14,20 @@
   "products": [
     {
       "brand": "OXO",
-      "name": "Good Grips Expandable Utensil Organizer",
-      "sku_hint": "Good Grips expandable tray",
+      "name": "Good Grips Expandable Utensil Drawer Organizer",
+      "sku_hint": "OXO 13321900",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 15.5,
-        "depth_in": 12.7,
-        "height_in": 2.4,
-        "notes": "Expands roughly 10.5\u201315.5 in wide; shallow profile"
+        "width_in": 16.65,
+        "depth_in": 9.95,
+        "height_in": 2.55,
+        "notes": "OXO lists 9.95 \u00d7 16.65 \u00d7 2.55 in. Lift-out utensil caddies and a removable cup."
       },
       "specs": [
-        "Expands to fit common utensil drawers",
-        "Non-slip feet",
-        "Removable compartments on some versions",
-        "Low sidewall height for shallow drawers"
+        "Expandable utensil drawer organizer",
+        "Lift-out utensil caddies",
+        "Removable cup for small gadgets",
+        "Non-slip feet and square corners"
       ],
       "pros": [
         "Purpose-built for cutlery height",
@@ -57,36 +57,36 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://www.oxo.com/large-expandable-utensil-organizer.html"
+      "manufacturer_url": "https://www.oxo.com/oxo-good-grips-expandable-utensil-drawer-organizer.html"
     },
     {
       "brand": "Rubbermaid",
-      "name": "Drawer Organizer Set (Modular)",
-      "sku_hint": "Rubbermaid modular bins",
+      "name": "Interlocking Drawer Organizer",
+      "sku_hint": "Rubbermaid 1994535",
       "price_tier": "mid",
       "dimensions": {
         "width_in": 6.0,
-        "depth_in": 12.0,
-        "height_in": 3.0,
-        "notes": "Individual bins; combine for deep or shallow layouts"
+        "depth_in": 15.0,
+        "height_in": 2.0,
+        "notes": "Manufacturer dimensions 6 \u00d7 15 \u00d7 2 in. One interlocking tray, sold individually."
       },
       "specs": [
-        "Mix-and-match bin widths",
-        "Nestable for storage",
-        "Works in deep drawers when stacked as zones",
-        "Durable plastic with rounded corners"
+        "Single 6 \u00d7 15 \u00d7 2 in tray",
+        "Interlocking sides for custom layouts",
+        "2 in depth for shallow drawers",
+        "BPA-free plastic"
       ],
       "pros": [
-        "Reconfigurable when junk-drawer contents change",
-        "Useful in deep drawers as zone blocks",
-        "Replace one bin without replacing the set"
+        "Low 2 in height fits shallow drawers",
+        "Trays can sit side by side",
+        "Easy to wipe clean"
       ],
       "cons": [
-        "Not a single expanding tray",
-        "Can shift if drawer is overfilled"
+        "Sold as one tray, not a mixed bin set",
+        "Open tray, not a divided flatware insert"
       ],
-      "best_for": "Deep mixed drawers that need zones, not one tray",
-      "image": "images/products/rubbermaid-drawer-organizer-set-modular.jpg",
+      "best_for": "Shallow drawers that need one low interlocking tray",
+      "image": "images/products/rubbermaid-interlocking-drawer-organizer.jpg",
       "retailers": [
         {
           "name": "Walmart",
@@ -95,7 +95,7 @@
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=Rubbermaid+modular+drawer+organizer+6x12&linkCode=ll2&tag=pickwise545-20&linkId=14fcbe78b980bd72777ba7c65cbaee6d&language=en_US&ref_=as_li_ss_tl",
+          "url": "https://www.amazon.com/s?k=Rubbermaid+interlocking+drawer+organizer+6x15&linkCode=ll2&tag=pickwise545-20&linkId=14fcbe78b980bd72777ba7c65cbaee6d&language=en_US&ref_=as_li_ss_tl",
           "rel": "sponsored noopener"
         },
         {
@@ -108,41 +108,41 @@
     },
     {
       "brand": "Sterilite",
-      "name": "Expandable Drawer Organizer",
-      "sku_hint": "Sterilite expandable",
+      "name": "6 Compartment Cutlery Tray",
+      "sku_hint": "Sterilite 1575",
       "price_tier": "budget",
       "dimensions": {
-        "width_in": 15.0,
-        "depth_in": 12.0,
-        "height_in": 2.0,
-        "notes": "Expands across mid-size drawers; very low profile"
+        "width_in": 11.875,
+        "depth_in": 14.0,
+        "height_in": 1.875,
+        "notes": "Sterilite outside dimensions 14 \u00d7 11 7/8 \u00d7 1 7/8 in. Fixed tray, not expandable."
       },
       "specs": [
-        "Budget expandable tray",
-        "Lightweight plastic",
-        "Multiple compartments for flatware",
-        "Fits many builder-grade drawers"
+        "Six compartments",
+        "Fixed footprint",
+        "Textured surface",
+        "Made in the USA"
       ],
       "pros": [
-        "Affordable enough for multiple drawers",
-        "Low height suits shallow slides",
-        "Simple to install \u2014 drop in place"
+        "Low height for shallow drawers",
+        "Separate slots for flatware",
+        "Simple drop-in tray"
       ],
       "cons": [
-        "Less rigid when fully expanded",
-        "Fewer premium non-slip features"
+        "Does not expand to drawer width",
+        "No non-slip feet listed"
       ],
-      "best_for": "Budget refreshes of shallow builder drawers",
-      "image": "images/products/sterilite-expandable-drawer-organizer.jpg",
+      "best_for": "Budget shallow drawers that fit a 14 \u00d7 11.875 in tray",
+      "image": "images/products/sterilite-6-compartment-cutlery-tray.jpg",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/search?q=Sterilite+expandable+drawer+organizer+cutlery",
+          "url": "https://www.walmart.com/search?q=Sterilite+6+compartment+cutlery+tray",
           "rel": "sponsored noopener"
         },
         {
           "name": "Amazon",
-          "url": "https://www.amazon.com/s?k=Sterilite+expandable+drawer+organizer&linkCode=ll2&tag=pickwise545-20&linkId=9cf0e0c006fffd3282ca6c3e994554a1&language=en_US&ref_=as_li_ss_tl",
+          "url": "https://www.amazon.com/s?k=Sterilite+6+compartment+cutlery+tray&linkCode=ll2&tag=pickwise545-20&linkId=9cf0e0c006fffd3282ca6c3e994554a1&language=en_US&ref_=as_li_ss_tl",
           "rel": "sponsored noopener"
         },
         {
@@ -151,7 +151,7 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://www.sterilite.com/product/6-qt-stacking-drawer/"
+      "manufacturer_url": "https://www.sterilite.com/product/6-compartment-cutlery-tray/"
     },
     {
       "brand": "KitchenEdge",

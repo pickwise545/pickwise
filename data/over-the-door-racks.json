@@ -2,7 +2,7 @@
   "slug": "over-the-door-racks",
   "title": "Over-the-Door Pantry & Cabinet Racks",
   "subtitle": "Six-tier hangers that clear door thickness and leave shelf depth behind the door.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Pantry storage",
   "hero_kicker": "Door gap & shelf clearance",
   "intro": "Pantry doors hide vertical storage if the rack clears the door thickness and leaves room for shelves behind it. We compared six-tier over-the-door racks by footprint depth, adjustable shelf options, and whether they hang without drilling.",
@@ -65,10 +65,10 @@
       "sku_hint": "Delamu 6-basket white hang rack",
       "price_tier": "mid",
       "dimensions": {
-        "width_in": 16.22,
-        "depth_in": 4.65,
+        "width_in": 18.0,
+        "depth_in": 5.0,
         "height_in": 50.0,
-        "notes": "Suggested door thickness about 1.6 in; needs ~5.2 in clear depth"
+        "notes": "Overall 18 W \u00d7 5 D \u00d7 50 H. Each basket 16.22 \u00d7 4.65 \u00d7 2.95 in. Needs pantry depth over 5.2 in."
       },
       "specs": [
         "Six metal baskets",
@@ -104,7 +104,7 @@
           "rel": "sponsored noopener"
         }
       ],
-      "manufacturer_url": "https://www.delamu.com/products/over-the-door-pantry-organizer"
+      "manufacturer_url": "https://www.delamu.com/products/delamu-over-the-door-pantry-organizer-6-tier-metal-pantry-door-organization-and-storage-hanging-kitchen-basket-spice-rack-seasoning-shelves-cabinet-door-organizer-for-easy-install-d5xw18xh50inch"
     },
     {
       "brand": "Kisportee",
@@ -180,7 +180,7 @@
         "Taller frame may not fit short pantry doors"
       ],
       "best_for": "Pantry doors with room for deeper shelves and mixed bulk items",
-      "image": "images/products/mainstays-over-the-door-organizing-rack-6-adjustable-shelves.jpg",
+      "image": "",
       "retailers": [
         {
           "name": "Walmart",

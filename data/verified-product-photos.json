@@ -1,0 +1,172 @@
+{
+  "products": [
+    {
+      "brand": "OXO",
+      "name": "Good Grips Expandable Utensil Drawer Organizer",
+      "image": "images/products/oxo-good-grips-expandable-utensil-organizer.jpg",
+      "sha256": "f28d1d3bd5047ca2d440804dc59b7f1996f9d5af66e088d42fce9491cc84a047",
+      "source": "https://www.oxo.com/oxo-good-grips-expandable-utensil-drawer-organizer.html"
+    },
+    {
+      "brand": "Rubbermaid",
+      "name": "Interlocking Drawer Organizer",
+      "image": "images/products/rubbermaid-interlocking-drawer-organizer.jpg",
+      "sha256": "72773387437932d1e62d03251823b352dec8c9783d8806920cf5aaf4201329d1",
+      "source": "https://www.rubbermaid.com/kitchen-organization/drawer-organization/rubbermaid-interlocking-drawer-organizer-15-by-6-by-2-inches-black/SP_2749576.html"
+    },
+    {
+      "brand": "Sterilite",
+      "name": "6 Compartment Cutlery Tray",
+      "image": "images/products/sterilite-6-compartment-cutlery-tray.jpg",
+      "sha256": "5e449b314f79f538b2590643be9fded2926d4f9e6b33d8a72ed1ec602f8c8646",
+      "source": "https://www.sterilite.com/product/6-compartment-cutlery-tray/"
+    },
+    {
+      "brand": "KitchenEdge",
+      "name": "Bamboo Expandable Drawer Organizer",
+      "image": "images/products/kitchenedge-bamboo-expandable-drawer-organizer.jpg",
+      "sha256": "2924c35b32d46ba961cfeaf9d7d17d7951c0831c43c62bade5686d5891d8cf64",
+      "source": "https://kitchenedge.com/products/kitchenedge-bamboo-kitchen-drawer-organizer-for-silverware-and-utensils-expands-to-28-inches-wide-10-compartments"
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Set of 2 Small Open Bins",
+      "image": "images/products/sterilite-set-2-small-open-bins.jpg",
+      "sha256": "e64cb6e291fcbbb91d0e73d99dcc89fd543e7e1f62d0b69fff39efa7afcfde00",
+      "source": "https://www.sterilite.com/product/set-2-small-open-bins/"
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips Fridge Organization Bin (8 \u00d7 14)",
+      "image": "images/products/oxo-good-grips-fridge-organization-bin-8-14.jpg",
+      "sha256": "f9f40737911e3aa88121e69073c54ee07504cffb0b390a705a01276f08a9d44b",
+      "source": "https://www.oxo.com/refrigerator-storage-bin-8-14.html"
+    },
+    {
+      "brand": "iDesign",
+      "name": "Stackable Storage Bin",
+      "image": "images/products/idesign-stackable-storage-bin.jpg",
+      "sha256": "bc5294ddba7008d789db93a09ece4f374a131b9ca29a9c7df581c8b3229d9e89",
+      "source": "https://www.idesignlivesimply.com/products/idesign-stackable-storage-bin-organizer-bin-for-kitchen-and-pantry-clear-made-in-usa"
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips 4-Piece Refrigerator Storage Bin Starter Set",
+      "image": "images/products/oxo-good-grips-4-piece-refrigerator-storage-bin-starter-set.jpg",
+      "sha256": "712a468d3f7eeb58d917f8d7399fd8f30fc6eda081fa46c1eafc22a24f3778fe",
+      "source": "https://www.oxo.com/4-piece-refrigerator-storage-bin-starter-set.html"
+    },
+    {
+      "brand": "Rubbermaid",
+      "name": "FastTrack 48-Inch Garage Hang Rail",
+      "image": "images/products/rubbermaid-fasttrack-48-inch-garage-wall-track.jpg",
+      "sha256": "884e5d276949ddc9202d0d0e1fbf49c10ac244a447c5d08286db9888b6001c9d",
+      "source": "https://www.rubbermaid.com/home-organization/garage-organization/fasttrack-rail-garage-hang-rail/SP_2551489.html"
+    },
+    {
+      "brand": "Gladiator",
+      "name": "48-Inch GearTrack Channel, 2-Pack",
+      "image": "images/products/gladiator-48-inch-geartrack-channel.jpg",
+      "sha256": "4311e2f7967b6ed662e2a757f4a12c79c055345c44b55f7dd33028f3c090c68b",
+      "source": "https://www.gladiatorgarageworks.com/products/4-wide-geartrack-channels-2-pack"
+    },
+    {
+      "brand": "Wall Control",
+      "name": "Standard Tool Storage Kit",
+      "image": "images/products/wall-control-standard-tool-storage-kit.jpg",
+      "sha256": "ee1221af8476b3fb575a3a26cbda4e043999b074fb72355205aff82704b8e6ef",
+      "source": "https://wallcontrol.com/products/4ft-metal-pegboard-standard-tool-storage-kit-toolboard-with-hooks"
+    },
+    {
+      "brand": "Delamu",
+      "name": "6-Basket Over-the-Door Pantry Organizer",
+      "image": "images/products/delamu-6-basket-over-the-door-pantry-organizer.jpg",
+      "sha256": "ff588798d9364e14c7702a39e9ae8d1bc8dc2bf7da23f36ab04bc5a6e5c1963d",
+      "source": "https://www.delamu.com/products/delamu-over-the-door-pantry-organizer-6-tier-metal-pantry-door-organization-and-storage-hanging-kitchen-basket-spice-rack-seasoning-shelves-cabinet-door-organizer-for-easy-install-d5xw18xh50inch"
+    },
+    {
+      "brand": "OXO",
+      "name": "POP Container 5-Piece Set",
+      "image": "images/products/oxo-pop-container-5-piece-set.jpg",
+      "sha256": "d2d7d59596c1aad7ec2f5fc1ab5c921d2f9c60cdde8b3ae45ab4be9d7680efde",
+      "source": "https://www.oxo.com/oxo-pop-container-5-piece-set.html"
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Ultra-Seal 12.0 Cup Rectangle",
+      "image": "images/products/sterilite-ultra-seal-12-cup-rectangle.jpg",
+      "sha256": "68ad3b6dfd7691be6443d07502af4dca62c2fb3dc33ac750c0eaa48057ff9751",
+      "source": "https://www.sterilite.com/product/ultraseal-12-0-cup-rectangle/"
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Medium Pet Food Can",
+      "image": "images/products/simplehuman-medium-pet-food-can.jpg",
+      "sha256": "3312a0204575e5dd4b442b04989aca9f4bc3961fc943277525a75ea28f4442a4",
+      "source": "https://www.simplehuman.com/products/pet-food-can-medium"
+    },
+    {
+      "brand": "YouCopia",
+      "name": "StoreMore Adjustable Lid Holder",
+      "image": "images/products/youcopia-storemore-adjustable-lid-organizer.jpg",
+      "sha256": "20825898289ca1098359f512157fc80cd57f2de724fe0a7fb2970c66c5db08c5",
+      "source": "https://youcopia.com/products/storemore-adjustable-kitchen-cabinet-pot-and-pan-lid-holder"
+    },
+    {
+      "brand": "YouCopia",
+      "name": "StoreMore Pan & Lid Rack",
+      "image": "images/products/youcopia-storemore-pan-lid-rack.jpg",
+      "sha256": "9a1315d1e46bec5fcc632ae4af4c98c9cd536c0e998d758b6ab72e8884397da8",
+      "source": "https://youcopia.com/products/storemore-expandable-pan-and-lid-rack-hero"
+    },
+    {
+      "brand": "KitchenEdge",
+      "name": "Bamboo Kitchen Towel and Food-Storage Organizer",
+      "image": "images/products/kitchenedge-bamboo-towel-and-food-storage-organizer.jpg",
+      "sha256": "b2acd6f34eb7b33afaf6f623497539abfd50cbfe06f7b9bf570d31e2a00aa73f",
+      "source": "https://kitchenedge.com/products/bamboo-kitchen-towel-and-food-storage-organizer"
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Medium Stacking Basket",
+      "image": "images/products/sterilite-medium-stacking-basket.jpg",
+      "sha256": "87a9e8de7a96c12b8d3e3d1c13d680abcc7e616fbe42c8f87fbd03ac9b151cc3",
+      "source": "https://www.sterilite.com/product/medium-stacking-basket/"
+    },
+    {
+      "brand": "OXO",
+      "name": "StrongHold Suction Sink Caddy",
+      "image": "images/products/oxo-stronghold-suction-sink-caddy.jpg",
+      "sha256": "72961e5667386922ece34179c794f71cad54b57030753c67d3b0ad4148a20b12",
+      "source": "https://www.oxo.com/stronghold-suction-sink-caddy.html"
+    },
+    {
+      "brand": "simplehuman",
+      "name": "Sink Caddy",
+      "image": "images/products/simplehuman-sink-caddy.jpg",
+      "sha256": "431ddd10f0fb7a35c215efd63c298861b5d8c81a89d2d21f326e57cbb26762c7",
+      "source": "https://www.simplehuman.com/products/sink-caddy-standard"
+    },
+    {
+      "brand": "OXO",
+      "name": "Good Grips Compact Spice Drawer Organizer",
+      "image": "images/products/oxo-good-grips-compact-spice-drawer-organizer.jpg",
+      "sha256": "945b8180c98e0bb1efa4738a679027cef926f2856bb81328025cf26d372c2f85",
+      "source": "https://www.oxo.com/compact-spice-drawer-organizer.html"
+    },
+    {
+      "brand": "Sterilite",
+      "name": "Large Ultra Basket",
+      "image": "images/products/sterilite-large-ultra-basket.jpg",
+      "sha256": "6acf95cc5972c882a5b3822dd5a72a9c65ce55712e6622ca94bb427e3e09db7b",
+      "source": "https://www.sterilite.com/product/large-ultra-basket/"
+    },
+    {
+      "brand": "simplehuman",
+      "name": "14 Inch Pull-Out Cabinet Organizer",
+      "image": "images/products/simplehuman-under-sink-pull-out-drawer.jpg",
+      "sha256": "5e948334c4f1428f357d5a5a55937d1ac33e1ccc6d9295d06a89f5dd08847ec7",
+      "source": "https://www.simplehuman.com/products/pull-out-cabinet-organizer-14-inch"
+    }
+  ]
+}

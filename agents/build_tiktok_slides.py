@@ -401,11 +401,11 @@ def export_guide(json_path: Path, output_root: Path) -> Path:
 def resolve_inputs(paths: list[Path]) -> list[Path]:
     if not paths:
         data_dir = ROOT / "data"
-        return sorted(data_dir.glob("*.json"))
+        return sorted(p for p in data_dir.glob("*.json") if p.name != "verified-product-photos.json")
     files: list[Path] = []
     for path in paths:
         if path.is_dir():
-            files.extend(sorted(path.glob("*.json")))
+            files.extend(sorted(p for p in path.glob("*.json") if p.name != "verified-product-photos.json"))
         elif path.is_file():
             files.append(path)
         else:
