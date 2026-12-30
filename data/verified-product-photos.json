@@ -188,6 +188,13 @@
       "image": "images/products/housolution-expandable-pot-lid-organizer-rack.jpg",
       "sha256": "8667a2881b8c494a9c7f120ab866f5a21e96d531d94d54c602f0d38977380173",
       "source": "https://housolution.com/"
+    },
+    {
+      "brand": "Rev-A-Shelf",
+      "name": "Trimmable Universal Spice Drawer Insert",
+      "image": "images/products/rev-a-shelf-trimmable-universal-spice-drawer-insert.jpg",
+      "sha256": "0d2dc67b9cb93fc70e803c9107bdff1c6728a92eb0b2078c7c4e5013dea00fbf",
+      "source": "https://rev-a-shelf.com/st50-series"
     }
   ]
 }
