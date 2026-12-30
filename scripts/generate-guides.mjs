@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeHtml, pageShell, tierLabel } from './layout.mjs'
+import { checkProductPhotos } from './check-product-photos.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = resolve(root, 'data')
@@ -17,9 +18,17 @@ function assetPath(value) {
 
 function loadGuides() {
   return readdirSync(dataDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && f !== 'verified-product-photos.json')
     .map((f) => JSON.parse(readFileSync(resolve(dataDir, f), 'utf8')))
+    .filter((g) => g && g.slug && Array.isArray(g.products))
     .sort((a, b) => a.title.localeCompare(b.title))
+}
+
+function productLabel(product) {
+  const brand = String(product.brand || '').trim()
+  const name = String(product.name || '').trim()
+  if (brand && name.toLowerCase().startsWith(`${brand.toLowerCase()} `)) return name
+  return `${brand} ${name}`.trim()
 }
 
 /** True when a product image path points at a real file under public/. */
@@ -44,7 +53,7 @@ function guideCardThumb(guide) {
 
   if (pick) {
     const src = assetPath(pick.image)
-    const alt = `${pick.brand} ${pick.name}`
+    const alt = productLabel(pick)
     return {
       src,
       alt,
@@ -117,7 +126,7 @@ function dimensionDiagram(dims) {
 function productPhoto(product) {
   const src = assetPath(product.image || '').trim()
   if (!src) return ''
-  const alt = `${product.brand} ${product.name}`
+  const alt = productLabel(product)
   return `<img class="product-photo" src="../${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="400" height="300" loading="lazy" />`
 }
 
@@ -138,7 +147,7 @@ function productCard(product) {
         </div>
         <div>
           <span class="tier tier-${escapeHtml(product.price_tier)}">${tierLabel(product.price_tier)}</span>
-          <h3>${escapeHtml(product.brand)} ${escapeHtml(product.name)}</h3>
+          <h3>${escapeHtml(productLabel(product))}</h3>
           <p class="brand-line">${escapeHtml(product.best_for)}</p>
           <div class="dims" aria-label="Dimensions">
             <span class="dim-chip">${dims.width_in}" W</span>
@@ -176,7 +185,7 @@ function compareTable(guide) {
     .map((p) => {
       const d = p.dimensions
       return `<tr>
-            <td>${escapeHtml(p.brand)}<br /><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${escapeHtml(p.brand)}<br /><strong>${escapeHtml(productLabel(p).replace(new RegExp(`^${p.brand}\\s+`, 'i'), '') || p.name)}</strong></td>
             <td><span class="tier tier-${escapeHtml(p.price_tier)}">${tierLabel(p.price_tier)}</span></td>
             <td>${d.width_in}" × ${d.depth_in}" × ${d.height_in}"</td>
             <td>${escapeHtml(p.best_for)}</td>
@@ -321,6 +330,8 @@ function homePage(guides) {
     body,
   })
 }
+
+checkProductPhotos()
 
 const guides = loadGuides()
 

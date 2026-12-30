@@ -2,7 +2,7 @@
   "slug": "produce-bins",
   "title": "Stackable Produce & Potato/Onion Bins",
   "subtitle": "Ventilated bins that stack without trapping moisture in small pantries.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Pantry storage",
   "hero_kicker": "Ventilation & stack height",
   "intro": "Potatoes and onions need airflow more than airtight lids. We compared stackable ventilated bins that keep produce visible without wasting pantry floor space.",
@@ -14,37 +14,37 @@
   "products": [
     {
       "brand": "Sterilite",
-      "name": "Stacking Produce Bin",
-      "sku_hint": "Sterilite ventilated stack bin",
+      "name": "Medium Stacking Basket",
+      "sku_hint": "Sterilite medium stacking basket",
       "price_tier": "budget",
       "dimensions": {
-        "width_in": 12.5,
-        "depth_in": 16.0,
-        "height_in": 7.0,
-        "notes": "Ventilated plastic; interlocking stack"
+        "width_in": 10.75,
+        "depth_in": 14.75,
+        "height_in": 6.25,
+        "notes": "Outside dimensions 14 3/4 \u00d7 10 3/4 \u00d7 6 1/4 in. Ventilated stacking basket."
       },
       "specs": [
-        "Ventilation slots",
-        "Stackable rim",
-        "Clear or translucent body",
-        "Lightweight"
+        "White ventilated plastic",
+        "Flip-down handles for stacking",
+        "Same-size baskets stack",
+        "Made in the USA"
       ],
       "pros": [
         "Affordable multi-bin stacks",
         "Easy to wipe",
-        "See contents through walls"
+        "Handles flip up for carrying"
       ],
       "cons": [
-        "Plastic can stain with onion skins",
+        "Opaque walls hide contents",
         "Not as breathable as open wire"
       ],
       "best_for": "Budget pantry floors that need a stackable produce column",
-      "image": "images/products/sterilite-stacking-produce-bin.jpg",
-      "manufacturer_url": "https://www.sterilite.com/products/",
+      "image": "images/products/sterilite-medium-stacking-basket.jpg",
+      "manufacturer_url": "https://www.sterilite.com/product/medium-stacking-basket/",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Sterilite-Wide-Shelf-Bin-Clear-Plastic-Open-Storage-Containers-Multi-purpose-Organizers-6-Count/16237050364",
+          "url": "https://www.walmart.com/search?q=Sterilite+medium+stacking+basket",
           "rel": "sponsored noopener"
         },
         {
@@ -115,7 +115,7 @@
         "width_in": 8.0,
         "depth_in": 12.0,
         "height_in": 7.75,
-        "notes": "Clear stackable bin with handles"
+        "notes": "Retail listings give 12 \u00d7 8 \u00d7 7.75 in. Manufacturer page for this Linus size was not confirmed."
       },
       "specs": [
         "Clear BPA-free plastic",
@@ -133,8 +133,8 @@
         "Measure height before triple stacks"
       ],
       "best_for": "Mixed produce that moves between fridge and pantry",
-      "image": "images/products/idesign-linus-stackable-produce-bin.jpg",
-      "manufacturer_url": "https://idesignhome.com/collections/storage-bins",
+      "image": "",
+      "manufacturer_url": "",
       "retailers": [
         {
           "name": "Walmart",
@@ -180,12 +180,12 @@
         "Keep dry \u2014 bamboo dislikes standing moisture"
       ],
       "best_for": "Open pantry shelves that want a premium bamboo produce bin",
-      "image": "images/products/bambusi-bamboo-potato-onion-storage-bin.jpg",
+      "image": "",
       "manufacturer_url": "https://www.bambusi.com/",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Expandable-Bamboo-Utensil-Drawer-Organizer-17-Long-Adjustable-13-22-2-Wide-2-Deep-Up-to-8-Compartments-for-Cutlery-Flatware-Kitchen-Tools/269509305",
+          "url": "https://www.walmart.com/search?q=Bambusi+bamboo+potato+onion+storage+bin",
           "rel": "sponsored noopener"
         },
         {

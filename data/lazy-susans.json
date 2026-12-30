@@ -2,11 +2,11 @@
   "slug": "lazy-susans",
   "title": "Lazy Susan Turntables for Corner Cabinets",
   "subtitle": "Turntables that reclaim blind corners without a full retrofit.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Cabinet organization",
   "hero_kicker": "Corner diameter",
   "intro": "Blind corners waste bottles in the dark. We compared lazy Susans that spin oils and condiments into reach without installing a full kidney-swing retrofit.",
-  "verdict": "iDesign\u2019s clear turntables are the flexible mid pick for fridge and corner cabinets. Budget plastic Susans cover renters, while heavier bamboo and two-tier steel units earn premium for pantry corners.",
+  "verdict": "iDesign\u2019s clear turntables are the compact pick for fridge and corner cabinets. Mainstays covers a basic plastic susan, and the Bambusi two-tier bamboo tray is the taller pantry-corner option.",
   "methodology": "We compared published diameters, rim heights, and claimed weight capacity for corner-cabinet use.",
   "fit_notes": "Measure the clear diameter at mid-shelf height \u2014 hinges and face frames shrink usable spin radius.",
   "catalog_blurb": "Turntables that make corner cabinets usable.",
@@ -39,7 +39,7 @@
         "Single tier only"
       ],
       "best_for": "Budget corner cabinets and fridge shelves",
-      "image": "images/products/mainstays-plastic-lazy-susan-turntable.jpg",
+      "image": "",
       "manufacturer_url": "https://mainstaysusa.com/",
       "retailers": [
         {
@@ -67,8 +67,8 @@
       "dimensions": {
         "width_in": 11.0,
         "depth_in": 11.0,
-        "height_in": 2.0,
-        "notes": "Clear turntable with grippy surface"
+        "height_in": 1.75,
+        "notes": "11 in diameter \u00d7 1.75 in high"
       },
       "specs": [
         "Clear BPA-free plastic",
@@ -185,7 +185,7 @@
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Expandable-Bamboo-Utensil-Drawer-Organizer-17-Long-Adjustable-13-22-2-Wide-2-Deep-Up-to-8-Compartments-for-Cutlery-Flatware-Kitchen-Tools/269509305",
+          "url": "https://www.walmart.com/search?q=Bambusi+bamboo+2-tier+lazy+susan",
           "rel": "sponsored noopener"
         },
         {

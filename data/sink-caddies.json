@@ -2,12 +2,12 @@
   "slug": "sink-caddies",
   "title": "Sink Caddy & Sponge Holders for Narrow Counters",
   "subtitle": "Suction and rail caddies that keep sponges draining without stealing prep space.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-29",
   "category": "Sink organization",
   "hero_kicker": "Counter depth & faucet clearance",
   "intro": "Narrow sink decks fill up fast. We compared sponge caddies and sink organizers that drain well, stay put, and leave room for drying racks.",
-  "verdict": "OXO\u2019s suction sink caddy remains the measured mid default. Simple sponge trays cover budget, while stainless rail systems earn premium when you hang brushes and scrubbers off the deck entirely.",
-  "methodology": "We compared footprints, drainage style, and mounting (suction vs deck-standing) against narrow sink ledges.",
+  "verdict": "OXO\u2019s StrongHold suction caddy is the compact mid option. The Sterilite sponge tray could not be matched to a current sterilite.com product, so its dimensions are unverified. simplehuman\u2019s sink caddy is the stainless option with suction cups and a ledge hanger.",
+  "methodology": "We compared manufacturer pages where they exist. Footprints that could not be confirmed on a manufacturer page are marked unverified.",
   "fit_notes": "Measure the flat sink deck behind the faucet and the clear height under the faucet neck.",
   "catalog_blurb": "Compact sink caddies for narrow counter decks.",
   "catalog_image": "images/placeholders/sink-caddies.svg",
@@ -21,30 +21,27 @@
         "width_in": 5.0,
         "depth_in": 4.0,
         "height_in": 2.0,
-        "notes": "Small plastic drip tray for sponges"
+        "notes": "No Sterilite sponge tray was found on sterilite.com. Dimensions are unverified."
       },
       "specs": [
-        "Lightweight plastic",
-        "Drain ridges",
-        "Deck-standing",
-        "Easy to rinse"
+        "No Sterilite sponge tray was found on sterilite.com",
+        "Manufacturer product page was not confirmed",
+        "Do not treat the dimension chips as published specs"
       ],
       "pros": [
-        "Cheap",
-        "Tiny footprint",
-        "Simple to clean"
+        "Listed only so the gap in the lineup is visible"
       ],
       "cons": [
-        "Can slide on wet decks",
-        "No suction"
+        "Current manufacturer specs were not confirmed",
+        "Photo cleared because the previous image was the wrong product"
       ],
-      "best_for": "Budget sponge parking on narrow decks",
-      "image": "images/products/sterilite-sink-sponge-holder-tray.jpg",
-      "manufacturer_url": "https://www.sterilite.com/products/",
+      "best_for": "Not recommended until a current manufacturer page confirms the product",
+      "image": "",
+      "manufacturer_url": "",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/Sterilite-Open-Storage-Bin-Carry-Handles-16-Pack-9-5-x-6-5-x-4-in/397671378",
+          "url": "https://www.walmart.com/search?q=Sterilite+sink+sponge+holder+tray",
           "rel": "sponsored noopener"
         },
         {
@@ -62,13 +59,13 @@
     {
       "brand": "OXO",
       "name": "StrongHold Suction Sink Caddy",
-      "sku_hint": "OXO sink caddy",
+      "sku_hint": "OXO 13273600",
       "price_tier": "mid",
       "dimensions": {
         "width_in": 5.3,
         "depth_in": 3.4,
         "height_in": 6.0,
-        "notes": "Suction-mounted caddy for sponge and brush"
+        "notes": "OXO lists SKU 13273600 and does not publish exterior dimensions. The 5.3 \u00d7 3.4 \u00d7 6.0 in figures are unverified."
       },
       "specs": [
         "StrongHold suction",
@@ -87,7 +84,7 @@
       ],
       "best_for": "Stainless and porcelain sinks with a smooth mounting patch",
       "image": "images/products/oxo-stronghold-suction-sink-caddy.jpg",
-      "manufacturer_url": "",
+      "manufacturer_url": "https://www.oxo.com/stronghold-suction-sink-caddy.html",
       "retailers": [
         {
           "name": "Walmart",
@@ -101,27 +98,27 @@
         },
         {
           "name": "OXO",
-          "url": "https://www.oxo.com/",
+          "url": "https://www.oxo.com/stronghold-suction-sink-caddy.html",
           "rel": "sponsored noopener"
         }
       ]
     },
     {
       "brand": "simplehuman",
-      "name": "Sink Caddy with Drain Tray",
-      "sku_hint": "simplehuman sink caddy",
+      "name": "Sink Caddy",
+      "sku_hint": "simplehuman KT1116",
       "price_tier": "premium",
       "dimensions": {
-        "width_in": 8.0,
-        "depth_in": 5.0,
-        "height_in": 5.5,
-        "notes": "Steel caddy with removable drip tray"
+        "width_in": 7.6,
+        "depth_in": 5.6,
+        "height_in": 7.5,
+        "notes": "KT1116 listings give 7.6 \u00d7 5.6 \u00d7 7.5 in. Four suction cups and a wire ledge hanger."
       },
       "specs": [
-        "Steel body",
-        "Removable tray",
-        "Holds bottles and sponge",
-        "Weighted/stable base variants"
+        "Brushed stainless body",
+        "Four suction cups",
+        "Wire ledge hanger",
+        "Ventilated sponge storage"
       ],
       "pros": [
         "Looks finished",
@@ -133,12 +130,12 @@
         "Premium cost"
       ],
       "best_for": "Narrow counters that still need a premium bottle + sponge station",
-      "image": "images/products/simplehuman-sink-caddy-with-drain-tray.jpg",
-      "manufacturer_url": "https://www.simplehuman.com/collections/trash-can",
+      "image": "images/products/simplehuman-sink-caddy.jpg",
+      "manufacturer_url": "https://www.simplehuman.com/products/sink-caddy-standard",
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/simplehuman-9-inch-Pull-Out-Kitchen-Cabinet-Organizer-Heavy-Gauge-Steel-Frame/192364967",
+          "url": "https://www.walmart.com/search?q=simplehuman+sink+caddy+KT1116",
           "rel": "sponsored noopener"
         },
         {
@@ -148,7 +145,7 @@
         },
         {
           "name": "simplehuman",
-          "url": "https://www.simplehuman.com/",
+          "url": "https://www.simplehuman.com/products/sink-caddy-standard",
           "rel": "sponsored noopener"
         }
       ]
@@ -185,7 +182,7 @@
       "retailers": [
         {
           "name": "Walmart",
-          "url": "https://www.walmart.com/ip/mDesign-Expandable-Plastic-Spice-Rack-Kitchen-Drawer-Organizer-3-Tiers-Black/431485571",
+          "url": "https://www.walmart.com/search?q=mDesign+sponge+and+brush+holder+drip+tray",
           "rel": "sponsored noopener"
         },
         {
