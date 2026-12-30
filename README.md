@@ -136,6 +136,12 @@ Pre-generated slides are committed under `output/tiktok/`.
 
 Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages. Auto-publish also dispatches that workflow after committing a new guide, because a `GITHUB_TOKEN` push does not start Pages on its own. The workflow sets `VITE_BASE=/pickwise/` so project Pages land at `https://<user>.github.io/pickwise/`. Local/dev defaults to `/`. Enable Pages in the repository settings (Source: GitHub Actions).
 
+## Analytics
+
+Page visits and outbound retailer clicks (Amazon, Walmart, Target, and other buttons) go to GoatCounter. Site code: `pickwise545`. Daily dashboard: https://pickwise545.goatcounter.com/ — sign in, then set the date range to today. Page paths are visits; rows named `outbound-amazon`, `outbound-walmart`, `outbound-target`, and `outbound-<host>` are button clicks.
+
+Tracking starts after this code is on `main` and GitHub Pages deploys. Local `localhost` / `127.0.0.1` traffic is ignored. GoatCounter does not use cookies.
+
 ## Editorial rules
 
 See `.cursor/rules/editorial-affiliate.mdc` — measured tone, price tiers only, no scraped retailer images, disclose affiliates on site pages.
