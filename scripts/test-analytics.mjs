@@ -11,6 +11,7 @@ assert.equal(isConfiguredSiteCode('bad code'), false)
 assert.equal(isConfiguredSiteCode('-pickwise'), false)
 assert.equal(isConfiguredSiteCode('pickwise'), true)
 assert.equal(isConfiguredSiteCode('PickWise'), true)
+assert.equal(isConfiguredSiteCode('pickwise545'), true)
 
 assert.equal(retailerKeyFromHost('www.amazon.com'), 'amazon')
 assert.equal(retailerKeyFromHost('amzn.to'), 'amazon')
