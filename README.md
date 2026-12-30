@@ -136,6 +136,18 @@ Pre-generated slides are committed under `output/tiktok/`.
 
 Push to `main` runs `.github/workflows/pages.yml`, which builds `dist/` and deploys to GitHub Pages. Auto-publish also dispatches that workflow after committing a new guide, because a `GITHUB_TOKEN` push does not start Pages on its own. The workflow sets `VITE_BASE=/pickwise/` so project Pages land at `https://<user>.github.io/pickwise/`. Local/dev defaults to `/`. Enable Pages in the repository settings (Source: GitHub Actions).
 
+## Analytics
+
+Page visits and outbound retailer clicks (Amazon, Walmart, Target, and other buttons) are set up for [GoatCounter](https://www.goatcounter.com/), which is free for a small public site and does not use cookies.
+
+1. Create a free account at https://www.goatcounter.com/signup. Choose an account name — that name is the site code.
+2. Set **Site domain** to `https://pickwise545.github.io/pickwise/`.
+3. Verify the email GoatCounter sends.
+4. Paste the site code (only the account name / subdomain you chose) into `src/analytics-config.js` as `GOATCOUNTER_SITE`. Do not invent a code.
+5. After that change is on `main` and Pages deploys, open `https://<site-code>.goatcounter.com`, sign in, and set the date range to today. Page paths are visits; rows named `outbound-amazon`, `outbound-walmart`, `outbound-target`, and `outbound-<host>` are button clicks.
+
+Local `localhost` / `127.0.0.1` traffic is ignored. Leave `GOATCOUNTER_SITE` empty until the real code exists; the site then sends no analytics requests.
+
 ## Editorial rules
 
 See `.cursor/rules/editorial-affiliate.mdc` — measured tone, price tiers only, no scraped retailer images, disclose affiliates on site pages.

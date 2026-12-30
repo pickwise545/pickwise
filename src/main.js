@@ -1,4 +1,7 @@
 import './styles.css'
+import { startAnalytics } from './analytics.js'
+
+startAnalytics()
 
 const toggle = document.querySelector('.nav-toggle')
 const nav = document.querySelector('.site-nav')
