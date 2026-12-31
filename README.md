@@ -35,8 +35,8 @@ npm run publish-next           # process 1 topic
 python3 agents/auto_publish_next.py --count 4
 ```
 
-LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-3.5-flash-lite` by default) → optional `VENICE_API_KEY` → optional `OPENAI_API_KEY`. Existing guides and the seeded blueprints still publish without a key. Scheduled auto-publish also deploys GitHub Pages after the new guide is committed.  
-GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add `GEMINI_API_KEY` (and optional Venice/OpenAI keys) as repository secrets so scheduled runs can generate unseen topics.
+LLM order for brand-new topics: `GEMINI_API_KEY` (`gemini-3.5-flash-lite` by default) → optional Venice (`VENICE_API_KEY`, else `PICKWISE545_API_KEY`, else `PICKWISE_API_KEY`) → optional OpenAI (`OPENAI_API_KEY`, else `OPENAI_API`). Standard names win when both a standard name and an alias are set. Existing guides and the seeded blueprints still publish without a key. Scheduled auto-publish also deploys GitHub Pages after the new guide is committed.  
+GitHub Actions workflow `.github/workflows/auto-guide.yml` runs on `workflow_dispatch` and a Mon/Wed/Fri cron — add `GEMINI_API_KEY` (and optional Venice/OpenAI keys or the aliases above) as repository secrets so scheduled runs can generate unseen topics.
 
 ### Buffer TikTok queue
 

@@ -2,11 +2,13 @@
 """Pop the next PickWise topic and publish a full guide + TikTok deck.
 
 Covers everyday gear across home, tech, garage, auto, pet, outdoor, and kitchen.
-LLM order: GEMINI_API_KEY (gemini-3.5-flash-lite) → optional VENICE_API_KEY →
-optional OPENAI_API_KEY. When the topic queue is empty, the LLM invents a
-diverse high-intent topic. Seeded blueprints cover early kitchen topics when
-no key is set. If data/<slug>.json already exists, generation is skipped and
-the pipeline still refreshes manufacturer photos and TikTok slides.
+LLM order: GEMINI_API_KEY (gemini-3.5-flash-lite) → optional Venice
+(VENICE_API_KEY, else PICKWISE545_API_KEY, else PICKWISE_API_KEY) → optional
+OpenAI (OPENAI_API_KEY, else OPENAI_API). Standard names win when both a
+standard name and an alias are set. When the topic queue is empty, the LLM
+invents a diverse high-intent topic. Seeded blueprints cover early kitchen
+topics when no key is set. If data/<slug>.json already exists, generation is
+skipped and the pipeline still refreshes manufacturer photos and TikTok slides.
 
 Usage:
   python3 agents/auto_publish_next.py
@@ -31,6 +33,25 @@ PLACEHOLDER_DIR = ROOT / "public" / "images" / "placeholders"
 UPDATED = "2026-12-11"
 
 sys.path.insert(0, str(ROOT / "agents"))
+
+
+def _first_env(*names: str) -> str:
+    """Return the first non-empty env value. Earlier names win."""
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def venice_api_key() -> str:
+    """Venice key: standard name first, then Richard's PickWise aliases."""
+    return _first_env("VENICE_API_KEY", "PICKWISE545_API_KEY", "PICKWISE_API_KEY")
+
+
+def openai_api_key() -> str:
+    """OpenAI key: standard name first, then OPENAI_API."""
+    return _first_env("OPENAI_API_KEY", "OPENAI_API")
 
 
 def slugify_topic(topic: str) -> str:
@@ -237,8 +258,8 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
         f"{avoid_block}\n"
     )
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    venice_key = os.environ.get("VENICE_API_KEY", "").strip()
-    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    venice_key = venice_api_key()
+    openai_key = openai_api_key()
 
     def _clean(text: str) -> str:
         line = _strip_json_fences(text).splitlines()[0].strip().strip('"').strip("'")
@@ -311,7 +332,8 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
 
     raise RuntimeError(
         "Queue empty and no LLM key available to invent the next topic "
-        "(set GEMINI_API_KEY, or VENICE_API_KEY / OPENAI_API_KEY)."
+        "(set GEMINI_API_KEY, or Venice/OpenAI keys including "
+        "PICKWISE545_API_KEY / PICKWISE_API_KEY / OPENAI_API aliases)."
     )
 
 
@@ -325,8 +347,8 @@ def _strip_json_fences(content: str) -> str:
 
 def llm_generate_guide(topic: str, slug: str) -> dict:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    venice_key = os.environ.get("VENICE_API_KEY", "").strip()
-    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    venice_key = venice_api_key()
+    openai_key = openai_api_key()
     catalog_image = ensure_placeholder(slug, topic.split()[0] if topic else slug)
     user_prompt = f"""Create a PickWise guide JSON for this topic:
 
@@ -405,7 +427,8 @@ Every product MUST include manufacturer_url on the brand's official .com product
     detail = (" | ".join(errors)) if errors else "no API keys set"
     raise RuntimeError(
         "No usable LLM provider for this topic "
-        f"(need GEMINI_API_KEY, optional VENICE_API_KEY / OPENAI_API_KEY). ({detail})"
+        "(need GEMINI_API_KEY, optional Venice/OpenAI keys including "
+        f"PICKWISE545_API_KEY / PICKWISE_API_KEY / OPENAI_API aliases). ({detail})"
     )
 
 
