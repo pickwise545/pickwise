@@ -45,6 +45,9 @@ jobs:
           VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
           VENICE_MODEL: ${{ vars.VENICE_MODEL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API: ${{ secrets.OPENAI_API }}
+          PICKWISE545_API_KEY: ${{ secrets.PICKWISE545_API_KEY }}
+          PICKWISE_API_KEY: ${{ secrets.PICKWISE_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           # Defer Buffer until after build + push so Pages URLs can resolve;
           # local `npm run publish-next` still queues immediately.
@@ -75,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -euo pipedu
           gh workflow run pages.yml --ref main
           echo "Dispatched Deploy GitHub Pages for the newly published guide."
 
