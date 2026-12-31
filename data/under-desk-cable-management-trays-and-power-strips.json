@@ -1,0 +1,209 @@
+{
+  "slug": "under-desk-cable-management-trays-and-power-strips",
+  "title": "Under-Desk Cable Management Trays & Power Strips",
+  "subtitle": "Clamp-on and screw-on trays plus under-desk power strips that keep cords off the floor and within reach",
+  "updated": "2026-12-11",
+  "category": "desk & electronics",
+  "hero_kicker": "Desk & Electronics",
+  "intro": "A good under-desk setup does two things: lifts cables off the floor so your feet and chair base don't tangle, and puts power within arm's reach so you're not crawling under the desk to plug in a laptop charger. The products below split into two groups\u2014open-mesh trays that route and hide cable runs, and under-desk power strips that mount to the underside of the tabletop. We looked at clamp compatibility with desk thicknesses from 0.6 to 1.5 inches, tray depth (too shallow and thick power bricks fall through), outlet spacing for wall-wart adapters, and whether the power strip includes USB-C ports at usable wattages.",
+  "verdict": "For most standing desks, a 15-inch open-mesh tray paired with a clamp-on power strip with at least two widely spaced AC outlets and one USB-C PD port covers 90% of setups. If your desk has a crossbar or modesty panel, check clamp opening range before buying\u2014several trays we see only fit flat-bottomed tops up to 1 inch thick.",
+  "methodology": "We evaluated fit constraints (clamp range, tray dimensions, outlet spacing), mounting hardware (screw-in vs. clamp-on vs. adhesive), cable capacity for a typical monitor + laptop + dock + phone charger load, and build material. Power strips were assessed on total joule rating, cord length from the desk to the wall, USB-C wattage output, and whether adapter-sized plugs block adjacent outlets.",
+  "fit_notes": "Tray depth matters more than width: a 4-inch-deep tray holds a power strip and bundled cables; a 2.5-inch-deep tray barely fits a surge protector. For power strips, measure the distance from where you'll mount it to the nearest wall outlet\u2014most under-desk strips have 6-foot cords, which is tight for corner desk placements. Clamp-on trays need at least 1.5 inches of clearance below the desktop lip; screw-on trays require access to the underside and a pilot hole.",
+  "catalog_blurb": "Compare under-desk cable trays and mounted power strips by clamp range, tray depth, outlet count, and USB-C output.",
+  "catalog_image": "images/placeholders/under-desk-cable-management-trays-and-power-strips.svg",
+  "products": [
+    {
+      "brand": "ECHOGEAR",
+      "name": "Under Desk Cable Management Tray (2-Pack)",
+      "sku_hint": "EGL-CM-2PK",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 15.0,
+        "depth_in": 4.1,
+        "height_in": 1.6,
+        "notes": "Set of two trays; clamp-on mounting fits desk tops 0.25\u20131.0 in thick; 4.1 in depth holds most surge protectors without bricks falling through"
+      },
+      "specs": [
+        "Open-mesh steel construction",
+        "Clamp-on installation (no drilling)",
+        "Fits desk tops 0.25\u20131.0 in thick",
+        "2 trays per package",
+        "Powder-coated black finish"
+      ],
+      "pros": [
+        "Clamp-on design means no pilot holes or screws",
+        "4.1-inch depth accommodates most power strips and bundled cables",
+        "Two trays cover a full workstation for less than single competitors"
+      ],
+      "cons": [
+        "Clamps only fit tops up to 1.0 in\u2014won't work on thick butcher-block desks",
+        "Mesh openings are wide enough that slim phone chargers can slip through if not secured"
+      ],
+      "best_for": "Standard laminate or wood desks under 1 inch thick where you want a no-drill cable tray setup",
+      "image": "",
+      "manufacturer_url": "https://www.echogear.com/products/under-desk-cable-management-tray",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/ECHOGEAR-Under-Desk-Cable-Management-Tray-2-Pack/549647321",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=ECHOGEAR+under+desk+cable+management+tray&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=ECHOGEAR+cable+management+tray",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Anker",
+      "name": "PowerExtend Strip Extension Cord with USB-C",
+      "sku_hint": "A9132",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 12.5,
+        "depth_in": 2.4,
+        "height_in": 1.4,
+        "notes": "5 AC outlets + 2 USB-A + 1 USB-C (20W PD); 6 ft power cord; flat plug design; 2,000J surge protection"
+      },
+      "specs": [
+        "5 AC outlets with 2,000-joule surge protection",
+        "1 USB-C port (20W Power Delivery)",
+        "2 USB-A ports (12W shared)",
+        "6-foot cord with flat 45\u00b0 plug",
+        "Mountable with included bracket"
+      ],
+      "pros": [
+        "USB-C PD at 20W charges most phones and tablets at full speed",
+        "Outlets are spaced for two wide adapter plugs without blocking neighbors",
+        "Flat 45\u00b0 plug fits behind furniture flush to the wall"
+      ],
+      "cons": [
+        "Not designed specifically for under-desk mounting\u2014bracket works but zip ties are more secure",
+        "Only one USB-C port; multi-device USB-C households may need more"
+      ],
+      "best_for": "Desks where you need AC power plus USB-C charging in one mounted strip, especially against a wall with tight clearance",
+      "image": "",
+      "manufacturer_url": "https://www.anker.com/products/a9132-powerextend-strip-extension-cord-with-usbc",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Anker-PowerExtend-Strip-Extension-Cord-USB-C/847329165",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Anker+PowerExtend+USB-C+power+strip&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=Anker+PowerExtend+power+strip+USB-C",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "EVEO",
+      "name": "Under Desk Cable Management Tray with Power Strip Mount",
+      "sku_hint": "EVEO-CM-15",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 15.0,
+        "depth_in": 5.9,
+        "height_in": 2.0,
+        "notes": "Single tray; screw-in mounting with included self-tapping screws; 5.9 in depth accommodates large power bricks and thick cable bundles; also includes 6 silicone cable sleeves"
+      },
+      "specs": [
+        "Extra-deep 5.9-inch tray",
+        "Screw-in mounting (hardware included)",
+        "Open wire-mesh design for easy cable routing",
+        "Includes 6 reusable silicone cable sleeves and 20 zip ties",
+        "Steel construction with powder coat"
+      ],
+      "pros": [
+        "5.9-inch depth is among the deepest available\u2014fits bulky power bricks and dense cable bundles",
+        "Included silicone sleeves and zip ties round out a full cable-management install",
+        "Open mesh lets you drop cables in from above without threading"
+      ],
+      "cons": [
+        "Screw-in only\u2014no clamp option, so you must drill into the desk underside",
+        "Tray is heavier than clamp-on alternatives; ensure desk frame can support the load with cables"
+      ],
+      "best_for": "Workstations with thick power bricks, multi-monitor setups, or standing desks where you can access the underside for screw mounting",
+      "image": "",
+      "manufacturer_url": "https://eveo.shop/products/under-desk-cable-management-tray",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/EVEO-Under-Desk-Cable-Management-Tray/712934582",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=EVEO+under+desk+cable+management+tray&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=EVEO+cable+management+tray",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "Belkin",
+      "name": "BoostCharge Power Strip with USB-C PD 30W",
+      "sku_hint": "B2B139",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 13.0,
+        "depth_in": 2.6,
+        "height_in": 1.5,
+        "notes": "8 AC outlets + 2 USB-C (30W PD) + 2 USB-A; 6 ft cord; keyhole slots on back for under-desk wall mounting; 4,000J surge rating"
+      },
+      "specs": [
+        "8 AC outlets with 4,000-joule surge protection",
+        "2 USB-C ports (30W Power Delivery each)",
+        "2 USB-A ports (12W shared)",
+        "6-foot heavy-duty cord",
+        "Keyhole mounting slots on underside",
+        "Connected equipment warranty"
+      ],
+      "pros": [
+        "Two 30W USB-C PD ports can charge a laptop and phone simultaneously at full speed",
+        "8 widely spaced AC outlets accommodate four wall-wart adapters without overlap",
+        "4,000-joule surge rating is double most budget strips; includes equipment warranty"
+      ],
+      "cons": [
+        "Premium pricing reflects the port count and surge rating\u2014overkill for a simple laptop + monitor setup",
+        "13-inch length requires a tray at least 15 inches wide for clean mounting"
+      ],
+      "best_for": "Power users with multiple devices needing simultaneous USB-C PD charging plus robust surge protection at a fixed desk station",
+      "image": "",
+      "manufacturer_url": "https://www.belkin.com/product/boostcharge-power-strip-with-usb-c-pd-30w/B2B139.html",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Belkin-BoostCharge-Power-Strip-USB-C-PD-30W/926154037",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Belkin+BoostCharge+power+strip+USB-C+30W&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=Belkin+BoostCharge+power+strip+USB-C",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
