@@ -5,10 +5,13 @@ Covers everyday gear across home, tech, garage, auto, pet, outdoor, and kitchen.
 LLM order: GEMINI_API_KEY (gemini-3.5-flash-lite) → optional Venice
 (VENICE_API_KEY, else PICKWISE545_API_KEY, else PICKWISE_API_KEY) → optional
 OpenAI (OPENAI_API_KEY, else OPENAI_API). Standard names win when both a
-standard name and an alias are set. When the topic queue is empty, the LLM
-invents a diverse high-intent topic. Seeded blueprints cover early kitchen
-topics when no key is set. If data/<slug>.json already exists, generation is
-skipped and the pipeline still refreshes manufacturer photos and TikTok slides.
+standard name and an alias are set. Venice defaults to zai-org-glm-5-2 at
+https://api.venice.ai/api/v1 and does not send response_format; guide JSON is
+parsed from the model text. When the topic queue is empty, the LLM invents a
+diverse high-intent topic. Seeded blueprints cover early kitchen topics when
+no key is set. If data/<slug>.json already exists, generation is skipped and
+the pipeline still refreshes manufacturer photos and TikTok slides.
+New Amazon retailer links get tag=pickwise545-20.
 
 Usage:
   python3 agents/auto_publish_next.py
@@ -25,12 +28,19 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlparse, urlunparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 QUEUE_PATH = DATA_DIR / "topic-queue.txt"
 PLACEHOLDER_DIR = ROOT / "public" / "images" / "placeholders"
 UPDATED = "2026-12-11"
+DEFAULT_VENICE_BASE_URL = "https://api.venice.ai/api/v1"
+DEFAULT_VENICE_MODEL = "zai-org-glm-5-2"
+AMAZON_ASSOCIATE_TAG = (
+    os.environ.get("AMAZON_ASSOCIATE_TAG", "pickwise545-20").strip() or "pickwise545-20"
+)
+DOLLAR_AMOUNT = re.compile(r"\$\s*\d")
 
 sys.path.insert(0, str(ROOT / "agents"))
 
@@ -52,6 +62,91 @@ def venice_api_key() -> str:
 def openai_api_key() -> str:
     """OpenAI key: standard name first, then OPENAI_API."""
     return _first_env("OPENAI_API_KEY", "OPENAI_API")
+
+
+def venice_base_url() -> str:
+    return os.environ.get("VENICE_BASE_URL", DEFAULT_VENICE_BASE_URL).strip() or DEFAULT_VENICE_BASE_URL
+
+
+def venice_model() -> str:
+    """Venice model. VENICE_MODEL wins when set; otherwise GLM 5.2."""
+    return os.environ.get("VENICE_MODEL", DEFAULT_VENICE_MODEL).strip() or DEFAULT_VENICE_MODEL
+
+
+def amazon_search_url(query: str) -> str:
+    encoded = quote_plus((query or "").strip()) or "pickwise"
+    return f"https://www.amazon.com/s?k={encoded}&tag={AMAZON_ASSOCIATE_TAG}"
+
+
+def tag_amazon_url(url: str) -> str:
+    raw = (url or "").strip()
+    if not raw:
+        return raw
+    parsed = urlparse(raw)
+    host = (parsed.netloc or "").lower()
+    if host.endswith("amzn.to") or host.endswith("amzn.com"):
+        return raw
+    if "amazon." not in host:
+        return raw
+    pairs = [
+        (key, value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if key.lower() != "tag"
+    ]
+    pairs.append(("tag", AMAZON_ASSOCIATE_TAG))
+    return urlunparse(
+        (
+            parsed.scheme or "https",
+            parsed.netloc or "www.amazon.com",
+            parsed.path or "/",
+            parsed.params,
+            urlencode(pairs),
+            parsed.fragment,
+        )
+    )
+
+
+def apply_amazon_affiliate_links(guide: dict) -> None:
+    """Give new-guide Amazon buttons the approved Associates search/tag pattern."""
+    for product in guide.get("products") or []:
+        retailers = list(product.get("retailers") or [])
+        query = " ".join(
+            part
+            for part in (
+                str(product.get("brand") or "").strip(),
+                str(product.get("name") or "").strip(),
+            )
+            if part
+        )
+        amazon_rows = [
+            row for row in retailers if str(row.get("name", "")).lower() == "amazon"
+        ]
+        if not amazon_rows:
+            retailers.append(
+                {
+                    "name": "Amazon",
+                    "url": amazon_search_url(query),
+                    "rel": "sponsored noopener",
+                }
+            )
+        else:
+            for row in amazon_rows:
+                current = str(row.get("url") or "").strip()
+                row["url"] = tag_amazon_url(current) if current else amazon_search_url(query)
+                row.setdefault("rel", "sponsored noopener")
+        product["retailers"] = retailers
+
+
+def _is_walmart_creator_url(url: str) -> bool:
+    lowered = (url or "").lower()
+    return any(
+        marker in lowered
+        for marker in (
+            "creator.walmart.com",
+            "walmart.com/creator",
+            "goto.walmart.com",
+        )
+    )
 
 
 def slugify_topic(topic: str) -> str:
@@ -176,7 +271,19 @@ def validate_guide(guide: dict) -> None:
         url = walmart[0].get("url", "")
         if "walmart.com" not in url:
             raise ValueError(f"Invalid Walmart URL for {p.get('name')}")
+        if _is_walmart_creator_url(url):
+            raise ValueError(
+                f"Product {p.get('name')} uses a Walmart Creator link; "
+                "guides must use ordinary walmart.com product URLs"
+            )
         p.setdefault("image", "")
+        image = str(p.get("image") or "").strip()
+        if image.startswith(("http://", "https://", "//")):
+            raise ValueError(
+                f"Product {p.get('name')} image must be a local manufacturer photo "
+                f"path or empty, not a remote URL ({image})"
+            )
+        p["image"] = image
         p.setdefault("manufacturer_url", "")
         mfr = str(p.get("manufacturer_url") or "").strip()
         if mfr and any(
@@ -188,7 +295,16 @@ def validate_guide(guide: dict) -> None:
                 f".com page, not a retailer URL ({mfr})"
             )
         for r in retailers:
+            retailer_url = str(r.get("url") or "")
+            if _is_walmart_creator_url(retailer_url):
+                raise ValueError(
+                    f"Product {p.get('name')} retailer {r.get('name')} uses a "
+                    "Walmart Creator link"
+                )
             r.setdefault("rel", "sponsored noopener")
+    blob = json.dumps(guide, ensure_ascii=False)
+    if DOLLAR_AMOUNT.search(blob):
+        raise ValueError("Guide JSON must not include dollar amounts; use price_tier only")
 
 
 def find_existing_guide(slug: str, topic: str) -> Path | None:
@@ -219,7 +335,7 @@ Follow these hard rules:
   (use the real L×W×H / capacity / clamp range / Wh / PSI / gallon notes in
   dimensions.notes when W×D×H alone is not the primary fit constraint)
 - Every product needs a Walmart retailer object with a real https://www.walmart.com/ip/... URL (not a search page when possible)
-- Also include Amazon and brand/Target search links with rel "sponsored noopener"
+- Also include Amazon search links with tag=pickwise545-20 and brand/Target search links, all with rel "sponsored noopener"
 - Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
 - image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
@@ -298,12 +414,12 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
     if venice_key or openai_key:
         key = venice_key or openai_key
         base = (
-            os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip()
+            venice_base_url()
             if venice_key
             else os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip()
         )
         model = (
-            (os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b")
+            venice_model()
             if venice_key
             else (os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini")
         )
@@ -317,6 +433,8 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
                 {"role": "user", "content": user_prompt},
             ],
         }
+        if venice_key:
+            payload.update(_venice_chat_options())
         req = urllib.request.Request(
             base.rstrip("/") + "/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
@@ -328,7 +446,7 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
         )
         with urllib.request.urlopen(req, timeout=60) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        return _clean(data["choices"][0]["message"]["content"])
+        return _clean(_message_text(data["choices"][0]["message"]))
 
     raise RuntimeError(
         "Queue empty and no LLM key available to invent the next topic "
@@ -385,7 +503,7 @@ Schema reminder:
       "manufacturer_url": "https://www.brand.com/products/official-product-page",
       "retailers": [
         {{"name": "Walmart", "url": "https://www.walmart.com/ip/...", "rel": "sponsored noopener"}},
-        {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...", "rel": "sponsored noopener"}},
+        {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...&tag=pickwise545-20", "rel": "sponsored noopener"}},
         {{"name": "Target", "url": "https://www.target.com/s?searchTerm=...", "rel": "sponsored noopener"}}
       ]
     }}
@@ -411,7 +529,7 @@ Every product MUST include manufacturer_url on the brand's official .com product
             print(errors[-1])
     if venice_key:
         try:
-            print("LLM: Venice (OpenAI-compatible fallback)")
+            print(f"LLM: Venice {venice_model()}")
             return _venice_json(venice_key, user_prompt)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"Venice failed: {exc}")
@@ -470,25 +588,82 @@ def _gemini_json(api_key: str, user_prompt: str) -> dict:
     return json.loads(_strip_json_fences(text))
 
 
-def _openai_compatible_json(
+def _venice_chat_options() -> dict:
+    """Venice-only chat options. Never send response_format."""
+    return {
+        "venice_parameters": {
+            "include_venice_system_prompt": False,
+            "disable_thinking": True,
+            "strip_thinking_response": True,
+        }
+    }
+
+
+def _message_text(message: dict) -> str:
+    content = (message or {}).get("content")
+    if isinstance(content, list):
+        parts: list[str] = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict):
+                parts.append(str(part.get("text") or part.get("content") or ""))
+        text = "".join(parts).strip()
+    else:
+        text = str(content or "").strip()
+    if text:
+        return text
+    return str((message or {}).get("reasoning_content") or "").strip()
+
+
+def _parse_guide_json(text: str, *, provider: str) -> dict:
+    """Parse guide JSON from model text. Venice does not get response_format."""
+    cleaned = _strip_json_fences(text or "")
+    candidates = [cleaned]
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start >= 0 and end > start:
+        extracted = cleaned[start : end + 1]
+        if extracted != cleaned:
+            candidates.append(extracted)
+    last_error = "empty response"
+    for candidate in candidates:
+        if not candidate:
+            continue
+        try:
+            parsed = json.loads(candidate)
+        except json.JSONDecodeError as exc:
+            last_error = str(exc)
+            continue
+        if not isinstance(parsed, dict):
+            last_error = f"JSON value was {type(parsed).__name__}, not an object"
+            continue
+        missing = [key for key in ("slug", "title", "products") if key not in parsed]
+        if missing:
+            last_error = f"guide JSON missing fields: {missing}"
+            continue
+        if not isinstance(parsed.get("products"), list):
+            last_error = "guide JSON products field was not a list"
+            continue
+        return parsed
+    preview = re.sub(r"\s+", " ", cleaned)[:240]
+    raise RuntimeError(
+        f"{provider} response was not the expected guide JSON ({last_error}). "
+        f"Text started: {preview!r}"
+    )
+
+
+def _chat_completions_json(
     *,
     api_key: str,
     base_url: str,
-    model: str,
-    user_prompt: str,
+    payload: dict,
+    provider: str,
+    timeout: int = 120,
 ) -> dict:
     import urllib.error
     import urllib.request
 
-    payload = {
-        "model": model,
-        "temperature": 0.3,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": EDITORIAL_SYSTEM},
-            {"role": "user", "content": user_prompt},
-        ],
-    }
     req = urllib.request.Request(
         base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
@@ -499,23 +674,60 @@ def _openai_compatible_json(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"HTTP {exc.code}: {body[:400]}") from exc
-    content = data["choices"][0]["message"]["content"]
-    return json.loads(_strip_json_fences(content))
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"{provider} returned no choices: {json.dumps(data)[:400]}")
+    message = (choices[0] or {}).get("message") or {}
+    return _parse_guide_json(_message_text(message), provider=provider)
+
+
+def _openai_compatible_json(
+    *,
+    api_key: str,
+    base_url: str,
+    model: str,
+    user_prompt: str,
+) -> dict:
+    payload = {
+        "model": model,
+        "temperature": 0.3,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": EDITORIAL_SYSTEM},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    return _chat_completions_json(
+        api_key=api_key,
+        base_url=base_url,
+        payload=payload,
+        provider="OpenAI",
+    )
 
 
 def _venice_json(api_key: str, user_prompt: str) -> dict:
-    base = os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip()
-    model = os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b"
-    return _openai_compatible_json(
+    payload = {
+        "model": venice_model(),
+        "temperature": 0.3,
+        "messages": [
+            {"role": "system", "content": EDITORIAL_SYSTEM},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    payload.update(_venice_chat_options())
+    if "response_format" in payload:
+        raise RuntimeError("Venice payload must not include response_format")
+    return _chat_completions_json(
         api_key=api_key,
-        base_url=base,
-        model=model,
-        user_prompt=user_prompt,
+        base_url=venice_base_url(),
+        payload=payload,
+        provider="Venice",
+        timeout=180,
     )
 
 
@@ -587,7 +799,7 @@ def _product(
             {"name": "Walmart", "url": walmart, "rel": "sponsored noopener"},
             {
                 "name": "Amazon",
-                "url": f"https://www.amazon.com/s?k={amazon_q.replace(' ', '+')}",
+                "url": amazon_search_url(amazon_q),
                 "rel": "sponsored noopener",
             },
             {"name": third[0], "url": third[1], "rel": "sponsored noopener"},
@@ -1072,7 +1284,21 @@ def publish_one(dry_run: bool = False) -> str | None:
                 raise
             print("Used built-in blueprint (no API key).")
         guide["slug"] = slug
+        apply_amazon_affiliate_links(guide)
         validate_guide(guide)
+        for product in guide.get("products") or []:
+            amazon_urls = [
+                str(row.get("url") or "")
+                for row in (product.get("retailers") or [])
+                if str(row.get("name", "")).lower() == "amazon"
+            ]
+            if not amazon_urls or any(
+                f"tag={AMAZON_ASSOCIATE_TAG}" not in url for url in amazon_urls
+            ):
+                raise ValueError(
+                    f"Product {product.get('name')} Amazon links must include "
+                    f"tag={AMAZON_ASSOCIATE_TAG}"
+                )
         ensure_placeholder(slug, guide.get("title", topic))
         guide_path = DATA_DIR / f"{slug}.json"
         if dry_run:
