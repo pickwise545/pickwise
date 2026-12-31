@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TIKTOK_ROOT = ROOT / "output" / "tiktok"
+SKIP_MARKER = ROOT / ".auto-publish-skipped"
 PAGES_BASE = os.environ.get(
     "BUFFER_PAGES_BASE", "https://pickwise545.github.io/pickwise"
 ).rstrip("/")
@@ -554,6 +555,9 @@ def main() -> None:
     args = parser.parse_args()
 
     slug = resolve_slug_arg(args.slug) or resolve_slug_arg(args.path)
+    if not slug and SKIP_MARKER.exists():
+        print("Auto-publish skipped — not queueing Buffer.")
+        sys.exit(0)
     if not slug:
         marker = ROOT / "data" / ".last-published-slug"
         if marker.exists():

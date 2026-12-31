@@ -17,6 +17,7 @@ __pycache__/
 .venv/
 venv/
 data/.last-published-slug
+.auto-publish-skipped
 
 # AI demo intermediates (keep final demo.mp4 + caption.txt)
 output/tiktok-demos/**/demo-raw.mp4

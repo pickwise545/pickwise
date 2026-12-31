@@ -7,6 +7,9 @@ optional OPENAI_API_KEY. When the topic queue is empty, the LLM invents a
 diverse high-intent topic. Seeded blueprints cover early kitchen topics when
 no key is set. If data/<slug>.json already exists, generation is skipped and
 the pipeline still refreshes manufacturer photos and TikTok slides.
+New Amazon retailer links get tag=pickwise545-20. If no usable LLM is
+available for a new topic, the publisher skips cleanly and leaves the queue
+unchanged.
 
 Usage:
   python3 agents/auto_publish_next.py
@@ -23,14 +26,118 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlparse, urlunparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 QUEUE_PATH = DATA_DIR / "topic-queue.txt"
 PLACEHOLDER_DIR = ROOT / "public" / "images" / "placeholders"
 UPDATED = "2026-12-11"
+SKIP_MARKER = ROOT / ".auto-publish-skipped"
+AMAZON_ASSOCIATE_TAG = (
+    os.environ.get("AMAZON_ASSOCIATE_TAG", "pickwise545-20").strip() or "pickwise545-20"
+)
+
+
+class PublishSkip(Exception):
+    """No guide was published; scheduled runs should exit without a red failure."""
 
 sys.path.insert(0, str(ROOT / "agents"))
+
+
+def write_github_output(name: str, value: str) -> None:
+    path = os.environ.get("GITHUB_OUTPUT", "").strip()
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(f"{name}={value}\n")
+
+
+def summarize_provider_error(exc: BaseException | str) -> str:
+    text = str(exc).strip()
+    lowered = text.lower()
+    if "free tier is not available" in lowered or "set up billing" in lowered:
+        return (
+            "Gemini HTTP 403 PERMISSION_DENIED: the Gemini API free tier is not "
+            "available for this project, so the current key cannot generate guides"
+        )
+    compact = re.sub(r"\s+", " ", text)
+    return compact[:300]
+
+
+def amazon_search_url(query: str) -> str:
+    encoded = quote_plus((query or "").strip()) or "pickwise"
+    return f"https://www.amazon.com/s?k={encoded}&tag={AMAZON_ASSOCIATE_TAG}"
+
+
+def tag_amazon_url(url: str) -> str:
+    raw = (url or "").strip()
+    if not raw:
+        return raw
+    parsed = urlparse(raw)
+    host = (parsed.netloc or "").lower()
+    if host.endswith("amzn.to") or host.endswith("amzn.com"):
+        return raw
+    if "amazon." not in host:
+        return raw
+    pairs = [
+        (key, value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if key.lower() != "tag"
+    ]
+    pairs.append(("tag", AMAZON_ASSOCIATE_TAG))
+    return urlunparse(
+        (
+            parsed.scheme or "https",
+            parsed.netloc or "www.amazon.com",
+            parsed.path or "/",
+            parsed.params,
+            urlencode(pairs),
+            parsed.fragment,
+        )
+    )
+
+
+def apply_amazon_affiliate_links(guide: dict) -> None:
+    """Give new-guide Amazon buttons the approved Associates search/tag pattern."""
+    for product in guide.get("products") or []:
+        retailers = list(product.get("retailers") or [])
+        query = " ".join(
+            part
+            for part in (
+                str(product.get("brand") or "").strip(),
+                str(product.get("name") or "").strip(),
+            )
+            if part
+        )
+        amazon_rows = [
+            row for row in retailers if str(row.get("name", "")).lower() == "amazon"
+        ]
+        if not amazon_rows:
+            retailers.append(
+                {
+                    "name": "Amazon",
+                    "url": amazon_search_url(query),
+                    "rel": "sponsored noopener",
+                }
+            )
+        else:
+            for row in amazon_rows:
+                current = str(row.get("url") or "").strip()
+                row["url"] = tag_amazon_url(current) if current else amazon_search_url(query)
+                row.setdefault("rel", "sponsored noopener")
+        product["retailers"] = retailers
+
+
+def skip_publish(reason: str) -> None:
+    print("AUTO-PUBLISH SKIPPED")
+    print(reason)
+    print("The topic queue was left unchanged. No guide was published.")
+    if os.environ.get("GITHUB_ACTIONS", "").strip().lower() in {"1", "true"}:
+        print("::notice::Auto-publish skipped because no usable LLM was available.")
+    write_github_output("skipped", "true")
+    SKIP_MARKER.write_text(reason.strip() + "\n", encoding="utf-8")
+    raise PublishSkip(reason)
 
 
 def slugify_topic(topic: str) -> str:
@@ -198,7 +305,7 @@ Follow these hard rules:
   (use the real L×W×H / capacity / clamp range / Wh / PSI / gallon notes in
   dimensions.notes when W×D×H alone is not the primary fit constraint)
 - Every product needs a Walmart retailer object with a real https://www.walmart.com/ip/... URL (not a search page when possible)
-- Also include Amazon and brand/Target search links with rel "sponsored noopener"
+- Also include Amazon search links with tag=pickwise545-20 and brand/Target search links, all with rel "sponsored noopener"
 - Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
 - image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
@@ -247,72 +354,113 @@ def llm_invent_topic(avoid: list[str] | None = None) -> str:
             raise RuntimeError(f"Invented topic looks invalid: {line!r}")
         return line
 
+    errors: list[str] = []
     if gemini_key:
-        # Reuse Gemini JSON helper shape but ask for plain text
-        import urllib.error
-        import urllib.request
+        try:
+            # Reuse Gemini JSON helper shape but ask for plain text
+            import urllib.error
+            import urllib.request
 
-        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={gemini_key}"
-        )
-        payload = {
-            "systemInstruction": {"parts": [{"text": TOPIC_INVENT_SYSTEM}]},
-            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-            "generationConfig": {"temperature": 0.8},
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        parts = ((((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or [])
-        text = "".join(str(part.get("text", "")) for part in parts)
-        return _clean(text)
+            model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model}:generateContent?key={gemini_key}"
+            )
+            payload = {
+                "systemInstruction": {"parts": [{"text": TOPIC_INVENT_SYSTEM}]},
+                "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                "generationConfig": {"temperature": 0.8},
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                body = exc.read().decode("utf-8", errors="replace")
+                raise RuntimeError(f"HTTP {exc.code}: {body[:400]}") from exc
+            parts = ((((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or [])
+            text = "".join(str(part.get("text", "")) for part in parts)
+            return _clean(text)
+        except Exception as exc:  # noqa: BLE001 — try next provider
+            errors.append(f"Gemini failed: {summarize_provider_error(exc)}")
+            print(errors[-1])
 
-    if venice_key or openai_key:
-        key = venice_key or openai_key
-        base = (
-            os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip()
-            if venice_key
-            else os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip()
-        )
-        model = (
-            (os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b")
-            if venice_key
-            else (os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini")
-        )
-        import urllib.request
+    if venice_key:
+        try:
+            return _clean(
+                _openai_compatible_text(
+                    api_key=venice_key,
+                    base_url=os.environ.get("VENICE_BASE_URL", "https://api.venice.ai/api/v1").strip(),
+                    model=os.environ.get("VENICE_MODEL", "llama-3.3-70b").strip() or "llama-3.3-70b",
+                    system=TOPIC_INVENT_SYSTEM,
+                    user_prompt=user_prompt,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"Venice failed: {summarize_provider_error(exc)}")
+            print(errors[-1])
+    if openai_key:
+        try:
+            return _clean(
+                _openai_compatible_text(
+                    api_key=openai_key,
+                    base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip(),
+                    model=os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini",
+                    system=TOPIC_INVENT_SYSTEM,
+                    user_prompt=user_prompt,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"OpenAI failed: {summarize_provider_error(exc)}")
+            print(errors[-1])
 
-        payload = {
-            "model": model,
-            "temperature": 0.8,
-            "messages": [
-                {"role": "system", "content": TOPIC_INVENT_SYSTEM},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-        req = urllib.request.Request(
-            base.rstrip("/") + "/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {key}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return _clean(data["choices"][0]["message"]["content"])
-
+    detail = (" | ".join(errors)) if errors else "no API keys set"
     raise RuntimeError(
-        "Queue empty and no LLM key available to invent the next topic "
-        "(set GEMINI_API_KEY, or VENICE_API_KEY / OPENAI_API_KEY)."
+        "Queue empty and no usable LLM available to invent the next topic "
+        f"(need a working GEMINI_API_KEY, or VENICE_API_KEY / OPENAI_API_KEY). ({detail})"
     )
+
+
+def _openai_compatible_text(
+    *,
+    api_key: str,
+    base_url: str,
+    model: str,
+    system: str,
+    user_prompt: str,
+) -> str:
+    import urllib.error
+    import urllib.request
+
+    payload = {
+        "model": model,
+        "temperature": 0.8,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    req = urllib.request.Request(
+        base_url.rstrip("/") + "/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {body[:400]}") from exc
+    return str(data["choices"][0]["message"]["content"])
 
 
 def _strip_json_fences(content: str) -> str:
@@ -327,7 +475,7 @@ def llm_generate_guide(topic: str, slug: str) -> dict:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     venice_key = os.environ.get("VENICE_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    catalog_image = ensure_placeholder(slug, topic.split()[0] if topic else slug)
+    catalog_image = f"images/placeholders/{slug}.svg"
     user_prompt = f"""Create a PickWise guide JSON for this topic:
 
 Topic: {topic}
@@ -363,7 +511,7 @@ Schema reminder:
       "manufacturer_url": "https://www.brand.com/products/official-product-page",
       "retailers": [
         {{"name": "Walmart", "url": "https://www.walmart.com/ip/...", "rel": "sponsored noopener"}},
-        {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...", "rel": "sponsored noopener"}},
+        {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...&tag=pickwise545-20", "rel": "sponsored noopener"}},
         {{"name": "Target", "url": "https://www.target.com/s?searchTerm=...", "rel": "sponsored noopener"}}
       ]
     }}
@@ -385,27 +533,27 @@ Every product MUST include manufacturer_url on the brand's official .com product
             print("LLM: Gemini gemini-3.5-flash-lite")
             return _gemini_json(gemini_key, user_prompt)
         except Exception as exc:  # noqa: BLE001 — try next provider
-            errors.append(f"Gemini failed: {exc}")
+            errors.append(f"Gemini failed: {summarize_provider_error(exc)}")
             print(errors[-1])
     if venice_key:
         try:
             print("LLM: Venice (OpenAI-compatible fallback)")
             return _venice_json(venice_key, user_prompt)
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"Venice failed: {exc}")
+            errors.append(f"Venice failed: {summarize_provider_error(exc)}")
             print(errors[-1])
     if openai_key:
         try:
             print("LLM: OpenAI fallback")
             return _openai_json(openai_key, user_prompt)
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"OpenAI failed: {exc}")
+            errors.append(f"OpenAI failed: {summarize_provider_error(exc)}")
             print(errors[-1])
 
     detail = (" | ".join(errors)) if errors else "no API keys set"
     raise RuntimeError(
         "No usable LLM provider for this topic "
-        f"(need GEMINI_API_KEY, optional VENICE_API_KEY / OPENAI_API_KEY). ({detail})"
+        f"(need a working GEMINI_API_KEY, or optional VENICE_API_KEY / OPENAI_API_KEY). ({detail})"
     )
 
 
@@ -508,7 +656,6 @@ def _openai_json(api_key: str, user_prompt: str) -> dict:
 
 def blueprint_guide(topic: str, slug: str) -> dict | None:
     """Deterministic fallback guides for the seeded queue when no API key is present."""
-    catalog_image = ensure_placeholder(slug, topic.split()[0] if topic else slug)
     blueprints = {
         "pot-lid-organizers": _blueprint_pot_lids,
         "under-cabinet-racks": _blueprint_under_cabinet,
@@ -519,6 +666,7 @@ def blueprint_guide(topic: str, slug: str) -> dict | None:
     fn = blueprints.get(slug)
     if not fn:
         return None
+    catalog_image = ensure_placeholder(slug, topic.split()[0] if topic else slug)
     guide = fn(topic, slug, catalog_image)
     guide["updated"] = UPDATED
     guide["catalog_image"] = catalog_image
@@ -564,7 +712,7 @@ def _product(
             {"name": "Walmart", "url": walmart, "rel": "sponsored noopener"},
             {
                 "name": "Amazon",
-                "url": f"https://www.amazon.com/s?k={amazon_q.replace(' ', '+')}",
+                "url": amazon_search_url(amazon_q),
                 "rel": "sponsored noopener",
             },
             {"name": third[0], "url": third[1], "rel": "sponsored noopener"},
@@ -1021,9 +1169,10 @@ def publish_one(dry_run: bool = False) -> str | None:
         try:
             topic = llm_invent_topic(avoid)
         except Exception as exc:  # noqa: BLE001
-            print(f"Could not invent a topic: {exc}")
-            print("Queue empty — nothing to publish.")
-            return None
+            skip_publish(
+                "Queue empty and no usable LLM could invent the next topic. "
+                + summarize_provider_error(exc)
+            )
         invented = True
         print(f"Invented topic: {topic}")
     else:
@@ -1043,12 +1192,16 @@ def publish_one(dry_run: bool = False) -> str | None:
         print("Generating new guide…")
         try:
             guide = llm_generate_guide(topic, slug)
-        except RuntimeError:
+        except RuntimeError as exc:
             guide = blueprint_guide(topic, slug)
             if guide is None:
-                raise
-            print("Used built-in blueprint (no API key).")
+                skip_publish(
+                    "No usable LLM for a new guide, and no built-in blueprint "
+                    f"for slug {slug}. {summarize_provider_error(exc)}"
+                )
+            print("Used built-in blueprint (no usable LLM).")
         guide["slug"] = slug
+        apply_amazon_affiliate_links(guide)
         validate_guide(guide)
         ensure_placeholder(slug, guide.get("title", topic))
         guide_path = DATA_DIR / f"{slug}.json"
@@ -1087,15 +1240,24 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    processed = []
-    for i in range(max(1, args.count)):
-        print(f"\n=== Publish pass {i + 1}/{args.count} ===")
-        slug = publish_one(dry_run=args.dry_run)
-        if not slug:
-            break
-        processed.append(slug)
+    if SKIP_MARKER.exists():
+        SKIP_MARKER.unlink()
 
-    print("\nDone:", ", ".join(processed) if processed else "(none)")
+    processed = []
+    skipped = False
+    try:
+        for i in range(max(1, args.count)):
+            print(f"\n=== Publish pass {i + 1}/{args.count} ===")
+            slug = publish_one(dry_run=args.dry_run)
+            if not slug:
+                break
+            processed.append(slug)
+    except PublishSkip:
+        skipped = True
+
+    if not skipped:
+        write_github_output("skipped", "false")
+    print("\nDone:", ", ".join(processed) if processed else ("(skipped)" if skipped else "(none)"))
 
 
 if __name__ == "__main__":
