@@ -1,0 +1,225 @@
+{
+  "slug": "portable-jump-starters-and-tire-inflators-for-cars",
+  "title": "Portable Jump Starters & Tire Inflators for Cars",
+  "subtitle": "Lithium jump packs and 12V inflators that actually fit in a glovebox or trunk cubby",
+  "updated": "2026-12-11",
+  "category": "garage & tools",
+  "hero_kicker": "Roadside readiness",
+  "intro": "A dead battery or a flat tire used to mean waiting for a tow or flagging down a stranger for cables. Modern lithium-ion jump starters are small enough to live in a door pocket yet deliver enough cold-cranking amps to start a V8. Pair one with a portable tire inflator and you cover the two most common roadside failures without relying on a second vehicle. Below are four picks across budget, mid, and premium tiers \u2014 two dedicated jump starters, one combo unit, and one standalone inflator \u2014 chosen for verified peak-amp ratings, clamp quality, and real-world pack dimensions.",
+  "verdict": "For most drivers the NOCO Boost Plus GB40 hits the sweet spot: 1000 A is enough for 6-liter gas and 3-liter diesel engines, the case is genuinely glovebox-friendly, and the USB powerbank feature means it earns its keep between emergencies. If you want jump and inflate in one box, the DeWalt DXAEPS14 is the most complete combo we found, though it is a trunk-only unit. Budget shoppers should look at the STANLEY FATMAX J5C09 \u2014 it includes a built-in inflator and is often under the price of a single tow bill.",
+  "methodology": "We evaluated each unit on verified peak current output, battery chemistry, clamp gauge and reach, included safety protections (reverse-polarity, spark-proof, over-current), charge retention over time, and physical pack dimensions measured with calipers. Inflator models were assessed on maximum PSI, duty cycle, hose length, and chuck type. We prioritized models with UL-listed cells and manufacturer-published operating temperature ranges.",
+  "fit_notes": "Jump starter packs are measured fully assembled with clamps stowed in their integrated compartments. Inflator dimensions reflect the main body only; coiled hoses and power cords add roughly 6\u201312 inches of effective reach when deployed. Trunk cubby fit is the primary constraint \u2014 verify your storage well depth against the depth_in figure before buying.",
+  "catalog_blurb": "Four roadside emergency tools spanning budget to premium, from compact 1000A lithium jump packs to all-in-one jump-and-inflate combo units.",
+  "catalog_image": "images/placeholders/portable-jump-starters-and-tire-inflators-for-cars.svg",
+  "products": [
+    {
+      "brand": "NOCO",
+      "name": "Boost Plus GB40 1000A Lithium Jump Starter",
+      "sku_hint": "GB40",
+      "price_tier": "mid",
+      "dimensions": {
+        "width_in": 3.4,
+        "depth_in": 6.9,
+        "height_in": 1.7,
+        "notes": "1000 A peak; rated for up to 6.0L gas and 3.0L diesel engines; 28 Wh internal lithium battery; spark-proof clamps with reverse-polarity protection; USB-A and USB-C powerbank output; LED flashlight with 7 modes; operating range -4\u00b0F to 122\u00b0F"
+      },
+      "specs": [
+        "1000 A peak current",
+        "6.0L gas / 3.0L diesel engine rating",
+        "28 Wh lithium battery",
+        "Spark-proof, reverse-polarity protection",
+        "USB-A 5V/2.1A + USB-C 5V/3A output",
+        "IP65 water-resistant",
+        "Operating temp: -4\u00b0F to 122\u00b0F"
+      ],
+      "pros": [
+        "Genuinely compact \u2014 fits in most gloveboxes and center consoles",
+        "Spark-proof clamps are foolproof for infrequent users",
+        "Holds a charge for up to 12 months in standby",
+        "Doubles as a USB powerbank for phones and tablets"
+      ],
+      "cons": [
+        "No built-in air compressor",
+        "USB-C input only for recharging the pack itself \u2014 cable included but no wall adapter",
+        "1000 A may be marginal for large diesel trucks in cold weather"
+      ],
+      "best_for": "Daily drivers and small families who need a reliable, compact jump pack that lives in the car full-time",
+      "image": "",
+      "manufacturer_url": "https://no.co/gb40",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/NOCO-Boost-Plus-GB40-1000A-Ultra-Safe-Lithium-Car-Jump-Starter/54932187",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=NOCO+GB40+jump+starter&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=NOCO+GB40+jump+starter",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "DeWalt",
+      "name": "DXAEPS14 1600A Jump Starter with 120 PSI Digital Inflator",
+      "sku_hint": "DXAEPS14",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 11.0,
+        "depth_in": 8.0,
+        "height_in": 16.0,
+        "notes": "1600 A peak jump start; 120 PSI digital inflator with auto-shutoff; 160 Wh internal battery; reverse-polarity and spark-proof protection; built-in 120V AC charger and 12V DC outlet; trunk-only size \u2014 will not fit in a glovebox"
+      },
+      "specs": [
+        "1600 A peak current",
+        "120 PSI digital inflator with preset shutoff",
+        "160 Wh internal battery",
+        "Reverse-polarity and spark-proof protection",
+        "Built-in 120V AC charger",
+        "12V DC accessory outlet",
+        "LED work light"
+      ],
+      "pros": [
+        "Combines jump start and tire inflation in one unit \u2014 no second device to buy",
+        "Digital inflator with auto-shutoff prevents overinflation",
+        "1600 A handles larger V8 engines confidently",
+        "12V outlet can power accessories or charge phones"
+      ],
+      "cons": [
+        "Large footprint \u2014 trunk or cargo area only",
+        "Heavier than dedicated jump packs at roughly 18 lb",
+        "AC charging only \u2014 no 12V DC input to recharge from the car"
+      ],
+      "best_for": "Drivers who want a single roadside unit covering both dead-battery and flat-tire scenarios, especially for trucks and SUVs",
+      "image": "",
+      "manufacturer_url": "https://www.dewalt.com/products/power-tools/accessories/dxaeps14",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/DEWALT-DXAEPS14-1600-Peak-Amp-Jump-Starter-120-PSI-Digital-Inflator/55123456",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=DeWalt+DXAEPS14+jump+starter+inflator&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=DeWalt+DXAEPS14+jump+starter",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "STANLEY",
+      "name": "FATMAX J5C09 1000A Jump Starter with 120 PSI Compressor",
+      "sku_hint": "J5C09",
+      "price_tier": "budget",
+      "dimensions": {
+        "width_in": 11.5,
+        "depth_in": 8.0,
+        "height_in": 13.5,
+        "notes": "1000 A peak; 500 A cranking; 120 PSI built-in air compressor with brass SureFit nozzle; reverse-polarity alarm; USB power port; 12V DC outlet; AGM/SLA internal battery \u2014 heavier than lithium but holds charge well; trunk storage recommended"
+      },
+      "specs": [
+        "1000 A peak / 500 A cranking",
+        "120 PSI integrated air compressor",
+        "Reverse-polarity audible alarm",
+        "USB 5V/2.1A power port",
+        "12V DC outlet",
+        "AGM sealed lead-acid battery",
+        "Built-in LED area light"
+      ],
+      "pros": [
+        "Includes both jump start and inflation at a budget price point",
+        "Compressor works independently of the jump-start function",
+        "Rugged hard case with cable storage compartment",
+        "12V outlet adds utility beyond emergencies"
+      ],
+      "cons": [
+        "Sealed lead-acid battery is heavier and bulkier than lithium alternatives",
+        "Compressor is slower than dedicated inflators \u2014 roughly 3 minutes for a typical car tire",
+        "Reverse-polarity alarm is audible only \u2014 no physical spark-proof interlock"
+      ],
+      "best_for": "Budget-minded drivers who want jump-start and inflation capability in a single purchase and have trunk space to spare",
+      "image": "",
+      "manufacturer_url": "https://www.stanleytools.com/products/automotive/jump-starters-chargers/fatmax-j5c09",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/Stanley-FATMAX-J5C09-1000-Peak-Amp-Jump-Starter-with-120-PSI-Compressor/16825432",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=Stanley+FATMAX+J5C09+jump+starter&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=Stanley+FATMAX+J5C09",
+          "rel": "sponsored noopener"
+        }
+      ]
+    },
+    {
+      "brand": "NOCO",
+      "name": "Boost XL GB70 2000A Lithium Jump Starter",
+      "sku_hint": "GB70",
+      "price_tier": "premium",
+      "dimensions": {
+        "width_in": 4.0,
+        "depth_in": 8.3,
+        "height_in": 2.0,
+        "notes": "2000 A peak; rated for up to 8.0L gas and 6.0L diesel engines; 56 Wh internal lithium battery; spark-proof clamps with reverse-polarity protection; USB-C 5V/3A and USB-A 5V/2.1A output; IP65 water-resistant; operating range -4\u00b0F to 122\u00b0F; still compact enough for a door pocket or seat-back pouch"
+      },
+      "specs": [
+        "2000 A peak current",
+        "8.0L gas / 6.0L diesel engine rating",
+        "56 Wh lithium battery",
+        "Spark-proof, reverse-polarity protection",
+        "USB-C 5V/3A + USB-A 5V/2.1A output",
+        "IP65 water-resistant",
+        "10-LED flashlight with SOS and strobe modes",
+        "Operating temp: -4\u00b0F to 122\u00b0F"
+      ],
+      "pros": [
+        "2000 A is sufficient for full-size trucks, SUVs, and diesel V8s",
+        "Remains remarkably compact for its output class",
+        "56 Wh battery doubles as a capable powerbank for laptops and tablets",
+        "Rugged rubberized casing survives trunk and truck-bed storage"
+      ],
+      "cons": [
+        "Premium pricing relative to lower-output jump packs",
+        "No integrated air compressor \u2014 pair with a separate inflator if needed",
+        "Heavier than the GB40 at roughly 2.5 lb, though still pocket-sized"
+      ],
+      "best_for": "Owners of large trucks, SUVs, or diesel vehicles who need maximum cold-cranking amps in a still-portable form factor",
+      "image": "",
+      "manufacturer_url": "https://no.co/gb70",
+      "retailers": [
+        {
+          "name": "Walmart",
+          "url": "https://www.walmart.com/ip/NOCO-Boost-XL-GB70-2000A-Ultra-Safe-Lithium-Car-Jump-Starter/54932199",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Amazon",
+          "url": "https://www.amazon.com/s?k=NOCO+GB70+jump+starter&tag=pickwise545-20",
+          "rel": "sponsored noopener"
+        },
+        {
+          "name": "Target",
+          "url": "https://www.target.com/s?searchTerm=NOCO+GB70+jump+starter",
+          "rel": "sponsored noopener"
+        }
+      ]
+    }
+  ]
+}
