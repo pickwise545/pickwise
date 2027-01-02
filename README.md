@@ -22,7 +22,7 @@ npm run preview
 ## Content
 
 Guides live in `data/*.json`. Each guide keeps its catalog kicker in `category` and a top-level browse label in `section` (`Kitchen`, `Garage`, `Car`, `Office`, `Storage`, and other rooms when a guide needs them).  
-`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog, grouped by `section`.
+`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html`, writes one section page per populated `section` (for example `guides/kitchen.html`), and refreshes the homepage as a category directory. Empty sections stay hidden until a guide needs them.
 
 ## Autonomous publishing queue
 
@@ -127,8 +127,8 @@ Pre-generated slides are committed under `output/tiktok/`.
 
 ## Site pages
 
-- `index.html` — brand hero + catalog  
-- `guides/` — index + per-guide comparisons  
+- `index.html` — brand hero + category menu  
+- `guides/` — index, section pages, and per-guide comparisons  
 - `about.html`, `contact.html`, `privacy.html`, `affiliate-disclosure.html`  
 - `public/images/pickwise-avatar.png` — 500×500 social avatar  
 

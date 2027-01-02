@@ -321,6 +321,58 @@ a:hover {
   margin-bottom: 0.55rem;
 }
 
+.category-menu {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .category-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.category-menu-item {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.2rem 1.25rem 1.3rem;
+  border-radius: var(--radius);
+  background: rgba(255, 252, 248, 0.82);
+  border: 1px solid rgba(47, 52, 48, 0.1);
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.category-menu-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(95, 125, 95, 0.45);
+  box-shadow: 0 18px 36px rgba(47, 52, 48, 0.12);
+  color: inherit;
+}
+
+.category-menu-name {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  color: var(--charcoal);
+}
+
+.category-menu-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sage-deep);
+}
+
+.category-menu-blurb {
+  color: var(--charcoal-soft);
+  font-size: 0.95rem;
+}
+
 .category-nav {
   display: flex;
   flex-wrap: wrap;
@@ -348,9 +400,14 @@ a:hover {
   font-size: 0.78rem;
 }
 
-.category-nav a:hover {
+.category-nav a:hover,
+.category-nav a[aria-current='page'] {
   border-color: var(--sage-deep);
   color: var(--sage-deep);
+}
+
+.category-nav a[aria-current='page'] {
+  background: rgba(201, 214, 196, 0.45);
 }
 
 .category-block {
