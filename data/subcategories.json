@@ -1,0 +1,115 @@
+{
+  "Kitchen": [
+    {
+      "name": "Pantry",
+      "blurb": "Canisters, produce bins, and over-the-door racks checked by footprint and stack height.",
+      "needles": ["pantry", "canister", "produce", "potato", "onion", "over-the-door", "over the door"]
+    },
+    {
+      "name": "Fridge & freezer",
+      "blurb": "Clear bins checked by shelf depth, width, and stack clearance.",
+      "needles": ["fridge", "freezer", "refrigerator"]
+    },
+    {
+      "name": "Drawers",
+      "blurb": "Drawer organizers and spice inserts checked by interior width and height.",
+      "needles": ["drawer", "spice", "utensil", "cutlery"]
+    },
+    {
+      "name": "Cabinets",
+      "blurb": "Turntables and lid racks checked by cabinet depth and clearance.",
+      "needles": ["lazy susan", "turntable", "lid organizer", "pot lid", "pot & pan lid", "deep cabinet"]
+    },
+    {
+      "name": "Sink",
+      "blurb": "Sink caddies and sponge holders checked by counter depth and drain.",
+      "needles": ["sink caddy", "sponge", "soap dish"]
+    },
+    {
+      "name": "Under-cabinet",
+      "blurb": "Mug and stemware racks checked by cabinet lip and hanging clearance.",
+      "needles": ["under-cabinet", "under cabinet", "stemware"]
+    },
+    {
+      "name": "Under-sink",
+      "blurb": "Pull-outs and baskets checked by pipe clearance and cabinet width.",
+      "needles": ["under-sink", "under sink", "pull-out", "pull out"]
+    },
+    {
+      "name": "Drinkware",
+      "blurb": "Tumblers and travel mugs checked by lid seal, cup-holder fit, and capacity.",
+      "needles": ["tumbler", "travel mug", "coffee mug", "leakproof", "insulated mug"]
+    }
+  ],
+  "Garage": [
+    {
+      "name": "Wall tracks",
+      "blurb": "Rails, channels, and panels checked by stud spacing, length, and load.",
+      "needles": ["wall track", "geartrack", "fasttrack", "pegboard", "panel pack", "tool storage", "hang rail"]
+    },
+    {
+      "name": "Bins",
+      "blurb": "Garage bins and totes checked by footprint, stack height, and lid fit.",
+      "needles": ["garage bin", "storage bin", "tote", "garage tote", "stacking bin"]
+    }
+  ],
+  "Car": [
+    {
+      "name": "Jump starters",
+      "blurb": "Jump packs and inflators checked by peak amps, hose reach, and packed size.",
+      "needles": ["jump starter", "tire inflator", "jump pack", "booster pack"]
+    },
+    {
+      "name": "Vacuums",
+      "blurb": "Handheld vacuums checked by hose reach, bin size, and packed length.",
+      "needles": ["vacuum", "handheld vac"]
+    }
+  ],
+  "Office": [
+    {
+      "name": "Cable management",
+      "blurb": "Trays, power strips, and surge protectors checked by tray depth and plug clearance.",
+      "needles": ["cable management", "cable tray", "power strip", "surge protector", "under-desk", "under desk"]
+    },
+    {
+      "name": "Monitor arms",
+      "blurb": "Clamp-on arms checked by desk thickness, VESA pattern, and reach.",
+      "needles": ["monitor arm", "monitor mount", "vesa"]
+    }
+  ],
+  "Storage": [
+    {
+      "name": "Rolling carts",
+      "blurb": "Slim carts checked by width, wheel clearance, and shelf height.",
+      "needles": ["rolling cart", "utility cart", "storage cart", "rolling storage"]
+    }
+  ],
+  "Bathroom": [
+    {
+      "name": "Rolling carts",
+      "blurb": "Bath carts checked by toilet-gap width, height, and moisture fit.",
+      "needles": ["rolling cart", "toilet-gap", "toilet gap", "bathroom cart"]
+    }
+  ],
+  "Pet": [
+    {
+      "name": "Carriers",
+      "blurb": "Carriers checked by published airline size limits.",
+      "needles": ["carrier", "crate"]
+    }
+  ],
+  "Outdoor": [
+    {
+      "name": "Furniture covers",
+      "blurb": "Patio covers checked by published cover dimensions and weather fit.",
+      "needles": ["furniture cover", "patio cover", "patio furniture"]
+    }
+  ],
+  "Shed": [
+    {
+      "name": "Wall storage",
+      "blurb": "Shed storage checked by wall space, hook range, and clearance.",
+      "needles": ["shed"]
+    }
+  ]
+}

@@ -33,6 +33,7 @@ from urllib.parse import parse_qsl, quote_plus, urlencode, urlparse, urlunparse
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 QUEUE_PATH = DATA_DIR / "topic-queue.txt"
+SUBCATEGORY_CATALOG_PATH = DATA_DIR / "subcategories.json"
 PLACEHOLDER_DIR = ROOT / "public" / "images" / "placeholders"
 UPDATED = "2026-12-11"
 DEFAULT_VENICE_BASE_URL = "https://api.venice.ai/api/v1"
@@ -317,6 +318,153 @@ def ensure_section(guide: dict, topic: str = "") -> None:
     )
 
 
+def load_subcategory_catalog() -> dict:
+    if not SUBCATEGORY_CATALOG_PATH.exists():
+        return {}
+    try:
+        data = json.loads(SUBCATEGORY_CATALOG_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _guide_search_text(guide: dict, topic: str = "") -> str:
+    return " ".join(
+        part
+        for part in (
+            topic,
+            str(guide.get("title") or ""),
+            str(guide.get("category") or ""),
+            str(guide.get("subtitle") or ""),
+            str(guide.get("catalog_blurb") or ""),
+            str(guide.get("subcategory") or ""),
+        )
+        if str(part).strip()
+    ).lower()
+
+
+def infer_subcategory(guide: dict, topic: str = "") -> str:
+    """Pick a subcategory label from the catalog, then the catalog kicker."""
+    section = str(guide.get("section") or "").strip()
+    catalog = load_subcategory_catalog()
+    text = _guide_search_text(guide, topic)
+    explicit = str(guide.get("subcategory") or "").strip()
+    entries = catalog.get(section) if isinstance(catalog.get(section), list) else []
+    for entry in entries:
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
+        needles = [str(item).lower() for item in (entry.get("needles") or []) if str(item).strip()]
+        if explicit and explicit.lower() == name.lower():
+            return name
+        if any(needle in text for needle in needles):
+            return name
+    if explicit:
+        return explicit
+    kicker = str(guide.get("category") or "").strip()
+    return kicker or str(guide.get("title") or topic or "Guides").strip() or "Guides"
+
+
+def _iter_guide_files() -> list[Path]:
+    paths = []
+    for path in sorted(DATA_DIR.glob("*.json")):
+        if path.name in {"verified-product-photos.json", "subcategories.json"}:
+            continue
+        paths.append(path)
+    return paths
+
+
+def load_published_guides() -> list[tuple[Path, dict]]:
+    rows: list[tuple[Path, dict]] = []
+    for path in _iter_guide_files():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and data.get("slug") and isinstance(data.get("products"), list):
+            rows.append((path, data))
+    return rows
+
+
+def _canonical_subcategory(name: str, existing_names: list[str]) -> str | None:
+    wanted = name.strip().lower()
+    if not wanted:
+        return None
+    for current in existing_names:
+        if current.strip().lower() == wanted:
+            return current
+    return None
+
+
+def place_guide_in_browse_tree(
+    guide: dict,
+    topic: str = "",
+    *,
+    persist_peers: bool = True,
+) -> None:
+    """Keep a simple category list until a new guide does not fit it.
+
+    A new guide joins an existing subcategory when it matches. A new subcategory
+    page is created only when the category must split or the guide matches none
+    of the current subcategory labels.
+    """
+    section = str(guide.get("section") or "").strip()
+    slug = str(guide.get("slug") or "").strip()
+    inferred = infer_subcategory(guide, topic)
+    peers: list[tuple[Path, dict]] = []
+    for path, peer in load_published_guides():
+        if str(peer.get("slug") or "") == slug:
+            continue
+        if str(peer.get("section") or "").strip() == section:
+            peers.append((path, peer))
+
+    existing_names = []
+    seen = set()
+    for _, peer in peers:
+        name = str(peer.get("subcategory") or "").strip()
+        if name and name.lower() not in seen:
+            existing_names.append(name)
+            seen.add(name.lower())
+
+    if existing_names:
+        matched = _canonical_subcategory(inferred, existing_names)
+        if matched is None:
+            for name in existing_names:
+                probe = {"section": section, "title": name, "category": name, "subcategory": name}
+                if infer_subcategory(probe) == inferred or infer_subcategory(
+                    {"section": section, "title": inferred, "category": inferred}
+                ) == infer_subcategory({"section": section, "title": name, "category": name}):
+                    matched = name
+                    break
+        guide["subcategory"] = matched or inferred
+        print(
+            f"Browse placement: {section} / {guide['subcategory']}"
+            + (" (existing subcategory)" if matched else " (new subcategory)")
+        )
+        return
+
+    if not peers:
+        guide.pop("subcategory", None)
+        print(f"Browse placement: {section} category list (first guide in this section)")
+        return
+
+    peer_families = {infer_subcategory(peer) for _, peer in peers}
+    if inferred in peer_families:
+        guide.pop("subcategory", None)
+        print(f"Browse placement: {section} category list (fits the current guides)")
+        return
+
+    # The new guide does not fit the simple category list, so split the section.
+    for path, peer in peers:
+        peer_name = infer_subcategory(peer)
+        peer["subcategory"] = peer_name
+        if persist_peers:
+            path.write_text(json.dumps(peer, indent=2) + "\n", encoding="utf-8")
+            print(f"Split {section}: set {peer.get('slug')} subcategory to {peer_name}")
+    guide["subcategory"] = inferred
+    print(f"Browse placement: split {section}; new subcategory {inferred}")
+
+
 def validate_guide(guide: dict) -> None:
     required = [
         "slug",
@@ -405,6 +553,8 @@ def find_existing_guide(slug: str, topic: str) -> Path | None:
         return direct
     # Match by title when slug aliases differ
     for path in DATA_DIR.glob("*.json"):
+        if path.name in {"verified-product-photos.json", "subcategories.json"}:
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -432,6 +582,7 @@ Follow these hard rules:
 - image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
 - section must be one of: Kitchen, Garage, Car, Office, Storage, Bathroom, Pet, Outdoor, Shed
+- subcategory is optional. Reuse an existing subcategory name when the guide fits one. Leave it empty when the category still lists guides on one page.
 - Return ONLY valid JSON matching the PickWise guide schema
 """
 
@@ -447,6 +598,8 @@ Do not repeat topics from the avoid list."""
 def existing_guide_titles() -> list[str]:
     titles: list[str] = []
     for path in DATA_DIR.glob("*.json"):
+        if path.name in {"verified-product-photos.json", "subcategories.json"}:
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -575,6 +728,7 @@ Schema reminder:
   "updated": "{UPDATED}",
   "category": "...",
   "section": "Kitchen|Garage|Car|Office|Storage|Bathroom|Pet|Outdoor|Shed",
+  "subcategory": "",
   "hero_kicker": "...",
   "intro": "...",
   "verdict": "...",
@@ -611,6 +765,9 @@ fit: kitchen organizers → Kitchen; garage wall/tools → Garage; car/vehicle
 gear → Car; desk/office gear → Office; mixed-room rolling carts and general
 storage → Storage; bathroom fixtures → Bathroom; pet gear → Pet; patio/outdoor
 → Outdoor; shed storage → Shed.
+Leave "subcategory" empty unless this guide clearly belongs with an existing
+named subcategory already used in that section. The publisher places the guide
+and creates a subcategory page only when the category list must split.
 Prefer currently sold national / specialty brands appropriate to the category
 (home, tech, garage, auto, pet, outdoor, kitchen). Examples by lane: OXO /
 Rubbermaid / Sterilite / iDesign / simplehuman; Anker / Belkin / Amazon Basics
@@ -1378,8 +1535,10 @@ def publish_one(dry_run: bool = False) -> str | None:
         guide_path = existing
         guide = json.loads(guide_path.read_text(encoding="utf-8"))
         ensure_section(guide, topic)
+        place_guide_in_browse_tree(guide, topic, persist_peers=not dry_run)
         validate_guide(guide)
-        guide_path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
+        if not dry_run:
+            guide_path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
     else:
         print("Generating new guide…")
         try:
@@ -1391,6 +1550,7 @@ def publish_one(dry_run: bool = False) -> str | None:
             print("Used built-in blueprint (no API key).")
         guide["slug"] = slug
         ensure_section(guide, topic)
+        place_guide_in_browse_tree(guide, topic, persist_peers=not dry_run)
         apply_amazon_affiliate_links(guide)
         validate_guide(guide)
         for product in guide.get("products") or []:
