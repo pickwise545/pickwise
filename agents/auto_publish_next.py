@@ -41,6 +41,17 @@ AMAZON_ASSOCIATE_TAG = (
     os.environ.get("AMAZON_ASSOCIATE_TAG", "pickwise545-20").strip() or "pickwise545-20"
 )
 DOLLAR_AMOUNT = re.compile(r"\$\s*\d")
+GUIDE_SECTIONS = (
+    "Kitchen",
+    "Garage",
+    "Car",
+    "Office",
+    "Storage",
+    "Bathroom",
+    "Pet",
+    "Outdoor",
+    "Shed",
+)
 
 sys.path.insert(0, str(ROOT / "agents"))
 
@@ -232,6 +243,80 @@ def resolve_slug(topic: str) -> str:
     return SLUG_OVERRIDES.get(base, base)
 
 
+def infer_section(topic: str, title: str = "", category: str = "") -> str:
+    """Pick a top-level browse label from the topic, title, and catalog kicker."""
+    text = f"{topic} {title} {category}".lower()
+    rules = (
+        ("Pet", ("pet carrier", "pet carriers", "under-seat pet", "dog crate", "cat carrier")),
+        ("Bathroom", ("bathroom", "toilet", "vanity")),
+        ("Shed", ("shed",)),
+        ("Outdoor", ("patio", "outdoor", "deck furniture")),
+        (
+            "Car",
+            (
+                "jump starter",
+                "tire inflator",
+                "for cars",
+                "car vacuum",
+                "vehicle",
+                "automotive",
+            ),
+        ),
+        ("Garage", ("garage", "wall track", "pegboard")),
+        (
+            "Office",
+            (
+                "under-desk",
+                "under desk",
+                "cable management",
+                "monitor arm",
+                "desk ",
+                "office",
+                "power strip",
+                "surge protector",
+            ),
+        ),
+        ("Storage", ("rolling cart", "utility cart", "storage cart", "rolling storage")),
+        (
+            "Kitchen",
+            (
+                "pantry",
+                "fridge",
+                "freezer",
+                "drawer",
+                "cabinet",
+                "sink",
+                "spice",
+                "lid",
+                "mug",
+                "produce",
+                "canister",
+                "lazy susan",
+                "kitchen",
+                "tumbler",
+                "coffee mug",
+            ),
+        ),
+    )
+    for section, needles in rules:
+        if any(needle in text for needle in needles):
+            return section
+    return "Storage"
+
+
+def ensure_section(guide: dict, topic: str = "") -> None:
+    current = str(guide.get("section") or "").strip()
+    titled = {item.lower(): item for item in GUIDE_SECTIONS}
+    if current.lower() in titled:
+        guide["section"] = titled[current.lower()]
+        return
+    guide["section"] = infer_section(
+        topic,
+        str(guide.get("title") or ""),
+        str(guide.get("category") or ""),
+    )
+
+
 def validate_guide(guide: dict) -> None:
     required = [
         "slug",
@@ -239,6 +324,7 @@ def validate_guide(guide: dict) -> None:
         "subtitle",
         "updated",
         "category",
+        "section",
         "hero_kicker",
         "intro",
         "verdict",
@@ -251,6 +337,12 @@ def validate_guide(guide: dict) -> None:
     missing = [k for k in required if k not in guide]
     if missing:
         raise ValueError(f"Guide missing fields: {missing}")
+    section = str(guide.get("section") or "").strip()
+    if section not in GUIDE_SECTIONS:
+        raise ValueError(
+            "Guide section must be one of: " + ", ".join(GUIDE_SECTIONS)
+        )
+    guide["section"] = section
     if guide.get("updated") != UPDATED:
         guide["updated"] = UPDATED
     products = guide["products"]
@@ -339,6 +431,7 @@ Follow these hard rules:
 - Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
 - image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
+- section must be one of: Kitchen, Garage, Car, Office, Storage, Bathroom, Pet, Outdoor, Shed
 - Return ONLY valid JSON matching the PickWise guide schema
 """
 
@@ -481,6 +574,7 @@ Schema reminder:
   "subtitle": "...",
   "updated": "{UPDATED}",
   "category": "...",
+  "section": "Kitchen|Garage|Car|Office|Storage|Bathroom|Pet|Outdoor|Shed",
   "hero_kicker": "...",
   "intro": "...",
   "verdict": "...",
@@ -511,6 +605,12 @@ Schema reminder:
 }}
 
 Include exactly 4 products spanning budget, mid, and premium.
+Set "section" to one top-level browse label: Kitchen, Garage, Car, Office,
+Storage, Bathroom, Pet, Outdoor, or Shed. Use the room, vehicle, or storage
+fit: kitchen organizers → Kitchen; garage wall/tools → Garage; car/vehicle
+gear → Car; desk/office gear → Office; mixed-room rolling carts and general
+storage → Storage; bathroom fixtures → Bathroom; pet gear → Pet; patio/outdoor
+→ Outdoor; shed storage → Shed.
 Prefer currently sold national / specialty brands appropriate to the category
 (home, tech, garage, auto, pet, outdoor, kitchen). Examples by lane: OXO /
 Rubbermaid / Sterilite / iDesign / simplehuman; Anker / Belkin / Amazon Basics
@@ -814,6 +914,7 @@ def _blueprint_pot_lids(topic: str, slug: str, catalog_image: str) -> dict:
         "subtitle": "Vertical and expandable racks that keep lids upright in deep base cabinets.",
         "updated": UPDATED,
         "category": "Cabinet organization",
+        "section": "Kitchen",
         "hero_kicker": "Deep cabinet depth",
         "intro": "Lids slide into chaos in deep cabinets. We compared upright and expandable lid racks that use cabinet depth instead of stacking pans on top of lids.",
         "verdict": "YouCopia’s adjustable lid rack is the best everyday fit for mixed lid sizes. Expandable wire racks cover budget cabinets, while heavier bamboo and steel frames earn mid-to-premium slots when you load large stockpot lids.",
@@ -901,6 +1002,7 @@ def _blueprint_under_cabinet(topic: str, slug: str, catalog_image: str) -> dict:
         "subtitle": "Hang mugs and stems under wall cabinets without eating counter depth.",
         "updated": UPDATED,
         "category": "Under-cabinet storage",
+        "section": "Kitchen",
         "hero_kicker": "Underside clearance",
         "intro": "Wall cabinets waste the underside. We compared mug hooks and stemware racks that mount under cabinets so cups hang clear of the backsplash and coffee maker.",
         "verdict": "Simple under-cabinet mug hooks win for renters who can use adhesive or light screws. Metal stemware racks earn mid tiers for wine glasses, while longer multi-hook rails suit premium kitchens that hang both mugs and tools.",
@@ -988,6 +1090,7 @@ def _blueprint_produce(topic: str, slug: str, catalog_image: str) -> dict:
         "subtitle": "Ventilated bins that stack without trapping moisture in small pantries.",
         "updated": UPDATED,
         "category": "Pantry storage",
+        "section": "Kitchen",
         "hero_kicker": "Ventilation & stack height",
         "intro": "Potatoes and onions need airflow more than airtight lids. We compared stackable ventilated bins that keep produce visible without wasting pantry floor space.",
         "verdict": "Sterilite’s ventilated stackers are the budget default. Bamboo and wire potato/onion towers cover mid aesthetics, while deeper modular produce bins earn premium when you stage a full produce column.",
@@ -1075,6 +1178,7 @@ def _blueprint_sink_caddy(topic: str, slug: str, catalog_image: str) -> dict:
         "subtitle": "Suction and rail caddies that keep sponges draining without stealing prep space.",
         "updated": UPDATED,
         "category": "Sink organization",
+        "section": "Kitchen",
         "hero_kicker": "Counter depth & faucet clearance",
         "intro": "Narrow sink decks fill up fast. We compared sponge caddies and sink organizers that drain well, stay put, and leave room for drying racks.",
         "verdict": "OXO’s suction sink caddy remains the measured mid default. Simple sponge trays cover budget, while stainless rail systems earn premium when you hang brushes and scrubbers off the deck entirely.",
@@ -1162,6 +1266,7 @@ def _blueprint_lazy_susan(topic: str, slug: str, catalog_image: str) -> dict:
         "subtitle": "Turntables that reclaim blind corners without a full retrofit.",
         "updated": UPDATED,
         "category": "Cabinet organization",
+        "section": "Kitchen",
         "hero_kicker": "Corner diameter",
         "intro": "Blind corners waste bottles in the dark. We compared lazy Susans that spin oils and condiments into reach without installing a full kidney-swing retrofit.",
         "verdict": "iDesign’s clear turntables are the flexible mid pick for fridge and corner cabinets. Budget plastic Susans cover renters, while heavier bamboo and two-tier steel units earn premium for pantry corners.",
@@ -1272,6 +1377,7 @@ def publish_one(dry_run: bool = False) -> str | None:
         print(f"Existing guide found: {existing.relative_to(ROOT)} — skipping generation")
         guide_path = existing
         guide = json.loads(guide_path.read_text(encoding="utf-8"))
+        ensure_section(guide, topic)
         validate_guide(guide)
         guide_path.write_text(json.dumps(guide, indent=2) + "\n", encoding="utf-8")
     else:
@@ -1284,6 +1390,7 @@ def publish_one(dry_run: bool = False) -> str | None:
                 raise
             print("Used built-in blueprint (no API key).")
         guide["slug"] = slug
+        ensure_section(guide, topic)
         apply_amazon_affiliate_links(guide)
         validate_guide(guide)
         for product in guide.get("products") or []:
