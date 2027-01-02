@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeHtml, pageShell, tierLabel } from './layout.mjs'
@@ -104,6 +104,30 @@ function sectionAnchor(section) {
     .replace(/^-|-$/g, '')
 }
 
+function sectionPageFile(section) {
+  const slug = sectionAnchor(section)
+  if (!slug || slug === 'index') {
+    throw new Error(`Section "${section}" cannot map to a guides page filename`)
+  }
+  return `${slug}.html`
+}
+
+const SECTION_BLURBS = {
+  Kitchen: 'Pantry, drawer, cabinet, fridge, and sink organizers checked by footprint and fit.',
+  Garage: 'Wall tracks and tool storage checked by stud spacing, rail length, and load.',
+  Car: 'Roadside kits checked by peak amps, hose reach, and packed size.',
+  Office: 'Desk accessories checked by clamp range, tray depth, and cable clearance.',
+  Storage: 'Mobile and gap storage checked by width, wheel clearance, and shelf height.',
+  Bathroom: 'Bath storage checked by gap width, height, and moisture fit.',
+  Pet: 'Carriers and pet gear checked by published size limits.',
+  Outdoor: 'Patio and outdoor gear checked by cover dimensions and weather fit.',
+  Shed: 'Shed storage checked by wall space, hook range, and clearance.',
+}
+
+function sectionBlurb(section) {
+  return SECTION_BLURBS[section] || 'Spec-checked comparisons for this category, measured by published fit and capacity.'
+}
+
 function groupedGuides(guides) {
   const groups = new Map()
   for (const guide of guides) {
@@ -125,11 +149,32 @@ function groupedGuides(guides) {
   return ordered
 }
 
-function categoryNavHtml(groups) {
+function categoryCountLabel(count) {
+  return count === 1 ? '1 guide' : `${count} guides`
+}
+
+function categoryDirectoryHtml(groups, { hrefFor }) {
+  const items = groups
+    .map(([section, guides]) => {
+      const href = hrefFor(section)
+      return `<a class="category-menu-item" href="${escapeHtml(href)}">
+            <span class="category-menu-name">${escapeHtml(section)}</span>
+            <span class="category-menu-count">${escapeHtml(categoryCountLabel(guides.length))}</span>
+            <span class="category-menu-blurb">${escapeHtml(sectionBlurb(section))}</span>
+          </a>`
+    })
+    .join('\n          ')
+
+  return `<nav class="category-menu" aria-label="Browse by category">
+          ${items}
+        </nav>`
+}
+
+function categoryNavHtml(groups, { hrefFor, currentSection = '' } = {}) {
   const links = groups
     .map(([section, items]) => {
-      const countLabel = items.length === 1 ? '1 guide' : `${items.length} guides`
-      return `<a href="#${escapeHtml(sectionAnchor(section))}">${escapeHtml(section)} <span>${escapeHtml(countLabel)}</span></a>`
+      const current = section === currentSection ? ' aria-current="page"' : ''
+      return `<a href="${escapeHtml(hrefFor(section))}"${current}>${escapeHtml(section)} <span>${escapeHtml(categoryCountLabel(items.length))}</span></a>`
     })
     .join('\n          ')
   return `<nav class="category-nav" aria-label="Browse by category">
@@ -150,34 +195,73 @@ function guideCardHtml(guide, { href, pathPrefix = '', showMeta = false } = {}) 
         </a>`
 }
 
-function categoryCatalogHtml(guides, { hrefFor, pathPrefix = '', showMeta = false } = {}) {
-  const groups = groupedGuides(guides)
-  const blocks = groups
-    .map(([section, items]) => {
-      const cards = items
-        .map((guide) =>
-          guideCardHtml(guide, {
-            href: hrefFor(guide),
-            pathPrefix,
-            showMeta,
-          }),
-        )
-        .join('\n        ')
-      const countLabel = items.length === 1 ? '1 guide' : `${items.length} guides`
-      return `<section class="category-block" id="${escapeHtml(sectionAnchor(section))}">
-          <div class="section-head">
-            <h2>${escapeHtml(section)}</h2>
-            <p>${escapeHtml(countLabel)}</p>
-          </div>
-          <div class="guide-grid">
-        ${cards}
-          </div>
-        </section>`
-    })
+function sectionPage(section, items, groups) {
+  const cards = items
+    .map((guide) =>
+      guideCardHtml(guide, {
+        href: `./${guide.slug}.html`,
+        pathPrefix: '../',
+        showMeta: true,
+      }),
+    )
     .join('\n        ')
 
-  return `${categoryNavHtml(groups)}
-        ${blocks}`
+  const body = `
+      <div class="container page-hero">
+        <p class="kicker"><a href="./index.html">Guides</a></p>
+        <h1>${escapeHtml(section)}</h1>
+        <p class="lede">${escapeHtml(sectionBlurb(section))} ${escapeHtml(categoryCountLabel(items.length))} in this section. No cart. No checkout.</p>
+      </div>
+      <div class="container section">
+        ${categoryNavHtml(groups, {
+          hrefFor: (name) => `./${sectionPageFile(name)}`,
+          currentSection: section,
+        })}
+        <div class="guide-grid">
+        ${cards}
+        </div>
+      </div>`
+
+  return pageShell({
+    title: `${section} guides · PickWise`,
+    description: `${section} buying guides from PickWise — ${sectionBlurb(section)}`,
+    pathPrefix: '../',
+    active: 'guides',
+    body,
+  })
+}
+
+function assertSectionPagesDoNotCollide(guides, groups) {
+  const guideSlugs = new Set(guides.map((g) => g.slug))
+  for (const [section] of groups) {
+    const file = sectionPageFile(section)
+    const slug = file.replace(/\.html$/, '')
+    if (guideSlugs.has(slug)) {
+      throw new Error(`Section page ${file} would overwrite guide ${slug}.html`)
+    }
+  }
+}
+
+function writeSectionPages(guides) {
+  const groups = groupedGuides(guides)
+  assertSectionPagesDoNotCollide(guides, groups)
+  const activeFiles = new Set()
+
+  for (const [section, items] of groups) {
+    const file = sectionPageFile(section)
+    activeFiles.add(file)
+    writeFileSync(resolve(guidesDir, file), sectionPage(section, items, groups))
+  }
+
+  for (const section of SECTION_ORDER) {
+    const file = sectionPageFile(section)
+    if (!activeFiles.has(file)) {
+      const path = resolve(guidesDir, file)
+      if (existsSync(path)) unlinkSync(path)
+    }
+  }
+
+  return groups
 }
 
 function guidesIntroCopy(count) {
@@ -355,17 +439,16 @@ function guidePage(guide) {
 }
 
 function guidesIndex(guides) {
-  const catalog = categoryCatalogHtml(guides, {
-    hrefFor: (g) => `./${g.slug}.html`,
-    pathPrefix: '../',
-    showMeta: true,
+  const groups = groupedGuides(guides)
+  const catalog = categoryDirectoryHtml(groups, {
+    hrefFor: (section) => `./${sectionPageFile(section)}`,
   })
 
   const body = `
       <div class="container page-hero">
         <p class="kicker">Buying guides</p>
         <h1>Spec-checked everyday comparisons</h1>
-        <p class="lede">Browse by room — kitchen, garage, car, office, and storage — then compare dimensions, capacity, and price tiers. No cart. No checkout.</p>
+        <p class="lede">Choose a category, then compare dimensions, capacity, and price tiers. No cart. No checkout.</p>
       </div>
       <div class="container section">
         ${catalog}
@@ -382,8 +465,9 @@ function guidesIndex(guides) {
 }
 
 function homePage(guides) {
-  const catalog = categoryCatalogHtml(guides, {
-    hrefFor: (g) => `guides/${g.slug}.html`,
+  const groups = groupedGuides(guides)
+  const catalog = categoryDirectoryHtml(groups, {
+    hrefFor: (section) => `guides/${sectionPageFile(section)}`,
   })
 
   const body = `
@@ -403,7 +487,7 @@ function homePage(guides) {
       </section>
       <section class="container section" id="catalog">
         <div class="section-head">
-          <h2>Current guides</h2>
+          <h2>Browse by category</h2>
           <p>${escapeHtml(guidesIntroCopy(guides.length))}</p>
         </div>
         ${catalog}
@@ -426,8 +510,12 @@ const guides = loadGuides()
 writeFileSync(resolve(root, 'index.html'), homePage(guides))
 writeFileSync(resolve(guidesDir, 'index.html'), guidesIndex(guides))
 
+const sectionGroups = writeSectionPages(guides)
+
 for (const guide of guides) {
   writeFileSync(resolve(guidesDir, `${guide.slug}.html`), guidePage(guide))
 }
 
-console.log(`Generated home + guides index + ${guides.length} guide pages.`)
+console.log(
+  `Generated home + guides index + ${sectionGroups.length} section pages + ${guides.length} guide pages.`,
+)
