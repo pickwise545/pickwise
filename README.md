@@ -22,7 +22,7 @@ npm run preview
 ## Content
 
 Guides live in `data/*.json`. Each guide keeps its catalog kicker in `category` and a top-level browse label in `section` (`Kitchen`, `Garage`, `Car`, `Office`, `Storage`, and other rooms when a guide needs them).  
-`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html`, writes one section page per populated `section` (for example `guides/kitchen.html`), and refreshes the homepage as a category directory. Empty sections stay hidden until a guide needs them. Generated guide pages keep Amazon buttons (including `tag=pickwise545-20`) and brand-site buttons, and they omit Walmart and Target until those stores approve PickWise.
+`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html`, writes one section page per populated `section` (for example `guides/kitchen.html`), and refreshes the homepage as a category directory. Empty sections stay hidden until a guide needs them. A category page keeps a simple guide list while its current guides are still one product type. When current guides are different types, the generator writes a subcategory page for each populated type and does not create empty subcategory pages for future products. The publisher puts a new guide on the matching subcategory page, or creates that subcategory page when the guide does not fit. Generated guide pages keep Amazon buttons (including `tag=pickwise545-20`) and brand-site buttons, and they omit Walmart and Target until those stores approve PickWise.
 
 ## Autonomous publishing queue
 
@@ -128,7 +128,7 @@ Pre-generated slides are committed under `output/tiktok/`.
 ## Site pages
 
 - `index.html` — brand hero + category menu  
-- `guides/` — index, section pages, and per-guide comparisons  
+- `guides/` — index, section pages, populated subcategory pages, and per-guide comparisons  
 - `about.html`, `contact.html`, `privacy.html`, `affiliate-disclosure.html`  
 - `public/images/pickwise-avatar.png` — 500×500 social avatar  
 

@@ -1,0 +1,140 @@
+{
+  "Kitchen": [
+    {
+      "name": "Spice drawer inserts",
+      "blurb": "Spice inserts checked by drawer width, height, and jar fit.",
+      "needles": ["spice drawer", "spice insert", "spice organizer", "spice rack drawer"]
+    },
+    {
+      "name": "Drawer organizers",
+      "blurb": "Utensil and cutlery trays checked by interior width and height.",
+      "needles": ["drawer divider", "drawer organizer", "utensil", "cutlery", "flatware"]
+    },
+    {
+      "name": "Under-sink organizers",
+      "blurb": "Pull-outs and baskets checked by pipe clearance and cabinet width.",
+      "needles": ["under-sink", "under sink", "pull-out", "pull out"]
+    },
+    {
+      "name": "Sink caddies",
+      "blurb": "Sink caddies and sponge holders checked by counter depth and drain.",
+      "needles": ["sink caddy", "sponge holder", "soap dish", "sink caddies"]
+    },
+    {
+      "name": "Under-cabinet racks",
+      "blurb": "Mug and stemware racks checked by cabinet lip and hanging clearance.",
+      "needles": ["under-cabinet", "under cabinet", "stemware", "mug rack"]
+    },
+    {
+      "name": "Pot lid organizers",
+      "blurb": "Lid racks checked by cabinet depth and lid diameter.",
+      "needles": ["pot lid", "pan lid", "lid organizer", "lid rack"]
+    },
+    {
+      "name": "Lazy susans",
+      "blurb": "Turntables checked by cabinet depth and clearance.",
+      "needles": ["lazy susan", "turntable"]
+    },
+    {
+      "name": "Over-the-door racks",
+      "blurb": "Door racks checked by door thickness, basket depth, and hinge clearance.",
+      "needles": ["over-the-door", "over the door"]
+    },
+    {
+      "name": "Produce bins",
+      "blurb": "Produce bins checked by footprint, stack height, and venting.",
+      "needles": ["produce bin", "potato", "onion", "produce"]
+    },
+    {
+      "name": "Pantry canisters",
+      "blurb": "Airtight canisters checked by footprint and stack height.",
+      "needles": ["canister", "airtight pantry"]
+    },
+    {
+      "name": "Fridge & freezer bins",
+      "blurb": "Clear bins checked by shelf depth, width, and stack clearance.",
+      "needles": ["fridge", "freezer", "refrigerator"]
+    },
+    {
+      "name": "Drinkware",
+      "blurb": "Tumblers and travel mugs checked by lid seal, cup-holder fit, and capacity.",
+      "needles": ["tumbler", "travel mug", "coffee mug", "leakproof", "insulated mug"]
+    }
+  ],
+  "Garage": [
+    {
+      "name": "Wall tracks",
+      "blurb": "Rails, channels, and panels checked by stud spacing, length, and load.",
+      "needles": ["wall track", "geartrack", "fasttrack", "pegboard", "panel pack", "tool storage", "hang rail"]
+    },
+    {
+      "name": "Bins",
+      "blurb": "Garage bins and totes checked by footprint, stack height, and lid fit.",
+      "needles": ["garage bin", "storage bin", "tote", "garage tote", "stacking bin"]
+    }
+  ],
+  "Car": [
+    {
+      "name": "Jump starters",
+      "blurb": "Jump packs and inflators checked by peak amps, hose reach, and packed size.",
+      "needles": ["jump starter", "tire inflator", "jump pack", "booster pack"]
+    },
+    {
+      "name": "Vacuums",
+      "blurb": "Handheld vacuums checked by hose reach, bin size, and packed length.",
+      "needles": ["vacuum", "handheld vac"]
+    },
+    {
+      "name": "Cargo organizers",
+      "blurb": "Trunk organizers checked by cargo-well width, height, and packed depth.",
+      "needles": ["trunk organizer", "cargo organizer", "trunk cargo", "cargo bin", "trunk bin"]
+    }
+  ],
+  "Office": [
+    {
+      "name": "Monitor arms",
+      "blurb": "Clamp-on arms checked by desk thickness, VESA pattern, and reach.",
+      "needles": ["monitor arm", "monitor mount", "vesa"]
+    },
+    {
+      "name": "Cable management",
+      "blurb": "Trays, power strips, and surge protectors checked by tray depth and plug clearance.",
+      "needles": ["cable management", "cable tray", "power strip", "surge protector", "under-desk", "under desk"]
+    }
+  ],
+  "Storage": [
+    {
+      "name": "Rolling carts",
+      "blurb": "Slim carts checked by width, wheel clearance, and shelf height.",
+      "needles": ["rolling cart", "utility cart", "storage cart", "rolling storage"]
+    }
+  ],
+  "Bathroom": [
+    {
+      "name": "Rolling carts",
+      "blurb": "Bath carts checked by toilet-gap width, height, and moisture fit.",
+      "needles": ["rolling cart", "toilet-gap", "toilet gap", "bathroom cart"]
+    }
+  ],
+  "Pet": [
+    {
+      "name": "Carriers",
+      "blurb": "Carriers checked by published airline size limits.",
+      "needles": ["carrier", "crate"]
+    }
+  ],
+  "Outdoor": [
+    {
+      "name": "Furniture covers",
+      "blurb": "Patio covers checked by published cover dimensions and weather fit.",
+      "needles": ["furniture cover", "patio cover", "patio furniture"]
+    }
+  ],
+  "Shed": [
+    {
+      "name": "Wall storage",
+      "blurb": "Shed storage checked by wall space, hook range, and clearance.",
+      "needles": ["shed"]
+    }
+  ]
+}

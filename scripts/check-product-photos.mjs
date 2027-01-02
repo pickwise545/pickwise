@@ -14,7 +14,12 @@ function sha256(buf) {
 
 function loadGuides() {
   return readdirSync(dataDir)
-    .filter((f) => f.endsWith('.json') && f !== 'verified-product-photos.json')
+    .filter(
+      (f) =>
+        f.endsWith('.json') &&
+        f !== 'verified-product-photos.json' &&
+        f !== 'subcategories.json',
+    )
     .map((f) => JSON.parse(readFileSync(resolve(dataDir, f), 'utf8')))
     .filter((g) => g && g.slug && Array.isArray(g.products))
 }

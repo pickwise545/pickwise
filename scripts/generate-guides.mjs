@@ -18,7 +18,12 @@ function assetPath(value) {
 
 function loadGuides() {
   return readdirSync(dataDir)
-    .filter((f) => f.endsWith('.json') && f !== 'verified-product-photos.json')
+    .filter(
+      (f) =>
+        f.endsWith('.json') &&
+        f !== 'verified-product-photos.json' &&
+        f !== 'subcategories.json',
+    )
     .map((f) => JSON.parse(readFileSync(resolve(dataDir, f), 'utf8')))
     .filter((g) => g && g.slug && Array.isArray(g.products))
     .sort((a, b) => a.title.localeCompare(b.title))
@@ -128,6 +133,74 @@ function sectionBlurb(section) {
   return SECTION_BLURBS[section] || 'Spec-checked comparisons for this category, measured by published fit and capacity.'
 }
 
+const SUBCATEGORY_CATALOG = JSON.parse(
+  readFileSync(resolve(dataDir, 'subcategories.json'), 'utf8'),
+)
+
+function guideSubcategory(guide) {
+  return String(guide.subcategory || '').trim()
+}
+
+function subcategoryCatalogEntry(section, name) {
+  const entries = Array.isArray(SUBCATEGORY_CATALOG[section]) ? SUBCATEGORY_CATALOG[section] : []
+  const wanted = String(name || '').trim().toLowerCase()
+  return entries.find((entry) => String(entry.name || '').trim().toLowerCase() === wanted) || null
+}
+
+function subcategoryBlurb(section, name) {
+  const entry = subcategoryCatalogEntry(section, name)
+  if (entry?.blurb) return entry.blurb
+  return `Spec-checked ${name} comparisons in ${section}, measured by published fit and capacity.`
+}
+
+function subcategoryPageFile(section, subcategory) {
+  const sectionSlug = sectionAnchor(section)
+  const subSlug = sectionAnchor(subcategory)
+  if (!sectionSlug || !subSlug || subSlug === 'index') {
+    throw new Error(`Subcategory "${subcategory}" in ${section} cannot map to a guides page filename`)
+  }
+  return `${sectionSlug}-${subSlug}.html`
+}
+
+/** Split a category only when current guides already use two or more populated subcategories. */
+function sectionUsesSubcategories(items) {
+  const names = new Set(items.map(guideSubcategory).filter(Boolean))
+  if (names.size < 2) return false
+  if (items.some((guide) => !guideSubcategory(guide))) {
+    throw new Error(
+      `Section has mixed subcategory data: every guide needs "subcategory" once product types split`,
+    )
+  }
+  return true
+}
+
+function groupedSubcategories(section, items) {
+  const groups = new Map()
+  for (const guide of items) {
+    const name = guideSubcategory(guide)
+    if (!name) {
+      throw new Error(
+        `Guide ${guide.slug} is in split section ${section} but is missing "subcategory"`,
+      )
+    }
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name).push(guide)
+  }
+
+  const catalogNames = (SUBCATEGORY_CATALOG[section] || []).map((entry) => entry.name)
+  const ordered = []
+  for (const name of catalogNames) {
+    if (groups.has(name)) {
+      ordered.push([name, groups.get(name)])
+      groups.delete(name)
+    }
+  }
+  for (const [name, guides] of groups) {
+    ordered.push([name, guides])
+  }
+  return ordered
+}
+
 function groupedGuides(guides) {
   const groups = new Map()
   for (const guide of guides) {
@@ -195,7 +268,66 @@ function guideCardHtml(guide, { href, pathPrefix = '', showMeta = false } = {}) 
         </a>`
 }
 
+function subcategoryDirectoryHtml(section, subGroups) {
+  const items = subGroups
+    .map(([name, guides]) => {
+      const href = `./${subcategoryPageFile(section, name)}`
+      return `<a class="category-menu-item" href="${escapeHtml(href)}">
+            <span class="category-menu-name">${escapeHtml(name)}</span>
+            <span class="category-menu-count">${escapeHtml(categoryCountLabel(guides.length))}</span>
+            <span class="category-menu-blurb">${escapeHtml(subcategoryBlurb(section, name))}</span>
+          </a>`
+    })
+    .join('\n          ')
+
+  return `<nav class="category-menu" aria-label="Browse ${escapeHtml(section)} by subcategory">
+          ${items}
+        </nav>`
+}
+
 function sectionPage(section, items, groups) {
+  const split = sectionUsesSubcategories(items)
+  const listing = split
+    ? subcategoryDirectoryHtml(section, groupedSubcategories(section, items))
+    : `<div class="guide-grid">
+        ${items
+          .map((guide) =>
+            guideCardHtml(guide, {
+              href: `./${guide.slug}.html`,
+              pathPrefix: '../',
+              showMeta: true,
+            }),
+          )
+          .join('\n        ')}
+        </div>`
+  const lede = split
+    ? `${sectionBlurb(section)} Choose a subcategory. ${categoryCountLabel(items.length)} in this section. No cart. No checkout.`
+    : `${sectionBlurb(section)} ${categoryCountLabel(items.length)} in this section. No cart. No checkout.`
+
+  const body = `
+      <div class="container page-hero">
+        <p class="kicker"><a href="./index.html">Guides</a></p>
+        <h1>${escapeHtml(section)}</h1>
+        <p class="lede">${escapeHtml(lede)}</p>
+      </div>
+      <div class="container section">
+        ${categoryNavHtml(groups, {
+          hrefFor: (name) => `./${sectionPageFile(name)}`,
+          currentSection: section,
+        })}
+        ${listing}
+      </div>`
+
+  return pageShell({
+    title: `${section} guides · PickWise`,
+    description: `${section} buying guides from PickWise — ${sectionBlurb(section)}`,
+    pathPrefix: '../',
+    active: 'guides',
+    body,
+  })
+}
+
+function subcategoryPage(section, subcategory, items, groups) {
   const cards = items
     .map((guide) =>
       guideCardHtml(guide, {
@@ -208,9 +340,9 @@ function sectionPage(section, items, groups) {
 
   const body = `
       <div class="container page-hero">
-        <p class="kicker"><a href="./index.html">Guides</a></p>
-        <h1>${escapeHtml(section)}</h1>
-        <p class="lede">${escapeHtml(sectionBlurb(section))} ${escapeHtml(categoryCountLabel(items.length))} in this section. No cart. No checkout.</p>
+        <p class="kicker"><a href="./index.html">Guides</a> · <a href="./${escapeHtml(sectionPageFile(section))}">${escapeHtml(section)}</a></p>
+        <h1>${escapeHtml(subcategory)}</h1>
+        <p class="lede">${escapeHtml(subcategoryBlurb(section, subcategory))} ${escapeHtml(categoryCountLabel(items.length))} in this subcategory. No cart. No checkout.</p>
       </div>
       <div class="container section">
         ${categoryNavHtml(groups, {
@@ -223,34 +355,68 @@ function sectionPage(section, items, groups) {
       </div>`
 
   return pageShell({
-    title: `${section} guides · PickWise`,
-    description: `${section} buying guides from PickWise — ${sectionBlurb(section)}`,
+    title: `${subcategory} · ${section} guides · PickWise`,
+    description: `${subcategory} buying guides from PickWise — ${subcategoryBlurb(section, subcategory)}`,
     pathPrefix: '../',
     active: 'guides',
     body,
   })
 }
 
-function assertSectionPagesDoNotCollide(guides, groups) {
+function reservedBrowseFiles(guides, groups) {
+  const reserved = new Set(['index.html'])
+  for (const guide of guides) reserved.add(`${guide.slug}.html`)
+  for (const [section, items] of groups) {
+    reserved.add(sectionPageFile(section))
+    if (!sectionUsesSubcategories(items)) continue
+    for (const [name] of groupedSubcategories(section, items)) {
+      reserved.add(subcategoryPageFile(section, name))
+    }
+  }
+  return reserved
+}
+
+function assertBrowsePagesDoNotCollide(guides, groups) {
   const guideSlugs = new Set(guides.map((g) => g.slug))
-  for (const [section] of groups) {
-    const file = sectionPageFile(section)
+  const seen = new Map()
+  const claim = (file, label) => {
     const slug = file.replace(/\.html$/, '')
     if (guideSlugs.has(slug)) {
-      throw new Error(`Section page ${file} would overwrite guide ${slug}.html`)
+      throw new Error(`${label} ${file} would overwrite guide ${slug}.html`)
+    }
+    if (seen.has(file)) {
+      throw new Error(`${label} ${file} collides with ${seen.get(file)}`)
+    }
+    seen.set(file, label)
+  }
+
+  for (const [section, items] of groups) {
+    claim(sectionPageFile(section), `Section page`)
+    if (!sectionUsesSubcategories(items)) continue
+    for (const [name] of groupedSubcategories(section, items)) {
+      claim(subcategoryPageFile(section, name), `Subcategory page`)
     }
   }
 }
 
 function writeSectionPages(guides) {
   const groups = groupedGuides(guides)
-  assertSectionPagesDoNotCollide(guides, groups)
-  const activeFiles = new Set()
+  assertBrowsePagesDoNotCollide(guides, groups)
+  const activeFiles = new Set(['index.html'])
+  let subcategoryCount = 0
 
   for (const [section, items] of groups) {
     const file = sectionPageFile(section)
     activeFiles.add(file)
     writeFileSync(resolve(guidesDir, file), sectionPage(section, items, groups))
+
+    if (!sectionUsesSubcategories(items)) continue
+    for (const [name, subItems] of groupedSubcategories(section, items)) {
+      const subFile = subcategoryPageFile(section, name)
+      activeFiles.add(subFile)
+      writeFileSync(resolve(guidesDir, subFile), subcategoryPage(section, name, subItems, groups))
+      subcategoryCount += 1
+    }
   }
 
   for (const section of SECTION_ORDER) {
@@ -261,7 +427,14 @@ function writeSectionPages(guides) {
     }
   }
 
-  return groups
+  const reserved = reservedBrowseFiles(guides, groups)
+  for (const file of readdirSync(guidesDir)) {
+    if (!file.endsWith('.html')) continue
+    if (reserved.has(file) || activeFiles.has(file)) continue
+    unlinkSync(resolve(guidesDir, file))
+  }
+
+  return { groups, subcategoryCount }
 }
 
 function guidesIntroCopy(count) {
@@ -535,12 +708,16 @@ const guides = loadGuides()
 writeFileSync(resolve(root, 'index.html'), homePage(guides))
 writeFileSync(resolve(guidesDir, 'index.html'), guidesIndex(guides))
 
-const sectionGroups = writeSectionPages(guides)
+const { groups: sectionGroups, subcategoryCount } = writeSectionPages(guides)
 
 for (const guide of guides) {
   writeFileSync(resolve(guidesDir, `${guide.slug}.html`), guidePage(guide))
 }
 
+const subcategoryNote =
+  subcategoryCount === 0
+    ? 'no subcategory pages'
+    : `${subcategoryCount} subcategory page${subcategoryCount === 1 ? '' : 's'}`
 console.log(
-  `Generated home + guides index + ${sectionGroups.length} section pages + ${guides.length} guide pages.`,
+  `Generated home + guides index + ${sectionGroups.length} section pages + ${subcategoryNote} + ${guides.length} guide pages.`,
 )
