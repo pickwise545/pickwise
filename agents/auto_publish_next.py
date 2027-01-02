@@ -12,6 +12,8 @@ diverse high-intent topic. Seeded blueprints cover early kitchen topics when
 no key is set. If data/<slug>.json already exists, generation is skipped and
 the pipeline still refreshes manufacturer photos and TikTok slides.
 New Amazon retailer links get tag=pickwise545-20.
+Guide retailer buttons keep Amazon and brand-site links. Walmart and Target
+buttons stay off until those stores approve PickWise.
 
 Usage:
   python3 agents/auto_publish_next.py
@@ -117,8 +119,39 @@ def tag_amazon_url(url: str) -> str:
     )
 
 
+UNAPPROVED_RETAILER_NAMES = {"walmart", "target"}
+UNAPPROVED_RETAILER_HOSTS = ("walmart.com", "target.com")
+
+
+def _retailer_host(url: str) -> str:
+    try:
+        return (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def is_unapproved_retailer(row: dict) -> bool:
+    """Walmart and Target stay off guides until those stores approve PickWise."""
+    name = str(row.get("name") or "").strip().lower()
+    if name in UNAPPROVED_RETAILER_NAMES:
+        return True
+    host = _retailer_host(str(row.get("url") or ""))
+    return any(host == blocked or host.endswith("." + blocked) for blocked in UNAPPROVED_RETAILER_HOSTS)
+
+
+def omit_unapproved_retailers(guide: dict) -> None:
+    """Keep Amazon and brand-site retailer rows; drop Walmart and Target."""
+    for product in guide.get("products") or []:
+        product["retailers"] = [
+            row
+            for row in (product.get("retailers") or [])
+            if isinstance(row, dict) and not is_unapproved_retailer(row)
+        ]
+
+
 def apply_amazon_affiliate_links(guide: dict) -> None:
     """Give new-guide Amazon buttons the approved Associates search/tag pattern."""
+    omit_unapproved_retailers(guide)
     for product in guide.get("products") or []:
         retailers = list(product.get("retailers") or [])
         query = " ".join(
@@ -356,18 +389,20 @@ def validate_guide(guide: dict) -> None:
         for key in ("width_in", "depth_in", "height_in"):
             if key not in dims:
                 raise ValueError(f"Product {p.get('name')} missing {key}")
+        omit_unapproved_retailers({"products": [p]})
         retailers = p.get("retailers") or []
-        walmart = [r for r in retailers if str(r.get("name", "")).lower() == "walmart"]
-        if not walmart:
-            raise ValueError(f"Product {p.get('name')} needs a Walmart retailer link")
-        url = walmart[0].get("url", "")
-        if "walmart.com" not in url:
-            raise ValueError(f"Invalid Walmart URL for {p.get('name')}")
-        if _is_walmart_creator_url(url):
-            raise ValueError(
-                f"Product {p.get('name')} uses a Walmart Creator link; "
-                "guides must use ordinary walmart.com product URLs"
-            )
+        amazon = [r for r in retailers if str(r.get("name", "")).lower() == "amazon"]
+        if not amazon:
+            raise ValueError(f"Product {p.get('name')} needs an Amazon retailer link")
+        url = str(amazon[0].get("url") or "")
+        if "amazon." not in url:
+            raise ValueError(f"Invalid Amazon URL for {p.get('name')}")
+        for row in retailers:
+            if is_unapproved_retailer(row):
+                raise ValueError(
+                    f"Product {p.get('name')} still lists Walmart or Target; "
+                    "those buttons stay off until the stores approve PickWise"
+                )
         p.setdefault("image", "")
         image = str(p.get("image") or "").strip()
         if image.startswith(("http://", "https://", "//")):
@@ -426,8 +461,10 @@ Follow these hard rules:
 - Each product needs exact width_in, depth_in, height_in (inches) plus notes
   (use the real L×W×H / capacity / clamp range / Wh / PSI / gallon notes in
   dimensions.notes when W×D×H alone is not the primary fit constraint)
-- Every product needs a Walmart retailer object with a real https://www.walmart.com/ip/... URL (not a search page when possible)
-- Also include Amazon search links with tag=pickwise545-20 and brand/Target search links, all with rel "sponsored noopener"
+- Every product needs an Amazon retailer object with tag=pickwise545-20
+- Include a brand-site retailer button when an official brand page is available and it is not Walmart or Target
+- Do not include Walmart or Target retailer buttons until those stores approve PickWise
+- Retailer links use rel "sponsored noopener"
 - Every product needs manufacturer_url: the product page on the brand's official .com domain (never walmart.com, amazon.com, target.com, or ebay.com)
 - image must be "" (empty string); photos are fetched later from manufacturer_url
 - Tone: editor, not salesperson; concrete fit notes; no hype superlatives
@@ -596,9 +633,8 @@ Schema reminder:
       "image": "",
       "manufacturer_url": "https://www.brand.com/products/official-product-page",
       "retailers": [
-        {{"name": "Walmart", "url": "https://www.walmart.com/ip/...", "rel": "sponsored noopener"}},
         {{"name": "Amazon", "url": "https://www.amazon.com/s?k=...&tag=pickwise545-20", "rel": "sponsored noopener"}},
-        {{"name": "Target", "url": "https://www.target.com/s?searchTerm=...", "rel": "sponsored noopener"}}
+        {{"name": "Brand", "url": "https://www.brand.com/products/official-product-page", "rel": "sponsored noopener"}}
       ]
     }}
   ]
@@ -878,6 +914,18 @@ def _product(
     third: tuple[str, str],
     manufacturer_url: str = "",
 ) -> dict:
+    # Keep the Walmart argument so seeded blueprint call sites stay unchanged.
+    # Walmart and Target buttons stay off until those stores approve PickWise.
+    _ = walmart
+    retailers = [
+        {
+            "name": "Amazon",
+            "url": amazon_search_url(amazon_q),
+            "rel": "sponsored noopener",
+        },
+    ]
+    if third and not is_unapproved_retailer({"name": third[0], "url": third[1]}):
+        retailers.append({"name": third[0], "url": third[1], "rel": "sponsored noopener"})
     return {
         "brand": brand,
         "name": name,
@@ -895,15 +943,7 @@ def _product(
         "best_for": best_for,
         "image": "",
         "manufacturer_url": manufacturer_url,
-        "retailers": [
-            {"name": "Walmart", "url": walmart, "rel": "sponsored noopener"},
-            {
-                "name": "Amazon",
-                "url": amazon_search_url(amazon_q),
-                "rel": "sponsored noopener",
-            },
-            {"name": third[0], "url": third[1], "rel": "sponsored noopener"},
-        ],
+        "retailers": retailers,
     }
 
 

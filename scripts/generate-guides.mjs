@@ -319,9 +319,34 @@ function productPhoto(product) {
   return `<img class="product-photo" src="../${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="400" height="300" loading="lazy" />`
 }
 
+const UNAPPROVED_RETAILER_NAMES = new Set(['walmart', 'target'])
+const UNAPPROVED_RETAILER_HOSTS = ['walmart.com', 'target.com']
+
+function retailerHostname(url) {
+  try {
+    return new URL(String(url || '')).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+/** Omit Walmart and Target buttons until those stores approve PickWise. */
+function isUnapprovedRetailer(retailer) {
+  const name = String(retailer?.name || '')
+    .trim()
+    .toLowerCase()
+  if (UNAPPROVED_RETAILER_NAMES.has(name)) return true
+  const host = retailerHostname(retailer?.url)
+  return UNAPPROVED_RETAILER_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`))
+}
+
+function visibleRetailers(product) {
+  return (product.retailers || []).filter((retailer) => !isUnapprovedRetailer(retailer))
+}
+
 function productCard(product) {
   const dims = product.dimensions
-  const retailers = (product.retailers || [])
+  const retailers = visibleRetailers(product)
     .map(
       (r) =>
         `<a class="button button-secondary" href="${escapeHtml(r.url)}" target="_blank" rel="${escapeHtml(r.rel || 'sponsored noopener')}">${escapeHtml(r.name)}</a>`,
