@@ -22,7 +22,7 @@ npm run preview
 ## Content
 
 Guides live in `data/*.json`. Each guide keeps its catalog kicker in `category` and a top-level browse label in `section` (`Kitchen`, `Garage`, `Car`, `Office`, `Storage`, and other rooms when a guide needs them).  
-`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html`, writes one section page per populated `section` (for example `guides/kitchen.html`), and refreshes the homepage as a category directory. Empty sections stay hidden until a guide needs them.
+`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html`, writes one section page per populated `section` (for example `guides/kitchen.html`), and refreshes the homepage as a category directory. Empty sections stay hidden until a guide needs them. Generated guide pages keep Amazon buttons (including `tag=pickwise545-20`) and brand-site buttons, and they omit Walmart and Target until those stores approve PickWise.
 
 ## Autonomous publishing queue
 
