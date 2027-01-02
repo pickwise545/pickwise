@@ -21,8 +21,8 @@ npm run preview
 
 ## Content
 
-Guides live in `data/*.json` (kitchen organizers today, with multi-category topics queued for home, desk/tech, garage, auto, pet, and outdoor).  
-`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog.
+Guides live in `data/*.json`. Each guide keeps its catalog kicker in `category` and a top-level browse label in `section` (`Kitchen`, `Garage`, `Car`, `Office`, `Storage`, and other rooms when a guide needs them).  
+`npm run generate` (also runs before `dev` / `build`) turns those files into `guides/*.html` and refreshes the homepage catalog, grouped by `section`.
 
 ## Autonomous publishing queue
 

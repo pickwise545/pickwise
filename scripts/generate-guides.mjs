@@ -75,6 +75,111 @@ function guideCardImageHtml(guide, { pathPrefix = '' } = {}) {
   return `<div class="${cls}"><img src="${escapeHtml(src)}" alt="${escapeHtml(thumb.alt)}" width="480" height="360" loading="lazy" /></div>`
 }
 
+/** Top-level browse labels. Empty groups stay hidden until a guide needs them. */
+const SECTION_ORDER = [
+  'Kitchen',
+  'Garage',
+  'Car',
+  'Office',
+  'Storage',
+  'Bathroom',
+  'Pet',
+  'Outdoor',
+  'Shed',
+]
+
+function guideSection(guide) {
+  const section = String(guide.section || '').trim()
+  if (!section) {
+    throw new Error(`Guide ${guide.slug || guide.title || '(unknown)'} is missing top-level "section"`)
+  }
+  return section
+}
+
+function sectionAnchor(section) {
+  return String(section)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+function groupedGuides(guides) {
+  const groups = new Map()
+  for (const guide of guides) {
+    const section = guideSection(guide)
+    if (!groups.has(section)) groups.set(section, [])
+    groups.get(section).push(guide)
+  }
+
+  const ordered = []
+  for (const section of SECTION_ORDER) {
+    if (groups.has(section)) {
+      ordered.push([section, groups.get(section)])
+      groups.delete(section)
+    }
+  }
+  for (const [section, items] of groups) {
+    ordered.push([section, items])
+  }
+  return ordered
+}
+
+function categoryNavHtml(groups) {
+  const links = groups
+    .map(([section, items]) => {
+      const countLabel = items.length === 1 ? '1 guide' : `${items.length} guides`
+      return `<a href="#${escapeHtml(sectionAnchor(section))}">${escapeHtml(section)} <span>${escapeHtml(countLabel)}</span></a>`
+    })
+    .join('\n          ')
+  return `<nav class="category-nav" aria-label="Browse by category">
+          ${links}
+        </nav>`
+}
+
+function guideCardHtml(guide, { href, pathPrefix = '', showMeta = false } = {}) {
+  const meta = showMeta
+    ? `<p class="meta-row"><span>${guide.products.length} products</span><span>Updated ${escapeHtml(guide.updated)}</span></p>`
+    : ''
+  return `<a class="guide-card" href="${escapeHtml(href)}">
+          ${guideCardImageHtml(guide, { pathPrefix })}
+          <p class="kicker">${escapeHtml(guide.category)}</p>
+          <h3>${escapeHtml(guide.title)}</h3>
+          <p>${escapeHtml(guide.catalog_blurb || guide.subtitle)}</p>
+          ${meta}
+        </a>`
+}
+
+function categoryCatalogHtml(guides, { hrefFor, pathPrefix = '', showMeta = false } = {}) {
+  const groups = groupedGuides(guides)
+  const blocks = groups
+    .map(([section, items]) => {
+      const cards = items
+        .map((guide) =>
+          guideCardHtml(guide, {
+            href: hrefFor(guide),
+            pathPrefix,
+            showMeta,
+          }),
+        )
+        .join('\n        ')
+      const countLabel = items.length === 1 ? '1 guide' : `${items.length} guides`
+      return `<section class="category-block" id="${escapeHtml(sectionAnchor(section))}">
+          <div class="section-head">
+            <h2>${escapeHtml(section)}</h2>
+            <p>${escapeHtml(countLabel)}</p>
+          </div>
+          <div class="guide-grid">
+        ${cards}
+          </div>
+        </section>`
+    })
+    .join('\n        ')
+
+  return `${categoryNavHtml(groups)}
+        ${blocks}`
+}
+
 function guidesIntroCopy(count) {
   if (count === 1) {
     return 'One complete comparison — exact dimensions, capacity, and Budget / Mid / Premium tiers before you buy.'
@@ -250,28 +355,20 @@ function guidePage(guide) {
 }
 
 function guidesIndex(guides) {
-  const cards = guides
-    .map(
-      (g) => `<a class="guide-card" href="./${escapeHtml(g.slug)}.html">
-          ${guideCardImageHtml(g, { pathPrefix: '../' })}
-          <p class="kicker">${escapeHtml(g.category)}</p>
-          <h3>${escapeHtml(g.title)}</h3>
-          <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>
-          <p class="meta-row"><span>${g.products.length} products</span><span>Updated ${escapeHtml(g.updated)}</span></p>
-        </a>`,
-    )
-    .join('\n        ')
+  const catalog = categoryCatalogHtml(guides, {
+    hrefFor: (g) => `./${g.slug}.html`,
+    pathPrefix: '../',
+    showMeta: true,
+  })
 
   const body = `
       <div class="container page-hero">
         <p class="kicker">Buying guides</p>
         <h1>Spec-checked everyday comparisons</h1>
-        <p class="lede">Home, tech, garage, auto, pet, and everyday gear — measured by dimensions, capacity, and price tiers. No cart. No checkout.</p>
+        <p class="lede">Browse by room — kitchen, garage, car, office, and storage — then compare dimensions, capacity, and price tiers. No cart. No checkout.</p>
       </div>
       <div class="container section">
-        <div class="guide-grid">
-        ${cards}
-        </div>
+        ${catalog}
       </div>`
 
   return pageShell({
@@ -285,16 +382,9 @@ function guidesIndex(guides) {
 }
 
 function homePage(guides) {
-  const cards = guides
-    .map(
-      (g) => `<a class="guide-card" href="guides/${escapeHtml(g.slug)}.html">
-          ${guideCardImageHtml(g)}
-          <p class="kicker">${escapeHtml(g.category)}</p>
-          <h3>${escapeHtml(g.title)}</h3>
-          <p>${escapeHtml(g.catalog_blurb || g.subtitle)}</p>
-        </a>`,
-    )
-    .join('\n        ')
+  const catalog = categoryCatalogHtml(guides, {
+    hrefFor: (g) => `guides/${g.slug}.html`,
+  })
 
   const body = `
       <section class="hero-bleed" aria-label="PickWise">
@@ -316,9 +406,7 @@ function homePage(guides) {
           <h2>Current guides</h2>
           <p>${escapeHtml(guidesIntroCopy(guides.length))}</p>
         </div>
-        <div class="guide-grid">
-        ${cards}
-        </div>
+        ${catalog}
       </section>`
 
   return pageShell({

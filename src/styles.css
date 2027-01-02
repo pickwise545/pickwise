@@ -321,6 +321,47 @@ a:hover {
   margin-bottom: 0.55rem;
 }
 
+.category-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 1.75rem;
+}
+
+.category-nav a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(47, 52, 48, 0.12);
+  background: rgba(255, 252, 248, 0.78);
+  color: var(--charcoal);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.category-nav a span {
+  color: var(--charcoal-soft);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.category-nav a:hover {
+  border-color: var(--sage-deep);
+  color: var(--sage-deep);
+}
+
+.category-block {
+  margin-bottom: 2.4rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.category-block:last-child {
+  margin-bottom: 0;
+}
+
 .guide-grid {
   display: grid;
   gap: 1.1rem;
